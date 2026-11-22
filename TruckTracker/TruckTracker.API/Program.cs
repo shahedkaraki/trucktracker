@@ -1,24 +1,43 @@
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using TruckTracker.API.Middleware;
+using TruckTracker.Core.Exceptions;
 using TruckTracker.Infrastructure.Data;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// ---------- 1. Register services ----------
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
-// Database: PostgreSQL via EF Core. The connection string comes from
-// user secrets in development (never from appsettings.json in Git).
+
+// Swagger UI (Lecture 2). Member 2 adds the JWT "Authorize" button later.
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+// Database: PostgreSQL via EF Core. Connection string comes from user secrets.
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Registers every FluentValidation validator in the Core project.
+// Any class from Core works as the marker; teammates never need to edit this line.
+builder.Services.AddValidatorsFromAssembly(typeof(NotFoundException).Assembly);
+
+// Global error handling (Lecture 6).
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// ---------- 2. Middleware pipeline (order matters) ----------
+
+// Must be first, so it catches errors from everything after it.
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
 app.UseHttpsRedirection();
