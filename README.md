@@ -32,4 +32,4 @@ All errors return one ProblemDetails shape (`status`, `title`, `detail`, and `er
 
 ## Adding your module
 
-Entity + enum in Core → interface in Core → `IEntityTypeConfiguration<T>` in `Infrastructure/Configurations` (picked up automatically) → repository/service in Infrastructure → controller in API. Register your services in `Program.cs`.
+Entity + enum in Core → interface in Core → `IEntityTypeConfiguration<T>` in `Infrastructure/Data/Configurations` (picked up automatically) → repository/service in Infrastructure → controller in API. Register your services in `Program.cs`.
