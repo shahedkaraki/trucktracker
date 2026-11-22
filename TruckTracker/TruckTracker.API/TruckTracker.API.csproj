@@ -22,12 +22,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers\" />
+    <ProjectReference Include="..\TruckTracker.Core\TruckTracker.Core.csproj" />
+    <ProjectReference Include="..\TruckTracker.Infrastructure\TruckTracker.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\TruckTracker.Core\TruckTracker.Core.csproj" />
-    <ProjectReference Include="..\TruckTracker.Infrastructure\TruckTracker.Infrastructure.csproj" />
+    <Folder Include="Controllers\" />
   </ItemGroup>
 
 </Project>
