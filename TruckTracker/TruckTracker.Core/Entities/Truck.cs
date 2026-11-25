@@ -1,4 +1,5 @@
-﻿using static TruckTracker.Core.Enums.TruckStatus;
+﻿using TruckTracker.Core.Enums;
+using static TruckTracker.Core.Enums.TruckStatus;
 
 namespace TruckTracker.Core.Entities
 {
