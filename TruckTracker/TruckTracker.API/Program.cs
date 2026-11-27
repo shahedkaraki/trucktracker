@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using TruckTracker.API.Middleware;
 using TruckTracker.Core.Exceptions;
 using TruckTracker.Infrastructure.Data;
+using TruckTracker.Core.Interfaces;
+using TruckTracker.Infrastructure.Services;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +12,10 @@ var builder = WebApplication.CreateBuilder(args);
 // ---------- 1. Register services ----------
 
 builder.Services.AddControllers();
+
+// --- Reports  ---
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+builder.Services.AddScoped<IReportService, ReportService>();
 
 // Swagger UI (Lecture 2). Member 2 adds the JWT "Authorize" button later.
 builder.Services.AddEndpointsApiExplorer();
