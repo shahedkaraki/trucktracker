@@ -4,7 +4,10 @@ using System.Collections.Generic;
 using System.Text;
 using TruckTracker.Core.Entities;
 
+
+using Microsoft.EntityFrameworkCore;
 using TruckTracker.Core.Entities;
+
 namespace TruckTracker.Infrastructure.Data
 {
     public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
@@ -17,11 +20,15 @@ namespace TruckTracker.Infrastructure.Data
             // Finds every IEntityTypeConfiguration<T> class in this project
             // (Data/Configurations), so teammates never need to edit this method.
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
-
-            
         }
 
         // Expose the Trucks entity set for querying and managing truck records.
         public DbSet<Truck> Trucks => Set<Truck>();
+
+        // Expose the Customers entity set for querying and managing customer records.
+        public DbSet<Customer> Customers => Set<Customer>();
+
+        // Expose the Zones entity set for querying and managing geographical zones.
+        public DbSet<Zone> Zones => Set<Zone>();
     }
 }
