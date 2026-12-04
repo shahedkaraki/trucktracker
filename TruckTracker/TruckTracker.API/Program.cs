@@ -3,13 +3,27 @@ using Microsoft.EntityFrameworkCore;
 using TruckTracker.API.Middleware;
 using TruckTracker.Core.Exceptions;
 using TruckTracker.Infrastructure.Data;
-
+using TruckTracker.Core.Interfaces;
+using TruckTracker.Infrastructure.Repositories;
+using TruckTracker.Infrastructure.Services;
+using TruckTracker.Core.Validators;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------- 1. Register services ----------
 
-builder.Services.AddControllers();
+// Registers API controllers and serializes enum values as strings in JSON.
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+
+// Registers the repository responsible for truck database operations.
+builder.Services.AddScoped<ITruckRepository, TruckRepository>();
+
+// Registers the service responsible for truck business logic.
+builder.Services.AddScoped<ITruckService, TruckService>();
 
 // Swagger UI (Lecture 2). Member 2 adds the JWT "Authorize" button later.
 builder.Services.AddEndpointsApiExplorer();

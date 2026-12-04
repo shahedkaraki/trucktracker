@@ -1,0 +1,101 @@
+﻿using FluentValidation;
+using TruckTracker.Core.DTOs.Trucks;
+using TruckTracker.Core.Entities;
+using TruckTracker.Core.Enums;
+using TruckTracker.Core.Exceptions;
+using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Mappings;
+
+namespace TruckTracker.Infrastructure.Services;
+
+/// <summary>
+/// Handles truck business logic and coordinates operations between
+/// validators and the truck repository.
+/// </summary>
+public class TruckService(
+    ITruckRepository trucks,
+    IValidator<CreateTruckDto> createValidator,
+    IValidator<UpdateTruckDto> updateValidator) : ITruckService
+{
+
+    public async Task<List<TruckResponseDto>> GetAllAsync() =>
+        (await trucks.GetAllAsync())
+            .Select(t => t.ToDto())
+            .ToList();
+
+
+    public async Task<TruckResponseDto> GetByIdAsync(int id)
+    {
+        var truck = await trucks.GetByIdAsync(id)
+            ?? throw new NotFoundException($"Truck {id} was not found.");
+
+        return truck.ToDto();
+    }
+
+    /// <summary>
+    /// Validates and creates a new truck with an Available status.
+    /// Checks that the plate number is unique before saving.
+    /// </summary>
+    public async Task<TruckResponseDto> CreateAsync(CreateTruckDto dto)
+    {
+        await createValidator.ValidateAndThrowAsync(dto);
+
+        var plate = dto.PlateNumber.Trim().ToUpperInvariant();
+
+        if (await trucks.PlateExistsAsync(plate))
+            throw new ConflictException(
+                $"A truck with plate {plate} already exists.");
+
+        var truck = await trucks.CreateAsync(new Truck
+        {
+            PlateNumber = plate,
+            Model = dto.Model.Trim(),
+            CapacityTons = dto.CapacityTons,
+            Status = TruckStatus.Available
+        });
+
+        return truck.ToDto();
+    }
+
+    /// <summary>
+    /// Validates and updates an existing truck.
+    /// Prevents updating trucks that are currently on a trip
+    /// and checks for duplicate plate numbers.
+    /// </summary>
+    public async Task UpdateAsync(int id, UpdateTruckDto dto)
+    {
+        await updateValidator.ValidateAndThrowAsync(dto);
+
+        var truck = await trucks.GetByIdAsync(id)
+            ?? throw new NotFoundException($"Truck {id} was not found.");
+
+        var plate = dto.PlateNumber.Trim().ToUpperInvariant();
+
+        if (await trucks.PlateExistsAsync(plate, id))
+            throw new ConflictException(
+                $"A truck with plate {plate} already exists.");
+
+        if (truck.Status == TruckStatus.OnTrip)
+            throw new BadRequestException(
+                "This truck is on a trip. Its status changes when the trip is closed.");
+
+        truck.PlateNumber = plate;
+        truck.Model = dto.Model.Trim();
+        truck.CapacityTons = dto.CapacityTons;
+        truck.Status = dto.Status;
+
+        await trucks.UpdateAsync(truck);
+    }
+
+    public async Task DeleteAsync(int id)
+    {
+        if (await trucks.GetByIdAsync(id) is null)
+            throw new NotFoundException($"Truck {id} was not found.");
+
+        if (await trucks.HasTripsAsync(id))
+            throw new ConflictException(
+                "This truck has trips and cannot be deleted. Set it to Maintenance instead.");
+
+        await trucks.DeleteAsync(id);
+    }
+}
