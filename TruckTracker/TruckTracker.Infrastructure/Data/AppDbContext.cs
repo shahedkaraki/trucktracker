@@ -30,5 +30,12 @@ namespace TruckTracker.Infrastructure.Data
 
         // Expose the Zones entity set for querying and managing geographical zones.
         public DbSet<Zone> Zones => Set<Zone>();
+
+        // --- Trips (Lina) ---
+        // Trips is the table of delivery jobs (FR-10 to FR-14).
+        public DbSet<Trip> Trips => Set<Trip>();
+
+        // TripStops is the Trip-Zone join table: the ordered stops of each trip.
+        public DbSet<TripStop> TripStops => Set<TripStop>();
     }
 }
