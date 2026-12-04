@@ -18,10 +18,14 @@ public class TripConfiguration : IEntityTypeConfiguration<Trip>
         builder.Property(t => t.Reference).IsRequired().HasMaxLength(30);
         builder.HasIndex(t => t.Reference).IsUnique();
 
-        // Customer contact details copied onto the trip when it is created.
-        builder.Property(t => t.CustomerName).IsRequired().HasMaxLength(150);
+        // Customer contact details copied onto the trip when it is created (FR-10).
+        // The lengths MATCH the Customers table (Name 200, Phone 20, Email 200): the service
+        // copies these values from the customer, so a shorter column here would make the
+        // INSERT fail for a customer with a long name. The CreateTripRequestValidator
+        // limits what a dispatcher may type for one trip, which is shorter and still fits.
+        builder.Property(t => t.CustomerName).IsRequired().HasMaxLength(200);
         builder.Property(t => t.CustomerPhone).IsRequired().HasMaxLength(20);
-        builder.Property(t => t.CustomerEmail).IsRequired().HasMaxLength(150);
+        builder.Property(t => t.CustomerEmail).IsRequired().HasMaxLength(200);
 
         // Store the enum as text ('Planned', 'Dispatched', ...) instead of a number,
         // so rows are readable in pgAdmin and the Appendix B test SQL works.
