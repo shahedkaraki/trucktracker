@@ -16,6 +16,7 @@ namespace TruckTracker.API.Middleware
             {
                 ValidationException => (400, "Validation failed"),
                 BadRequestException => (400, "Bad request"),
+                UnauthorizedException => (401, "Unauthorized"),
                 ForbiddenException => (403, "Forbidden"),
                 NotFoundException => (404, "Resource not found"),
                 ConflictException => (409, "Conflict"),
@@ -32,8 +33,8 @@ namespace TruckTracker.API.Middleware
                 Status = status,
                 Title = title,
                 // Our own exceptions carry a clear message for the client.
-                Detail = exception is BadRequestException or ForbiddenException
-                    or NotFoundException or ConflictException
+                Detail = exception is BadRequestException or UnauthorizedException
+                    or ForbiddenException or NotFoundException or ConflictException
                     ? exception.Message
                     : null
             };

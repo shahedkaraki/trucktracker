@@ -1,9 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using TruckTracker.Core.Entities;
-
 
 using Microsoft.EntityFrameworkCore;
 using TruckTracker.Core.Entities;
@@ -20,6 +14,19 @@ namespace TruckTracker.Infrastructure.Data
             // Finds every IEntityTypeConfiguration<T> class in this project
             // (Data/Configurations), so teammates never need to edit this method.
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        }
+        protected override void OnConfiguring(
+        DbContextOptionsBuilder optionsBuilder)
+        {
+            optionsBuilder
+                .UseSeeding((context, _) =>
+                {
+                    DbSeeder.Seed((AppDbContext)context);
+                })
+                .UseAsyncSeeding(async (context, _, cancellationToken) =>
+                {
+                    await DbSeeder.SeedAsync((AppDbContext)context);
+                });
         }
 
         // Expose the Trucks entity set for querying and managing truck records.
