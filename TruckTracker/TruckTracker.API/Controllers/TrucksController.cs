@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using TruckTracker.Core.DTOs.Trucks;
 using TruckTracker.Core.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using TruckTracker.Core.Constants;
 
 
 namespace TruckTracker.API.Controllers;
@@ -10,6 +12,7 @@ namespace TruckTracker.API.Controllers;
 
 [ApiController]
 [Route("api/trucks")]
+[Authorize(Roles = Roles.Dispatcher + "," + Roles.Admin)]
 public class TrucksController(ITruckService trucks) : ControllerBase
 {
 
