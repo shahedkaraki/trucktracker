@@ -11,6 +11,7 @@ using TruckTracker.Core.Interfaces;
 using TruckTracker.Infrastructure.Security;
 using TruckTracker.Infrastructure.Repositories;
 using TruckTracker.Infrastructure.Services;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,7 +21,24 @@ builder.Services.AddControllers();
 
 // Swagger UI (Lecture 2). Member 2 adds the JWT "Authorize" button later.
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Enter your JWT token"
+    });
+
+    options.AddSecurityRequirement(document =>
+        new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+        });
+});
 
 // Database: PostgreSQL via EF Core. Connection string comes from user secrets.
 builder.Services.AddDbContext<AppDbContext>(options =>
