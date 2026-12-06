@@ -9,10 +9,33 @@ using TruckTracker.Core.Mappings;
 namespace TruckTracker.Infrastructure.Services;
 
 /// <summary>
-/// The trip business rules (Lecture 3/6). The service throws a custom exception for every
-/// broken rule, and the GlobalExceptionHandler turns it into the right HTTP status:
-/// ValidationException / BadRequestException = 400, NotFoundException = 404,
-/// ConflictException = 409. The controller therefore needs no try/catch.
+/// WHAT IS NEW (Day 3, FR-10 "A dispatcher creates a trip"): this class holds the trip
+/// business rules (Lecture 3/6).
+///
+/// HOW A REQUEST TRAVELS (read this first if you are new to the trip code):
+///   Swagger / Angular  --POST /api/trips-->  TripsController          (API layer: thin, only roles + HTTP)
+///                                              |  calls ITripService
+///                                              v
+///                                            TripService (THIS FILE)  (Infrastructure: ALL the rules)
+///                                              |  asks ITripRepository for data, never touches the database itself
+///                                              v
+///                                            TripRepository           (Infrastructure: EF Core queries and saves)
+///                                              v
+///                                            PostgreSQL (tables Trips, TripStops)
+///
+/// HOW ERRORS WORK: the service throws a custom exception for every broken rule, and the
+/// GlobalExceptionHandler (API/Middleware) turns it into the right HTTP status, so no layer
+/// needs try/catch:
+///
+///   Exception              HTTP   When it happens in CreateAsync
+///   ValidationException    400    the request shape is wrong (empty reference, no stops, arrival before start ...)
+///   BadRequestException    400    a business rule is broken (inactive customer, Restricted zone, zone of another customer ...)
+///   NotFoundException      404    the customer (or, in GetByIdAsync, the trip) does not exist
+///   ConflictException      409    the trip reference already exists
+///
+/// FOR THE NEXT STEPS: Assign, Dispatch, Close, Cancel, the paged list and the details page are
+/// added to this same class on later days. Follow the same pattern: check the rule, throw the
+/// matching exception, never return a status code from here.
 /// </summary>
 public class TripService(
     ITripRepository trips,
@@ -89,9 +112,12 @@ public class TripService(
                 .ToList()
         };
 
+        // Saves the trip AND its stops in one go (one SaveChanges = one database transaction, so
+        // either everything is saved or nothing is). trip.Id is filled in by PostgreSQL.
         await trips.CreateAsync(trip);
 
-        // Read it back WITH its stops and zones so the response has the zone names.
+        // Read it back WITH its stops and zones so the response has the zone names. We do not map
+        // the in-memory trip directly because its stops do not have their Zone loaded yet.
         return await GetByIdAsync(trip.Id);
     }
 

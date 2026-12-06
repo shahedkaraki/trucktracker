@@ -8,8 +8,18 @@ using TruckTracker.Infrastructure.Data;
 namespace TruckTracker.Infrastructure.Repositories;
 
 /// <summary>
-/// Database access for trips (Lecture 4/5/7). AppDbContext arrives through the
-/// primary constructor and is "Scoped": one instance per HTTP request.
+/// WHAT IS NEW (Day 3): the database access for trips. It implements ITripRepository (declared
+/// in Core/Interfaces), so TripService can ask for data without knowing it comes from
+/// PostgreSQL (Lecture 3: "the one-line promise", Lecture 4: EF Core Code First).
+///
+/// RULE FOR THE TEAM: this class only READS and SAVES. A business rule (for example "a Restricted
+/// zone cannot be a stop") never goes here; it goes in TripService.
+///
+/// EF Core ideas used in this file (see the lecture in brackets):
+///   - async methods with the Async suffix, awaited all the way up (Lecture 5)
+///   - AsNoTracking() for read-only checks, Include/ThenInclude to load related rows (Lecture 7)
+///   - AppDbContext arrives through the primary constructor and is "Scoped": one instance per
+///     HTTP request, shared by every repository in that request (Lecture 3)
 /// </summary>
 public class TripRepository(AppDbContext db) : ITripRepository
 {
