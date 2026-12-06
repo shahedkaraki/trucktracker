@@ -34,6 +34,12 @@ builder.Services.AddScoped<ITruckRepository, TruckRepository>();
 // Registers the service responsible for truck business logic.
 builder.Services.AddScoped<ITruckService, TruckService>();
 
+// --- Trips (Lina) ---
+// Repository: reads and saves trips. Service: the FR-10 rules. Both are Scoped (one per request),
+// matching AppDbContext (Lecture 3).
+builder.Services.AddScoped<ITripRepository, TripRepository>();
+builder.Services.AddScoped<ITripService, TripService>();
+
 // Swagger UI (Lecture 2). Member 2 adds the JWT "Authorize" button later.
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
