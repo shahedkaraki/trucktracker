@@ -17,6 +17,7 @@ using System.Text.Json.Serialization;
 
 
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------- 1. Register services ----------
@@ -28,6 +29,15 @@ builder.Services.AddControllers()
             new JsonStringEnumConverter()));
 
 
+
+// --- Customers (Shahed) ---
+// Registers the repository responsible for Customer database operations.
+builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+
+// Registers the service responsible for Customer business logic.
+builder.Services.AddScoped<ICustomerService, CustomerService>();
+
+// --- Trucks (Shahed) ---
 // Registers the repository responsible for truck database operations.
 builder.Services.AddScoped<ITruckRepository, TruckRepository>();
 
