@@ -16,7 +16,7 @@ public record UpdateCustomerDto(
     string Name,
     string Phone,
     string Email,
-    bool IsActive);
+    bool? IsActive);
 
 /// <summary>
 /// Represents the customer information returned by the API.

@@ -1,12 +1,12 @@
 ﻿using TruckTracker.Core.DTOs.Customers;
 using TruckTracker.Core.Entities;
 
-namespace TruckTracker.Core.Mapping;
+namespace TruckTracker.Core.Mappings;
 
 /// <summary>
 /// Provides mapping methods for customer entities and DTOs.
 /// </summary>
-public static class CustomerMapping
+public static class CustomerMappingExtensions
 {
     /// <summary>
     /// Maps a customer entity to its response DTO.

@@ -44,5 +44,8 @@ public class UpdateCustomerDtoValidator : AbstractValidator<UpdateCustomerDto>
             .NotEmpty()
             .EmailAddress()
             .MaximumLength(150);
+
+        RuleFor(x => x.IsActive)
+            .NotNull();
     }
 }

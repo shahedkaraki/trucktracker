@@ -3,7 +3,7 @@ using TruckTracker.Core.DTOs.Customers;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Exceptions;
 using TruckTracker.Core.Interfaces;
-using TruckTracker.Core.Mapping;
+using TruckTracker.Core.Mappings;
 
 namespace TruckTracker.Infrastructure.Services;
     public class CustomerService(ICustomerRepository customers,
@@ -61,7 +61,7 @@ namespace TruckTracker.Infrastructure.Services;
         customer.Name = dto.Name.Trim();
         customer.Phone = dto.Phone.Trim();
         customer.Email = dto.Email.Trim().ToLowerInvariant();
-        customer.IsActive = dto.IsActive;
+        customer.IsActive = dto.IsActive!.Value;
 
         await customers.UpdateAsync(customer);
     }
