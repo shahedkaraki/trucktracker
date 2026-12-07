@@ -38,6 +38,15 @@ builder.Services.AddScoped<ITruckService, TruckService>();
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 
 builder.Services.AddScoped<ICustomerService, CustomerService>();
+// --- Trips (Lina) ---
+// Dependency Injection (Lecture 3): "when something asks for ITripRepository, give it a TripRepository".
+//   ITripRepository -> TripRepository : reads and saves trips (Infrastructure/Repositories)
+//   ITripService    -> TripService    : the trip business rules, FR-10 so far (Infrastructure/Services)
+// Both are Scoped (one instance per HTTP request), matching AppDbContext.
+// The trip validators (Core/Validators/TripValidators.cs) need no line here: the
+// AddValidatorsFromAssembly call further down registers every validator in Core automatically.
+builder.Services.AddScoped<ITripRepository, TripRepository>();
+builder.Services.AddScoped<ITripService, TripService>();
 
 // Swagger UI (Lecture 2). Member 2 adds the JWT "Authorize" button later.
 builder.Services.AddEndpointsApiExplorer();
