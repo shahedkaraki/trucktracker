@@ -17,6 +17,7 @@ using System.Text.Json.Serialization;
 
 
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------- 1. Register services ----------
@@ -33,6 +34,10 @@ builder.Services.AddScoped<ITruckRepository, TruckRepository>();
 
 // Registers the service responsible for truck business logic.
 builder.Services.AddScoped<ITruckService, TruckService>();
+
+builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+
+builder.Services.AddScoped<ICustomerService, CustomerService>();
 
 // Swagger UI (Lecture 2). Member 2 adds the JWT "Authorize" button later.
 builder.Services.AddEndpointsApiExplorer();
