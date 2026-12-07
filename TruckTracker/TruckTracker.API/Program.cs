@@ -44,9 +44,6 @@ builder.Services.AddScoped<ITruckRepository, TruckRepository>();
 // Registers the service responsible for truck business logic.
 builder.Services.AddScoped<ITruckService, TruckService>();
 
-builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
-
-builder.Services.AddScoped<ICustomerService, CustomerService>();
 // --- Trips (Lina) ---
 // Dependency Injection (Lecture 3): "when something asks for ITripRepository, give it a TripRepository".
 //   ITripRepository -> TripRepository : reads and saves trips (Infrastructure/Repositories)
