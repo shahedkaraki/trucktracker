@@ -9,10 +9,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using TruckTracker.Core.Settings;
-using TruckTracker.Core.Interfaces;
 using TruckTracker.Infrastructure.Security;
 using TruckTracker.Infrastructure.Repositories;
-using TruckTracker.Infrastructure.Services;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
 
