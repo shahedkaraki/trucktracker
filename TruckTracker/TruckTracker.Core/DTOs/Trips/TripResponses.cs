@@ -51,4 +51,30 @@ namespace TruckTracker.Core.DTOs.Trips
            int Id, string Reference, string CustomerName,
            string? TruckPlate, string? DriverName,
            DateTime PlannedStart, DateTime ExpectedArrival, string Status);
+
+    /// <summary>
+    /// FR-10: the trip as returned after it is created (and by GET /api/trips/{id}).
+    /// It is a flat copy of the Trip entity plus its stops; the entity itself is never
+    /// returned to the client (Lecture 6: entities are private, DTOs are the public contract).
+    /// </summary>
+    /// <param name="Id">Trip id.</param>
+    /// <param name="Reference">Trip reference number, unique.</param>
+    /// <param name="CustomerId">Id of the customer the trip is for.</param>
+    /// <param name="CustomerName">Customer name used for THIS trip (copied from the customer or typed by the dispatcher).</param>
+    /// <param name="CustomerPhone">Customer phone used for this trip.</param>
+    /// <param name="CustomerEmail">Customer email used for this trip (the tracking link is emailed here, FR-24).</param>
+    /// <param name="TruckId">Assigned truck, or null until FR-11 (assign).</param>
+    /// <param name="DriverId">Assigned driver, or null until FR-11 (assign).</param>
+    /// <param name="PlannedStart">Planned start (UTC).</param>
+    /// <param name="ExpectedArrival">Expected arrival (UTC).</param>
+    /// <param name="Status">Lifecycle status as text. A new trip is "Planned".</param>
+    /// <param name="TrackingToken">Random token for the public tracking link (FR-23).</param>
+    /// <param name="Stops">The stops in route order (by Sequence).</param>
+    public record TripResponseDto(
+        int Id, string Reference, int CustomerId,
+        string CustomerName, string CustomerPhone, string CustomerEmail,
+        int? TruckId, int? DriverId,
+        DateTime PlannedStart, DateTime ExpectedArrival,
+        string Status, string TrackingToken,
+        List<TripStopDto> Stops);
 }
