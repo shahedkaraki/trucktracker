@@ -18,6 +18,7 @@ using System.Text.Json.Serialization;
 
 
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------- 1. Register services ----------
@@ -43,6 +44,12 @@ builder.Services.AddScoped<ITruckRepository, TruckRepository>();
 
 // Registers the service responsible for truck business logic.
 builder.Services.AddScoped<ITruckService, TruckService>();
+
+// --- Zones (Shahed) ---
+// Registers the repository responsible for Zone database operations.
+builder.Services.AddScoped<IZoneRepository, ZoneRepository>();
+// Registers the service responsible for Zone business logic.
+builder.Services.AddScoped<IZoneService, ZoneService>();
 
 // --- Trips (Lina) ---
 // Dependency Injection (Lecture 3): "when something asks for ITripRepository, give it a TripRepository".
