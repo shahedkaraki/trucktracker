@@ -13,6 +13,8 @@ namespace TruckTracker.API.Controllers;
 ///   Method  URL                 What it does                                  Success   Errors
 ///   POST    /api/trips          create a trip with ordered stops (FR-10)      201       400, 401, 403, 404, 409
 ///   GET     /api/trips/{id}     get one trip with its stops                   200       401, 403, 404
+///   PUT     /api/trips/{id}/assign    assign a truck and a driver (FR-11)     200       400, 401, 403, 404, 409
+///   POST    /api/trips/{id}/dispatch  Planned -> Dispatched (FR-12)           200       400, 401, 403, 404, 409
 ///
 /// The controller is "thin" (Lecture 3/6): it receives the request, calls the service and
 /// returns the result. There are no business rules and no try/catch here: the service throws,
@@ -43,4 +45,23 @@ public class TripsController(ITripService trips) : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<ActionResult<TripResponseDto>> GetById(int id) =>
         Ok(await trips.GetByIdAsync(id));
+
+    /// <summary>
+    /// FR-11: assign an Available truck and an active driver to a Planned trip.
+    /// Body: { "truckId": 1, "driverId": 2 }. Returns 200 with the updated trip.
+    /// Errors: 400 wrong status / truck not Available / not an active driver, 404 unknown id,
+    /// 409 truck or driver already on a Dispatched or InTransit trip.
+    /// </summary>
+    [HttpPut("{id:int}/assign")]
+    public async Task<ActionResult<TripResponseDto>> Assign(int id, AssignTripRequest request) =>
+        Ok(await trips.AssignAsync(id, request));
+
+    /// <summary>
+    /// FR-12: dispatch a Planned trip (Planned -> Dispatched). No body.
+    /// Returns 200 with the updated trip. Errors: 400 not Planned or no truck/driver yet,
+    /// 404 unknown trip, 409 truck or driver now busy.
+    /// </summary>
+    [HttpPost("{id:int}/dispatch")]
+    public async Task<ActionResult<TripResponseDto>> Dispatch(int id) =>
+        Ok(await trips.DispatchAsync(id));
 }

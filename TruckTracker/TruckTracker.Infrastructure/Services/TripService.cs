@@ -1,4 +1,5 @@
 using FluentValidation;
+using TruckTracker.Core.Constants;
 using TruckTracker.Core.DTOs.Trips;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Enums;
@@ -33,13 +34,27 @@ namespace TruckTracker.Infrastructure.Services;
 ///   NotFoundException      404    the customer (or, in GetByIdAsync, the trip) does not exist
 ///   ConflictException      409    the trip reference already exists
 ///
-/// FOR THE NEXT STEPS: Assign, Dispatch, Close, Cancel, the paged list and the details page are
-/// added to this same class on later days. Follow the same pattern: check the rule, throw the
-/// matching exception, never return a status code from here.
+/// WHAT IS NEW (Day 4, FR-11 and FR-12): AssignAsync and DispatchAsync follow the trip
+/// lifecycle of brief section 5.1. A trip only moves forward through the allowed steps, and the
+/// client never sets the status: it calls an action and the service decides the new status.
+///
+///   Planned --assign--> Planned (truck and driver saved) --dispatch--> Dispatched
+///
+///   Exception              HTTP   When it happens in AssignAsync / DispatchAsync
+///   ValidationException    400    the ids in the request are not positive numbers
+///   BadRequestException    400    wrong trip status, truck not Available, user is not an active
+///                                 driver, or dispatching a trip with no truck/driver yet
+///   NotFoundException      404    the trip, the truck or the user does not exist
+///   ConflictException      409    the truck or the driver is already on a Dispatched or InTransit trip
+///
+/// FOR THE NEXT STEPS: Close, Cancel, the paged list and the details page are added to this same
+/// class on later days. Follow the same pattern: check the rule, throw the matching exception,
+/// never return a status code from here.
 /// </summary>
 public class TripService(
     ITripRepository trips,
-    IValidator<CreateTripRequest> validator) : ITripService
+    IValidator<CreateTripRequest> validator,
+    IValidator<AssignTripRequest> assignValidator) : ITripService
 {
     /// <summary>
     /// FR-10: creates a trip for ONE active customer with an ordered list of stops.
@@ -126,5 +141,89 @@ public class TripService(
         var trip = await trips.GetWithStopsAsync(id)
             ?? throw new NotFoundException($"Trip {id} was not found.");
         return trip.ToDto();
+    }
+
+    /// <summary>
+    /// FR-11: assigns a truck and a driver to a Planned trip. Assigning again (a different truck
+    /// or driver) is allowed while the trip is still Planned. The checks run in this order and the
+    /// first broken rule stops the request.
+    /// </summary>
+    public async Task<TripResponseDto> AssignAsync(int tripId, AssignTripRequest request)
+    {
+        // 1. Shape of the request: both ids must be positive numbers (400).
+        await assignValidator.ValidateAndThrowAsync(request);
+
+        // 2. The trip must exist (404) and still be Planned (400): once it is Dispatched or later
+        //    the team cannot swap the truck or the driver any more (brief section 5.1).
+        var trip = await trips.GetByIdAsync(tripId)
+            ?? throw new NotFoundException($"Trip {tripId} was not found.");
+        if (trip.Status != TripStatus.Planned)
+            throw new BadRequestException($"Only a Planned trip can be assigned. This trip is {trip.Status}.");
+
+        // 3. The truck must exist (404) and be Available (400). OnTrip or Maintenance trucks
+        //    cannot take a new trip (FR-11).
+        var truck = await trips.GetTruckAsync(request.TruckId)
+            ?? throw new NotFoundException($"Truck {request.TruckId} was not found.");
+        if (truck.Status != TruckStatus.Available)
+            throw new BadRequestException($"Truck {truck.PlateNumber} is {truck.Status}, not Available.");
+
+        // 4. The driver must exist (404), have the Driver role (400: a Dispatcher or an Admin is
+        //    not a driver) and have an active account (400: a deactivated user cannot work, FR-06).
+        var driver = await trips.GetDriverAsync(request.DriverId)
+            ?? throw new NotFoundException($"User {request.DriverId} was not found.");
+        if (driver.Role.Name != Roles.Driver)
+            throw new BadRequestException($"{driver.FullName} is not a driver.");
+        if (!driver.IsActive)
+            throw new BadRequestException($"{driver.FullName}'s account is deactivated.");
+
+        // 5. Neither of them may already be on another Dispatched or InTransit trip (409).
+        await EnsureFreeAsync(truck.Id, driver.Id, trip.Id);
+
+        // 6. Save the choice. The trip stays Planned: only Dispatch changes the status.
+        trip.TruckId = truck.Id;
+        trip.DriverId = driver.Id;
+        await trips.UpdateAsync(trip);
+
+        // Read the trip back with its stops so the response is complete (same as CreateAsync).
+        return await GetByIdAsync(trip.Id);
+    }
+
+    /// <summary>
+    /// FR-12: Planned -> Dispatched (brief section 5.1). The truck and the driver are required,
+    /// and are checked for conflicts AGAIN here, because a long time can pass between "assign"
+    /// and "dispatch" and another trip may have been dispatched with the same truck meanwhile.
+    /// </summary>
+    public async Task<TripResponseDto> DispatchAsync(int tripId)
+    {
+        var trip = await trips.GetByIdAsync(tripId)
+            ?? throw new NotFoundException($"Trip {tripId} was not found.");
+
+        // Only a Planned trip can be dispatched. This also makes "Dispatch twice" a 400.
+        if (trip.Status != TripStatus.Planned)
+            throw new BadRequestException($"Only a Planned trip can be dispatched. This trip is {trip.Status}.");
+
+        // "Truck and driver required" (brief section 5.1).
+        if (trip.TruckId is null || trip.DriverId is null)
+            throw new BadRequestException("Assign a truck and a driver first.");
+
+        await EnsureFreeAsync(trip.TruckId.Value, trip.DriverId.Value, trip.Id);
+
+        trip.Status = TripStatus.Dispatched;
+        await trips.UpdateAsync(trip);
+
+        // Later (after FR-24 notifications): tell the driver "a trip was assigned to you".
+        return await GetByIdAsync(trip.Id);
+    }
+
+    /// <summary>
+    /// Shared by Assign and Dispatch: throws 409 if the truck or the driver is on ANOTHER trip
+    /// that is Dispatched or InTransit (FR-11). tripId is excluded so a trip never blocks itself.
+    /// </summary>
+    private async Task EnsureFreeAsync(int truckId, int driverId, int tripId)
+    {
+        if (await trips.IsTruckBusyAsync(truckId, tripId))
+            throw new ConflictException("This truck is already on a Dispatched or In Transit trip.");
+        if (await trips.IsDriverBusyAsync(driverId, tripId))
+            throw new ConflictException("This driver is already on a Dispatched or In Transit trip.");
     }
 }

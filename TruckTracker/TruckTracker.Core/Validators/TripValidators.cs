@@ -86,7 +86,7 @@ namespace TruckTracker.Core.Validators
     /// <summary>
     /// Rules for assigning a truck and a driver to a trip (FR-11). Only the ids are
     /// checked here; whether the truck is Available, the driver is active, or either
-    /// is already busy (409 Conflict) is decided in the service on day 6.
+    /// is already busy (409 Conflict) is decided in TripService.AssignAsync (day 4).
     /// </summary>
     public class AssignTripRequestValidator : AbstractValidator<AssignTripRequest>
     {

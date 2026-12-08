@@ -35,6 +35,27 @@ public interface ITripRepository
     /// </summary>
     Task<List<Zone>> GetZonesAsync(IReadOnlyCollection<int> zoneIds);
 
+    // ---- What FR-11 (assign) and FR-12 (dispatch) read ----
+
+    /// <summary>Gets a truck by id (read-only), or null if there is no such truck.</summary>
+    Task<Truck?> GetTruckAsync(int truckId);
+
+    /// <summary>
+    /// Gets a user by id WITH their Role loaded (read-only), or null if there is no such user.
+    /// There is no separate Driver table: a driver is a User whose Role is "Driver", so the
+    /// service reads the Role to check the user really is a driver.
+    /// </summary>
+    Task<User?> GetDriverAsync(int driverId);
+
+    /// <summary>
+    /// "Busy" (FR-11) = the truck is on ANOTHER trip that is Dispatched or InTransit.
+    /// exceptTripId is the trip we are working on, so a trip never blocks itself.
+    /// </summary>
+    Task<bool> IsTruckBusyAsync(int truckId, int exceptTripId);
+
+    /// <summary>Same rule for a driver: on ANOTHER trip that is Dispatched or InTransit.</summary>
+    Task<bool> IsDriverBusyAsync(int driverId, int exceptTripId);
+
     // ---- Writes ----
 
     /// <summary>Saves a new trip (with its stops) and returns it with its generated Id.</summary>
