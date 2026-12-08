@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using TruckTracker.Core.Entities;
+using TruckTracker.Core.Enums;
 using TruckTracker.Core.Exceptions;
 using TruckTracker.Core.Interfaces;
 using TruckTracker.Infrastructure.Data;
@@ -46,6 +47,29 @@ public class TripRepository(AppDbContext db) : ITripRepository
 
     public Task<List<Zone>> GetZonesAsync(IReadOnlyCollection<int> zoneIds) =>
         db.Zones.AsNoTracking().Where(z => zoneIds.Contains(z.Id)).ToListAsync();
+
+    // ---- Day 4 (FR-11 / FR-12): the four reads the assign and dispatch rules need ----
+
+    // AsNoTracking: the truck and the driver are only CHECKED here. The service saves only the
+    // trip (its TruckId and DriverId), so EF Core does not need to track them (Lecture 7).
+    public Task<Truck?> GetTruckAsync(int truckId) =>
+        db.Trucks.AsNoTracking().FirstOrDefaultAsync(t => t.Id == truckId);
+
+    // Include(Role): the service must know the user's role name to answer "is this a driver?".
+    public Task<User?> GetDriverAsync(int driverId) =>
+        db.Users.AsNoTracking().Include(u => u.Role).FirstOrDefaultAsync(u => u.Id == driverId);
+
+    // "Busy" (FR-11) = on ANOTHER trip (t.Id != exceptTripId) that is Dispatched or InTransit.
+    // A Planned trip does not make a truck or driver busy, and neither does a finished one
+    // (Delivered, Completed, Cancelled). Any() translates to SELECT EXISTS(...): it stops at the
+    // first match instead of loading rows.
+    public Task<bool> IsTruckBusyAsync(int truckId, int exceptTripId) =>
+        db.Trips.AnyAsync(t => t.TruckId == truckId && t.Id != exceptTripId &&
+            (t.Status == TripStatus.Dispatched || t.Status == TripStatus.InTransit));
+
+    public Task<bool> IsDriverBusyAsync(int driverId, int exceptTripId) =>
+        db.Trips.AnyAsync(t => t.DriverId == driverId && t.Id != exceptTripId &&
+            (t.Status == TripStatus.Dispatched || t.Status == TripStatus.InTransit));
 
     public async Task<Trip> CreateAsync(Trip trip)
     {
