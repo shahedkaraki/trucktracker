@@ -3,14 +3,14 @@ using Microsoft.EntityFrameworkCore;
 using TruckTracker.API.Middleware;
 using TruckTracker.Core.Exceptions;
 using TruckTracker.Infrastructure.Data;
+using TruckTracker.Core.Interfaces;
+using TruckTracker.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using TruckTracker.Core.Settings;
-using TruckTracker.Core.Interfaces;
 using TruckTracker.Infrastructure.Security;
 using TruckTracker.Infrastructure.Repositories;
-using TruckTracker.Infrastructure.Services;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
 
@@ -53,6 +53,10 @@ builder.Services.AddScoped<ITruckService, TruckService>();
 // AddValidatorsFromAssembly call further down registers every validator in Core automatically.
 builder.Services.AddScoped<ITripRepository, TripRepository>();
 builder.Services.AddScoped<ITripService, TripService>();
+
+// --- Reports (Rooa) ---
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+builder.Services.AddScoped<IReportService, ReportService>();
 
 // Swagger UI (Lecture 2). Member 2 adds the JWT "Authorize" button later.
 builder.Services.AddEndpointsApiExplorer();
