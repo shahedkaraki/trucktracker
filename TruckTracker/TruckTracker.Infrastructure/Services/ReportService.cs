@@ -1,154 +1,89 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
 using ClosedXML.Excel;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
-using QuestPDF.Infrastructure;
 using TruckTracker.Core.DTOs.Reports;
 using TruckTracker.Core.Interfaces;
 
-namespace TruckTracker.Infrastructure.Services
+namespace TruckTracker.Infrastructure.Services;
+
+public class ReportService : IReportService
 {
-    public class ReportService : IReportService
+    // Excel and PDF share the same headers and values, so both files always match.
+    private static readonly string[] Headers =
+    [
+        "Reference", "Customer", "Truck", "Driver", "Planned start", "Expected arrival",
+        "Started", "Delivered", "Distance (km)", "Alerts", "Status"
+    ];
+
+    public byte[] BuildTripsExcel(IReadOnlyList<TripReportRow> rows)
     {
-        public byte[] GenerateTripReportExcel(IEnumerable<TripReportRow> rows, string title = "Trip Report")
+        using var workbook = new XLWorkbook();
+        var sheet = workbook.Worksheets.Add("Trips");
+
+        for (var c = 0; c < Headers.Length; c++)
+            sheet.Cell(1, c + 1).Value = Headers[c];
+        sheet.Row(1).Style.Font.Bold = true;
+
+        for (var r = 0; r < rows.Count; r++)
         {
-            var rowList = rows?.ToList() ?? new List<TripReportRow>();
-
-            using var workbook = new XLWorkbook();
-            var worksheet = workbook.Worksheets.Add("Trip Report");
-
-            string[] headers =
-            [
-                "Trip ID",
-                "Trip Code",
-                "Truck Plate",
-                "Driver",
-                "Origin",
-                "Destination",
-                "Status",
-                "Started At",
-                "Completed At"
-            ];
-
-            for (int col = 0; col < headers.Length; col++)
-            {
-                var cell = worksheet.Cell(1, col + 1);
-                cell.Value = headers[col];
-                cell.Style.Font.Bold = true;
-                cell.Style.Fill.BackgroundColor = XLColor.LightGray;
-            }
-
-            for (int i = 0; i < rowList.Count; i++)
-            {
-                var item = rowList[i];
-                int r = i + 2;
-
-                worksheet.Cell(r, 1).Value = item.TripId;
-                worksheet.Cell(r, 2).Value = item.TripCode;
-                worksheet.Cell(r, 3).Value = item.TruckPlate;
-                worksheet.Cell(r, 4).Value = item.DriverName;
-                worksheet.Cell(r, 5).Value = item.Origin;
-                worksheet.Cell(r, 6).Value = item.Destination;
-                worksheet.Cell(r, 7).Value = item.Status;
-                worksheet.Cell(r, 8).Value = item.StartedAt?.ToString("yyyy-MM-dd HH:mm") ?? "-";
-                worksheet.Cell(r, 9).Value = item.CompletedAt?.ToString("yyyy-MM-dd HH:mm") ?? "-";
-            }
-
-            worksheet.Columns().AdjustToContents();
-
-            using var stream = new MemoryStream();
-            workbook.SaveAs(stream);
-            return stream.ToArray();
+            var cells = ToCells(rows[r]);
+            for (var c = 0; c < cells.Length; c++)
+                sheet.Cell(r + 2, c + 1).Value = cells[c];
         }
 
-        public byte[] GenerateTripReportPdf(IEnumerable<TripReportRow> rows, string title = "Trip Report")
+        sheet.Columns().AdjustToContents();
+        using var stream = new MemoryStream();
+        workbook.SaveAs(stream);
+        return stream.ToArray();
+    }
+
+    public byte[] BuildTripsPdf(IReadOnlyList<TripReportRow> rows, DateTime from, DateTime to)
+    {
+        return Document.Create(document =>
         {
-            var rowList = rows?.ToList() ?? new List<TripReportRow>();
-
-            var document = Document.Create(container =>
+            document.Page(page =>
             {
-                container.Page(page =>
+                page.Size(PageSizes.A4.Landscape());
+                page.Margin(25);
+                page.DefaultTextStyle(text => text.FontSize(8));
+
+                page.Header().Text($"Trip report {from:yyyy-MM-dd} to {to:yyyy-MM-dd}")
+                    .FontSize(16).Bold();
+
+                page.Content().PaddingTop(10).Table(table =>
                 {
-                    page.Size(PageSizes.A4.Landscape());
-                    page.Margin(20);
-                    page.DefaultTextStyle(x => x.FontSize(9));
+                    table.ColumnsDefinition(columns =>
+                    {
+                        foreach (var _ in Headers) columns.RelativeColumn();
+                    });
+                    table.Header(header =>
+                    {
+                        foreach (var h in Headers)
+                            header.Cell().Background(Colors.Grey.Lighten2).Padding(3).Text(h).Bold();
+                    });
+                    foreach (var row in rows)
+                        foreach (var value in ToCells(row))
+                            table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten1)
+                                .Padding(3).Text(value);
+                });
 
-                    page.Header()
-                        .Text(title)
-                        .SemiBold()
-                        .FontSize(16)
-                        .FontColor(Colors.Blue.Darken2);
-
-                    page.Content()
-                        .PaddingVertical(10)
-                        .Table(table =>
-                        {
-                            table.ColumnsDefinition(columns =>
-                            {
-                                columns.ConstantColumn(55);
-                                columns.RelativeColumn(1.2f);
-                                columns.RelativeColumn(1.2f);
-                                columns.RelativeColumn(1.4f);
-                                columns.RelativeColumn(1.4f);
-                                columns.RelativeColumn(1.4f);
-                                columns.RelativeColumn(1f);
-                                columns.RelativeColumn(1.3f);
-                                columns.RelativeColumn(1.3f);
-                            });
-
-                            table.Header(header =>
-                            {
-                                string[] headers =
-                                [
-                                    "ID",
-                                    "Code",
-                                    "Truck",
-                                    "Driver",
-                                    "Origin",
-                                    "Destination",
-                                    "Status",
-                                    "Started",
-                                    "Completed"
-                                ];
-
-                                foreach (var h in headers)
-                                {
-                                    header.Cell()
-                                        .Background(Colors.Grey.Lighten3)
-                                        .Padding(4)
-                                        .Text(h)
-                                        .SemiBold();
-                                }
-                            });
-
-                            foreach (var item in rowList)
-                            {
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(4).Text(item.TripId.ToString());
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(4).Text(item.TripCode);
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(4).Text(item.TruckPlate);
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(4).Text(item.DriverName);
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(4).Text(item.Origin);
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(4).Text(item.Destination);
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(4).Text(item.Status);
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(4).Text(item.StartedAt?.ToString("yyyy-MM-dd HH:mm") ?? "-");
-                                table.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(4).Text(item.CompletedAt?.ToString("yyyy-MM-dd HH:mm") ?? "-");
-                            }
-                        });
-
-                    page.Footer()
-                        .AlignCenter()
-                        .Text(x =>
-                        {
-                            x.Span("Generated on ");
-                            x.Span(DateTime.Now.ToString("yyyy-MM-dd HH:mm")).SemiBold();
-                        });
+                page.Footer().AlignCenter().Text(text =>
+                {
+                    text.Span("Page ");
+                    text.CurrentPageNumber();
+                    text.Span(" of ");
+                    text.TotalPages();
                 });
             });
-
-            return document.GeneratePdf();
-        }
+        }).GeneratePdf();
     }
+
+    private static string[] ToCells(TripReportRow r) =>
+    [
+        r.Reference, r.CustomerName, r.TruckPlate, r.DriverName,
+        Format(r.PlannedStart), Format(r.ExpectedArrival), Format(r.StartedAt), Format(r.DeliveredAt),
+        r.DistanceKm.ToString("0.0"), r.AlertCount.ToString(), r.Status
+    ];
+
+    private static string Format(DateTime? date) => date?.ToString("yyyy-MM-dd HH:mm") ?? "-";
 }

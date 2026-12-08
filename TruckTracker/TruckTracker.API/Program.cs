@@ -54,7 +54,7 @@ builder.Services.AddScoped<ITruckService, TruckService>();
 builder.Services.AddScoped<ITripRepository, TripRepository>();
 builder.Services.AddScoped<ITripService, TripService>();
 
-// --- Reports  ---
+// --- Reports (Rooa) ---
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 builder.Services.AddScoped<IReportService, ReportService>();
 

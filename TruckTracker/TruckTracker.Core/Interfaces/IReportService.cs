@@ -1,13 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
 using TruckTracker.Core.DTOs.Reports;
 
-namespace TruckTracker.Core.Interfaces
+namespace TruckTracker.Core.Interfaces;
+
+public interface IReportService
 {
-    public interface IReportService
-    {
-        byte[] GenerateTripReportExcel(IEnumerable<TripReportRow> rows, string title = "Trip Report");
-        byte[] GenerateTripReportPdf(IEnumerable<TripReportRow> rows, string title = "Trip Report");
-    }
+    byte[] BuildTripsExcel(IReadOnlyList<TripReportRow> rows);
+    byte[] BuildTripsPdf(IReadOnlyList<TripReportRow> rows, DateTime from, DateTime to);
 }

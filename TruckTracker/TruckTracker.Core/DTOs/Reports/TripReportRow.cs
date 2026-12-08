@@ -1,19 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+namespace TruckTracker.Core.DTOs.Reports;
 
-namespace TruckTracker.Core.DTOs.Reports
-{
-    public class TripReportRow
-    {
-        public int TripId { get; set; }
-        public string TripCode { get; set; } = string.Empty;
-        public string TruckPlate { get; set; } = string.Empty;
-        public string DriverName { get; set; } = string.Empty;
-        public string Origin { get; set; } = string.Empty;
-        public string Destination { get; set; } = string.Empty;
-        public string Status { get; set; } = string.Empty;
-        public DateTime? StartedAt { get; set; }
-        public DateTime? CompletedAt { get; set; }
-    }
-}
+// One line of the FR-28 report. On day 8 these rows come from the database.
+public record TripReportRow(
+    string Reference, string CustomerName, string TruckPlate, string DriverName,
+    DateTime PlannedStart, DateTime ExpectedArrival,
+    DateTime? StartedAt, DateTime? DeliveredAt,
+    double DistanceKm, int AlertCount, string Status);
