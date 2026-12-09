@@ -10,7 +10,6 @@ namespace TruckTracker.Core.Interfaces;
 /// </summary>
 public interface ICustomerRepository
 {
-    Task<List<Customer>> GetAllAsync();
 
     /// <summary>
     /// Retrieves customers with optional search and active-status filtering,

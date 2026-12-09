@@ -16,18 +16,6 @@ namespace TruckTracker.Infrastructure.Repositories;
 public class ZoneRepository(AppDbContext db) : IZoneRepository
 {
     /// <summary>
-    /// Retrieves all zones ordered alphabetically by name,
-    /// including their associated customer information.
-    /// </summary>
-    public Task<List<Zone>> GetAllAsync() =>
-        db.Zones
-            .AsNoTracking()
-            .Include(z => z.Customer)
-            .OrderBy(z => z.Name)
-            .ToListAsync();
-
-
-    /// <summary>
     /// Retrieves zones with optional search, type and customer filtering,
     /// sorting, and pagination.
     /// </summary>

@@ -13,14 +13,6 @@ namespace TruckTracker.Infrastructure.Services;
     {
 
     /// <summary>
-    /// Retrieves all customers and maps them to response DTOs.
-    /// </summary>
-    public async Task<List<CustomerResponseDto>> GetAllAsync() =>
-        (await customers.GetAllAsync())
-            .Select(c => c.ToDto())
-            .ToList();
-
-    /// <summary>
     /// Retrieves a paginated list of customers from the repository.
     /// </summary>
     public Task<PagedResult<CustomerResponseDto>> GetPagedAsync(CustomerQuery query) =>

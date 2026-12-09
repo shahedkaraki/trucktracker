@@ -12,8 +12,6 @@ namespace TruckTracker.Core.Interfaces;
 /// </summary>
 public interface IZoneRepository
 {
-    Task<List<Zone>> GetAllAsync();
-
     /// <summary>
     /// Retrieves zones with optional search, type and customer filtering,
     /// sorting, and pagination.

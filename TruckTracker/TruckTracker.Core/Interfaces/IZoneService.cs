@@ -9,8 +9,6 @@ namespace TruckTracker.Core.Interfaces;
 /// </summary>
 public interface IZoneService
 {
-    Task<List<ZoneResponseDto>> GetAllAsync();
-
     /// <summary>
     /// Retrieves zones with pagination, search, filtering, and sorting.
     /// </summary>

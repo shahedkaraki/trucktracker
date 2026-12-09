@@ -2,7 +2,6 @@
 using TruckTracker.Core.DTOs;
 using TruckTracker.Core.DTOs.Trucks;
 using TruckTracker.Core.Entities;
-using TruckTracker.Core.Enums;
 using TruckTracker.Core.Interfaces;
 using TruckTracker.Infrastructure.Data;
 
@@ -15,16 +14,6 @@ namespace TruckTracker.Infrastructure.Repositories;
 /// </summary>
 public class TruckRepository(AppDbContext db) : ITruckRepository
     {
-
-    /// <summary>
-    /// Retrieves all trucks ordered by their plate numbers.
-    /// </summary>
-    public Task<List<Truck>> GetAllAsync() =>
-        db.Trucks
-            .AsNoTracking()
-            .OrderBy(t => t.PlateNumber)
-            .ToListAsync();
-
 
     /// <summary>
     /// Retrieves trucks with optional search and status filtering,
@@ -134,10 +123,6 @@ public class TruckRepository(AppDbContext db) : ITruckRepository
     /// </summary>
     public Task<bool> HasTripsAsync(int truckId) =>
         db.Trips.AnyAsync(t => t.TruckId == truckId);
-
-
-
-
 
 
     }

@@ -19,11 +19,6 @@ public class TruckService(
     IValidator<UpdateTruckDto> updateValidator) : ITruckService
 {
 
-    public async Task<List<TruckResponseDto>> GetAllAsync() =>
-        (await trucks.GetAllAsync())
-            .Select(t => t.ToDto())
-            .ToList();
-
     /// <summary>
     /// Retrieves a paginated list of trucks from the repository.
     /// </summary>

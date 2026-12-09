@@ -8,7 +8,6 @@ namespace TruckTracker.Core.Interfaces;
 /// </summary>
 public interface ICustomerService
     {
-    Task<List<CustomerResponseDto>> GetAllAsync();
 
     /// <summary>
     /// Retrieves customers with pagination, search, filtering, and sorting.

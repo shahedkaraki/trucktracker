@@ -6,8 +6,6 @@ namespace TruckTracker.Core.Interfaces;
 
 public interface ITruckRepository
 {
-    Task<List<Truck>> GetAllAsync();
-
     /// <summary>
     /// Retrieves a filtered, sorted, and paginated list of trucks.
     /// </summary>

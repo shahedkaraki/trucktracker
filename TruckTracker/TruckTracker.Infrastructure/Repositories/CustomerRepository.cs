@@ -3,7 +3,6 @@ using TruckTracker.Core.Interfaces;
 using TruckTracker.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using TruckTracker.Core.DTOs;
-using TruckTracker.Core.Enums;
 using TruckTracker.Core.DTOs.Customers;
 
 
@@ -15,16 +14,6 @@ namespace TruckTracker.Infrastructure.Repositories;
 
 public class CustomerRepository(AppDbContext db) : ICustomerRepository
 {
-    /// <summary>
-    /// Retrieves all customers ordered alphabetically by name.
-    /// </summary>
-    public Task<List<Customer>> GetAllAsync() =>
-        db.Customers
-            .AsNoTracking()
-            .OrderBy(c => c.Name)
-            .ToListAsync();
-
-
 
     /// <summary>
     /// Retrieves customers with optional search and active-status filtering,

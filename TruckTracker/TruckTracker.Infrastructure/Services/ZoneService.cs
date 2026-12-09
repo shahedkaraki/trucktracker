@@ -20,14 +20,6 @@ public class ZoneService(
     IValidator<UpdateZoneDto> updateValidator) : IZoneService
 {
     /// <summary>
-    /// Retrieves all zones and maps them to response DTOs.
-    /// </summary>
-    public async Task<List<ZoneResponseDto>> GetAllAsync() =>
-        (await zones.GetAllAsync())
-            .Select(z => z.ToDto())
-            .ToList();
-
-    /// <summary>
     /// Retrieves a paginated list of zones from the repository.
     /// </summary>
     public Task<PagedResult<ZoneResponseDto>> GetPagedAsync(ZoneQuery query) =>
