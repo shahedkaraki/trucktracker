@@ -3,7 +3,7 @@ using TruckTracker.Core.DTOs.Trucks;
 using TruckTracker.Core.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using TruckTracker.Core.Constants;
-
+using TruckTracker.Core.DTOs;
 
 namespace TruckTracker.API.Controllers;
 /// <summary>
@@ -16,9 +16,14 @@ namespace TruckTracker.API.Controllers;
 public class TrucksController(ITruckService trucks) : ControllerBase
 {
 
+    /// <summary>
+    /// Retrieves Trucks with pagination, search, filtering, and sorting.
+    /// </summary>
     [HttpGet]
-    public async Task<ActionResult<List<TruckResponseDto>>> GetAll() =>
-        Ok(await trucks.GetAllAsync());
+    public async Task<ActionResult<PagedResult<TruckResponseDto>>> GetAll(
+        [FromQuery] TruckQuery query) =>
+        Ok(await trucks.GetPagedAsync(query));
+
 
 
     [HttpGet("{id:int}")]
