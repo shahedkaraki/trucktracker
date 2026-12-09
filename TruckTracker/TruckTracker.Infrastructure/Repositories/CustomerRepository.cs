@@ -2,6 +2,9 @@
 using TruckTracker.Core.Interfaces;
 using TruckTracker.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using TruckTracker.Core.DTOs;
+using TruckTracker.Core.Enums;
+using TruckTracker.Core.DTOs.Customers;
 
 
 namespace TruckTracker.Infrastructure.Repositories;
@@ -20,6 +23,57 @@ public class CustomerRepository(AppDbContext db) : ICustomerRepository
             .AsNoTracking()
             .OrderBy(c => c.Name)
             .ToListAsync();
+
+
+
+    /// <summary>
+    /// Retrieves customers with optional search and active-status filtering,
+    /// sorting, and pagination.
+    /// </summary>
+    public async Task<PagedResult<CustomerResponseDto>> GetPagedAsync(CustomerQuery q)
+    {
+        var query = db.Customers.AsNoTracking().AsQueryable();
+
+        // Search by customer name or email.
+        if (!string.IsNullOrWhiteSpace(q.Search))
+        {
+            var search = q.Search.Trim().ToUpper();
+
+            query = query.Where(c =>
+                c.Name.ToUpper().Contains(search) ||
+                c.Email.ToUpper().Contains(search));
+        }
+
+        // Filter by active status when provided.
+        if (q.IsActive is not null)
+            query = query.Where(c => c.IsActive == q.IsActive);
+
+        // Sort by customer name.
+        query = q.Desc
+            ? query.OrderByDescending(c => c.Name).ThenBy(c => c.Id)
+            : query.OrderBy(c => c.Name).ThenBy(c => c.Id);
+
+        // Apply pagination limits.
+        var page = Math.Max(q.Page, 1);
+        var size = Math.Clamp(q.PageSize, 1, 50);
+
+        var total = await query.CountAsync();
+
+        var items = await query
+            .Skip((page - 1) * size)
+            .Take(size)
+            .Select(c => new CustomerResponseDto(
+                c.Id,
+                c.Name,
+                c.Phone,
+                c.Email,
+                c.IsActive))
+            .ToListAsync();
+
+        return new PagedResult<CustomerResponseDto>(items, page, size, total);
+    }
+
+
 
     /// <summary>
     /// Retrieves a customer by its ID.

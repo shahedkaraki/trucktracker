@@ -4,6 +4,7 @@ using TruckTracker.Core.Entities;
 using TruckTracker.Core.Exceptions;
 using TruckTracker.Core.Interfaces;
 using TruckTracker.Core.Mappings;
+using TruckTracker.Core.DTOs;
 
 namespace TruckTracker.Infrastructure.Services;
     public class CustomerService(ICustomerRepository customers,
@@ -18,6 +19,12 @@ namespace TruckTracker.Infrastructure.Services;
         (await customers.GetAllAsync())
             .Select(c => c.ToDto())
             .ToList();
+
+    /// <summary>
+    /// Retrieves a paginated list of customers from the repository.
+    /// </summary>
+    public Task<PagedResult<CustomerResponseDto>> GetPagedAsync(CustomerQuery query) =>
+        customers.GetPagedAsync(query);
 
 
     /// <summary>

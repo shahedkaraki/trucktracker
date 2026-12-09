@@ -5,6 +5,7 @@ using TruckTracker.Core.Enums;
 using TruckTracker.Core.Exceptions;
 using TruckTracker.Core.Interfaces;
 using TruckTracker.Core.Mappings;
+using TruckTracker.Core.DTOs;
 
 namespace TruckTracker.Infrastructure.Services;
 
@@ -22,6 +23,12 @@ public class TruckService(
         (await trucks.GetAllAsync())
             .Select(t => t.ToDto())
             .ToList();
+
+    /// <summary>
+    /// Retrieves a paginated list of trucks from the repository.
+    /// </summary>
+    public Task<PagedResult<TruckResponseDto>> GetPagedAsync(TruckQuery query) =>
+        trucks.GetPagedAsync(query);
 
 
     public async Task<TruckResponseDto> GetByIdAsync(int id)
