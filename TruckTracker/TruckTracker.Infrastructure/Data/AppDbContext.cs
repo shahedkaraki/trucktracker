@@ -17,6 +17,7 @@ namespace TruckTracker.Infrastructure.Data
 
         public DbSet<Trip> Trips => Set<Trip>();
         public DbSet<TripStop> TripStops => Set<TripStop>();
+        public DbSet<LocationPing> LocationPings => Set<LocationPing>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

@@ -53,6 +53,36 @@ namespace TruckTracker.Infrastructure.Migrations
                     b.ToTable("Customers");
                 });
 
+            modelBuilder.Entity("TruckTracker.Core.Entities.LocationPing", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<double>("SpeedKmh")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("TripId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TripId", "RecordedAt");
+
+                    b.ToTable("LocationPings");
+                });
+
             modelBuilder.Entity("TruckTracker.Core.Entities.Notification", b =>
                 {
                     b.Property<int>("Id")
@@ -384,6 +414,17 @@ namespace TruckTracker.Infrastructure.Migrations
 
                             t.HasCheckConstraint("CK_Zone_RadiusPositive", "\"RadiusMeters\" > 0");
                         });
+                });
+
+            modelBuilder.Entity("TruckTracker.Core.Entities.LocationPing", b =>
+                {
+                    b.HasOne("TruckTracker.Core.Entities.Trip", "Trip")
+                        .WithMany()
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Trip");
                 });
 
             modelBuilder.Entity("TruckTracker.Core.Entities.Notification", b =>
