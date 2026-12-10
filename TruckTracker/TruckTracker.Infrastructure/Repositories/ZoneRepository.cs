@@ -1,8 +1,11 @@
-﻿
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Interfaces;
 using TruckTracker.Infrastructure.Data;
+using TruckTracker.Core.DTOs;
+using TruckTracker.Core.DTOs.Zones;
+
+
 
 namespace TruckTracker.Infrastructure.Repositories;
 
@@ -13,15 +16,56 @@ namespace TruckTracker.Infrastructure.Repositories;
 public class ZoneRepository(AppDbContext db) : IZoneRepository
 {
     /// <summary>
-    /// Retrieves all zones ordered alphabetically by name,
-    /// including their associated customer information.
+    /// Retrieves zones with optional search, type and customer filtering,
+    /// sorting, and pagination.
     /// </summary>
-    public Task<List<Zone>> GetAllAsync() =>
-        db.Zones
-            .AsNoTracking()
-            .Include(z => z.Customer)
-            .OrderBy(z => z.Name)
+    public async Task<PagedResult<ZoneResponseDto>> GetPagedAsync(ZoneQuery q)
+    {
+        var query = db.Zones.AsNoTracking().AsQueryable();
+
+        // Search by zone name.
+        if (!string.IsNullOrWhiteSpace(q.Search))
+        {
+            var search = q.Search.Trim().ToUpper();
+            query = query.Where(z => z.Name.ToUpper().Contains(search));
+        }
+
+        // Filter by zone type when provided.
+        if (q.Type is not null)
+            query = query.Where(z => z.Type == q.Type);
+
+        // Filter by customer when provided.
+        if (q.CustomerId is not null)
+            query = query.Where(z => z.CustomerId == q.CustomerId);
+
+        // Sort by zone name.
+        query = q.Desc
+            ? query.OrderByDescending(z => z.Name).ThenBy(z => z.Id)
+            : query.OrderBy(z => z.Name).ThenBy(z => z.Id);
+
+        // Apply pagination limits.
+        var page = Math.Max(q.Page, 1);
+        var size = Math.Clamp(q.PageSize, 1, 50);
+
+        var total = await query.CountAsync();
+
+        var items = await query
+            .Skip((page - 1) * size)
+            .Take(size)
+            .Select(z => new ZoneResponseDto(
+                z.Id,
+                z.CustomerId,
+                z.Customer != null ? z.Customer.Name : null,
+                z.Name,
+                z.Type,
+                z.Latitude,
+                z.Longitude,
+                z.RadiusMeters))
             .ToListAsync();
+
+        return new PagedResult<ZoneResponseDto>(items, page, size, total);
+    }
+
 
     /// <summary>
     /// Retrieves all zones associated with a specific customer,

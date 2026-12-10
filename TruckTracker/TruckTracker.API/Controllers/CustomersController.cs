@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using TruckTracker.Core.Constants;
 using TruckTracker.Core.DTOs.Customers;
 using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.DTOs;
 
 namespace TruckTracker.API.Controllers;
 /// <summary>
@@ -15,9 +16,14 @@ namespace TruckTracker.API.Controllers;
 public class CustomersController(ICustomerService customers) : ControllerBase
 {
 
+    /// <summary>
+    /// Retrieves Customers with pagination, search, filtering, and sorting.
+    /// </summary>
     [HttpGet]
-    public async Task<ActionResult<List<CustomerResponseDto>>> GetAll() =>
-        Ok(await customers.GetAllAsync());
+    public async Task<ActionResult<PagedResult<CustomerResponseDto>>> GetAll(
+        [FromQuery] CustomerQuery query) =>
+        Ok(await customers.GetPagedAsync(query));
+
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<CustomerResponseDto>> GetById(int id) =>
