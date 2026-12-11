@@ -15,6 +15,8 @@ namespace TruckTracker.API.Controllers;
 ///   GET     /api/trips/{id}     get one trip with its stops                   200       401, 403, 404
 ///   PUT     /api/trips/{id}/assign    assign a truck and a driver (FR-11)     200       400, 401, 403, 404, 409
 ///   POST    /api/trips/{id}/dispatch  Planned -> Dispatched (FR-12)           200       400, 401, 403, 404, 409
+///   POST    /api/trips/{id}/close     Delivered -> Completed (FR-12)          200       400, 401, 403, 404
+///   POST    /api/trips/{id}/cancel    Planned/Dispatched -> Cancelled (FR-12) 200       400, 401, 403, 404
 ///
 /// The controller is "thin" (Lecture 3/6): it receives the request, calls the service and
 /// returns the result. There are no business rules and no try/catch here: the service throws,
@@ -64,4 +66,22 @@ public class TripsController(ITripService trips) : ControllerBase
     [HttpPost("{id:int}/dispatch")]
     public async Task<ActionResult<TripResponseDto>> Dispatch(int id) =>
         Ok(await trips.DispatchAsync(id));
+
+    /// <summary>
+    /// FR-12: close a Delivered trip (Delivered -> Completed). No body. The truck becomes Available
+    /// again and the customer's tracking link works for 24 more hours.
+    /// Returns 200 with the updated trip. Errors: 400 the trip is not Delivered, 404 unknown trip.
+    /// </summary>
+    [HttpPost("{id:int}/close")]
+    public async Task<ActionResult<TripResponseDto>> Close(int id) =>
+        Ok(await trips.CloseAsync(id));
+
+    /// <summary>
+    /// FR-12: cancel a Planned or Dispatched trip. Body: { "reason": "Customer asked to postpone" }.
+    /// Returns 200 with the updated trip. Errors: 400 empty reason or the trip is in any other
+    /// status (Completed and Cancelled are final), 404 unknown trip.
+    /// </summary>
+    [HttpPost("{id:int}/cancel")]
+    public async Task<ActionResult<TripResponseDto>> Cancel(int id, CancelTripRequest request) =>
+        Ok(await trips.CancelAsync(id, request));
 }

@@ -47,14 +47,31 @@ namespace TruckTracker.Infrastructure.Services;
 ///   NotFoundException      404    the trip, the truck or the user does not exist
 ///   ConflictException      409    the truck or the driver is already on a Dispatched or InTransit trip
 ///
-/// FOR THE NEXT STEPS: Close, Cancel, the paged list and the details page are added to this same
-/// class on later days. Follow the same pattern: check the rule, throw the matching exception,
-/// never return a status code from here.
+/// WHAT IS NEW (Day 5, FR-12 close and cancel): the two ways a trip can END.
+///
+///   Planned ----cancel----> Cancelled   (reason required, final)
+///   Dispatched --cancel---> Cancelled   (reason required, final)
+///   InTransit -> Delivered              (set later by the driver's app, FR-19/FR-20)
+///   Delivered --close-----> Completed   (final; the truck becomes Available again)
+///
+/// Completed and Cancelled are FINAL: every later change returns 400, because the status checks
+/// below only accept the one status each action starts from. "Any other change returns 400"
+/// (brief section 5.1) therefore needs no extra code, it comes from those checks.
+///
+///   Exception              HTTP   When it happens in CloseAsync / CancelAsync
+///   ValidationException    400    the cancel reason is empty or longer than 500 characters
+///   BadRequestException    400    close: the trip is not Delivered; cancel: not Planned or Dispatched
+///   NotFoundException      404    the trip does not exist
+///
+/// FOR THE NEXT STEPS: the paged list and the details page are added to this same class on later
+/// days. Follow the same pattern: check the rule, throw the matching exception, never return a
+/// status code from here.
 /// </summary>
 public class TripService(
     ITripRepository trips,
     IValidator<CreateTripRequest> validator,
-    IValidator<AssignTripRequest> assignValidator) : ITripService
+    IValidator<AssignTripRequest> assignValidator,
+    IValidator<CancelTripRequest> cancelValidator) : ITripService
 {
     /// <summary>
     /// FR-10: creates a trip for ONE active customer with an ordered list of stops.
@@ -212,6 +229,74 @@ public class TripService(
         await trips.UpdateAsync(trip);
 
         // Later (after FR-24 notifications): tell the driver "a trip was assigned to you".
+        return await GetByIdAsync(trip.Id);
+    }
+
+    /// <summary>
+    /// FR-12: Delivered -> Completed (brief section 5.1). This is the dispatcher's last step after
+    /// the driver delivered the goods. Two things happen together: the trip is finished and the
+    /// truck becomes free for the next trip.
+    /// </summary>
+    public async Task<TripResponseDto> CloseAsync(int tripId)
+    {
+        // Loads the trip AND its truck, because the truck's status changes below.
+        var trip = await trips.GetWithTruckAsync(tripId)
+            ?? throw new NotFoundException($"Trip {tripId} was not found.");
+
+        // Only a Delivered trip can be closed. Planned, Dispatched and InTransit are not finished
+        // yet; Completed and Cancelled are already final (so closing twice is a 400 too).
+        if (trip.Status != TripStatus.Delivered)
+            throw new BadRequestException($"Only a Delivered trip can be closed. This trip is {trip.Status}.");
+
+        trip.Status = TripStatus.Completed;
+
+        // Brief section 4: the tracking link expires 24 hours after CompletedAt. Stored in UTC,
+        // like every date in the project (PostgreSQL rejects other kinds, Lecture 4).
+        trip.CompletedAt = DateTime.UtcNow;
+
+        // The truck is free again. It is null only for a trip that never had a truck, which
+        // cannot normally be Delivered, so this check is just a safety net.
+        if (trip.Truck is not null)
+            trip.Truck.Status = TruckStatus.Available;
+
+        // One SaveChanges saves the trip AND the truck together (one database transaction):
+        // the truck can never stay OnTrip while its trip is already Completed.
+        await trips.UpdateAsync(trip);
+
+        // Read it back with its stops so the response is complete (same as the other actions).
+        return await GetByIdAsync(trip.Id);
+    }
+
+    /// <summary>
+    /// FR-12: Planned or Dispatched -> Cancelled (brief section 5.1). The dispatcher must say why,
+    /// and the reason is kept on the trip (Trip.CancelReason) for the history.
+    /// </summary>
+    public async Task<TripResponseDto> CancelAsync(int tripId, CancelTripRequest request)
+    {
+        // 1. Shape of the request: the reason must not be empty and at most 500 characters (400).
+        //    Checked first so an empty reason is a 400 even before the trip is looked up.
+        await cancelValidator.ValidateAndThrowAsync(request);
+
+        // 2. The trip must exist (404).
+        var trip = await trips.GetByIdAsync(tripId)
+            ?? throw new NotFoundException($"Trip {tripId} was not found.");
+
+        // 3. Only a Planned or Dispatched trip can be cancelled (400). Once the truck is moving
+        //    (InTransit) or the goods were delivered, cancelling makes no sense; and a Cancelled or
+        //    Completed trip is final, so cancelling it again is a 400 as well.
+        if (trip.Status != TripStatus.Planned && trip.Status != TripStatus.Dispatched)
+            throw new BadRequestException(
+                $"Only a Planned or Dispatched trip can be cancelled. This trip is {trip.Status}.");
+
+        trip.Status = TripStatus.Cancelled;
+        trip.CancelReason = request.Reason.Trim();   // Trim: "  broken truck  " is saved as "broken truck"
+
+        // The truck stays Available: assigning and dispatching never changed its status (only the
+        // driver starting the trip does, later), and a Cancelled trip no longer counts as "busy"
+        // in IsTruckBusyAsync / IsDriverBusyAsync, so both are free for another trip right away.
+        await trips.UpdateAsync(trip);
+
+        // Later (after Hourieh's FR-24 notifications): tell the driver the trip was cancelled.
         return await GetByIdAsync(trip.Id);
     }
 

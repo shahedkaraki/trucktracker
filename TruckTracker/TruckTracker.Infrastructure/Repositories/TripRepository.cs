@@ -71,6 +71,14 @@ public class TripRepository(AppDbContext db) : ITripRepository
         db.Trips.AnyAsync(t => t.DriverId == driverId && t.Id != exceptTripId &&
             (t.Status == TripStatus.Dispatched || t.Status == TripStatus.InTransit));
 
+    // ---- Day 5 (FR-12 close): the trip together with its truck ----
+
+    // Include(t => t.Truck) loads the truck row in the same query (Lecture 7). NO AsNoTracking here
+    // on purpose: CloseAsync changes truck.Status, and EF Core can only save a change on an entity
+    // it is tracking. Truck is null when no truck was ever assigned (Include then returns null).
+    public Task<Trip?> GetWithTruckAsync(int id) =>
+        db.Trips.Include(t => t.Truck).FirstOrDefaultAsync(t => t.Id == id);
+
     public async Task<Trip> CreateAsync(Trip trip)
     {
         db.Trips.Add(trip);   // adding the trip also adds its Stops (they are in trip.Stops)

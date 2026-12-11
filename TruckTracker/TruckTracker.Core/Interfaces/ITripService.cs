@@ -5,8 +5,8 @@ namespace TruckTracker.Core.Interfaces;
 /// <summary>
 /// Contract for the trip business rules (Lecture 3). The controller only knows this
 /// interface. The rules are written in Infrastructure/Services/TripService.cs.
-/// Day 4 added AssignAsync and DispatchAsync. Later steps add CloseAsync, CancelAsync,
-/// GetPagedAsync and GetDetailsAsync to this same interface.
+/// Day 4 added AssignAsync and DispatchAsync, Day 5 added CloseAsync and CancelAsync. Later steps
+/// add GetPagedAsync and GetDetailsAsync to this same interface.
 /// </summary>
 public interface ITripService
 {
@@ -22,6 +22,20 @@ public interface ITripService
     /// assigned (400 otherwise) and still free (409). Dispatching twice is a 400.
     /// </summary>
     Task<TripResponseDto> DispatchAsync(int tripId);
+
+    /// <summary>
+    /// FR-12: Delivered -> Completed (brief section 5.1). Sets CompletedAt (the customer's tracking
+    /// link works for 24 hours after it) and puts the trip's truck back to Available.
+    /// 400 if the trip is not Delivered (Completed and Cancelled are final), 404 unknown trip.
+    /// </summary>
+    Task<TripResponseDto> CloseAsync(int tripId);
+
+    /// <summary>
+    /// FR-12: Planned or Dispatched -> Cancelled (brief section 5.1). A reason is required and is
+    /// saved in Trip.CancelReason. 400 empty/too long reason or any other status (an InTransit,
+    /// Delivered, Completed or already Cancelled trip cannot be cancelled), 404 unknown trip.
+    /// </summary>
+    Task<TripResponseDto> CancelAsync(int tripId, CancelTripRequest request);
 
     /// <summary>FR-10: validates the request, applies every creation rule and saves a new Planned trip.</summary>
     Task<TripResponseDto> CreateAsync(CreateTripRequest request);
