@@ -1,5 +1,6 @@
 using FluentValidation;
 using TruckTracker.Core.Constants;
+using TruckTracker.Core.DTOs;
 using TruckTracker.Core.DTOs.Trips;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Enums;
@@ -63,8 +64,10 @@ namespace TruckTracker.Infrastructure.Services;
 ///   BadRequestException    400    close: the trip is not Delivered; cancel: not Planned or Dispatched
 ///   NotFoundException      404    the trip does not exist
 ///
-/// FOR THE NEXT STEPS: the paged list and the details page are added to this same class on later
-/// days. Follow the same pattern: check the rule, throw the matching exception, never return a
+/// WHAT IS NEW (Day 6, FR-13): GetPagedAsync, the trip list. It only reads, so it has no rules and
+/// no exceptions: the filtering, sorting and paging all happen in TripRepository.GetPagedAsync.
+///
+/// FOR THE NEXT STEPS: the details page is added to this same class on a later day. Follow the same pattern: check the rule, throw the matching exception, never return a
 /// status code from here.
 /// </summary>
 public class TripService(
@@ -152,6 +155,13 @@ public class TripService(
         // the in-memory trip directly because its stops do not have their Zone loaded yet.
         return await GetByIdAsync(trip.Id);
     }
+
+    /// <summary>
+    /// FR-13: the trip list. There is no business rule here (a list only reads), so the service
+    /// just passes the query to the repository, like the truck, customer and zone lists do. The
+    /// paging limits (page at least 1, pageSize 1..50) are applied inside the repository.
+    /// </summary>
+    public Task<PagedResult<TripListItemDto>> GetPagedAsync(TripQuery query) => trips.GetPagedAsync(query);
 
     public async Task<TripResponseDto> GetByIdAsync(int id)
     {

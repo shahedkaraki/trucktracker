@@ -1,3 +1,5 @@
+using TruckTracker.Core.DTOs;
+using TruckTracker.Core.DTOs.Trips;
 using TruckTracker.Core.Entities;
 
 namespace TruckTracker.Core.Interfaces;
@@ -64,6 +66,15 @@ public interface ITripRepository
     /// trip and truck are TRACKED by EF Core, so one UpdateAsync saves both changes together.
     /// </summary>
     Task<Trip?> GetWithTruckAsync(int id);
+
+    // ---- What FR-13 (the trip list) reads ----
+
+    /// <summary>
+    /// One page of the trip list with search, filters and sorting applied IN THE DATABASE
+    /// (Lecture 7). Returns small TripListItemDto rows (not entities) together with the paging
+    /// numbers, so the client can draw "page 2 of 7". See TripQuery for every option.
+    /// </summary>
+    Task<PagedResult<TripListItemDto>> GetPagedAsync(TripQuery query);
 
     // ---- Writes ----
 

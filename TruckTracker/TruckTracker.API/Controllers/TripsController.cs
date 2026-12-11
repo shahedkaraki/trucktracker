@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TruckTracker.Core.Constants;
+using TruckTracker.Core.DTOs;
 using TruckTracker.Core.DTOs.Trips;
 using TruckTracker.Core.Interfaces;
 
@@ -12,6 +13,7 @@ namespace TruckTracker.API.Controllers;
 ///
 ///   Method  URL                 What it does                                  Success   Errors
 ///   POST    /api/trips          create a trip with ordered stops (FR-10)      201       400, 401, 403, 404, 409
+///   GET     /api/trips          paged list: search, filters, sorting (FR-13)  200       400, 401, 403
 ///   GET     /api/trips/{id}     get one trip with its stops                   200       401, 403, 404
 ///   PUT     /api/trips/{id}/assign    assign a truck and a driver (FR-11)     200       400, 401, 403, 404, 409
 ///   POST    /api/trips/{id}/dispatch  Planned -> Dispatched (FR-12)           200       400, 401, 403, 404, 409
@@ -42,6 +44,18 @@ public class TripsController(ITripService trips) : ControllerBase
         var trip = await trips.CreateAsync(request);
         return CreatedAtAction(nameof(GetById), new { id = trip.Id }, trip);
     }
+
+    /// <summary>
+    /// FR-13: the trip list. Every option comes from the query string and is optional, e.g.
+    /// GET /api/trips?page=1&amp;pageSize=10&amp;search=trk&amp;status=Planned&amp;customerId=1&amp;driverId=3
+    ///     &amp;truckId=2&amp;from=2026-12-01&amp;to=2026-12-31&amp;sortBy=reference&amp;desc=false
+    /// Returns 200 with { items, page, pageSize, totalCount, totalPages }. pageSize is never above 50.
+    /// Errors: 400 for a value of the wrong type (for example status=Foo or page=abc).
+    /// [FromQuery] tells ASP.NET Core to fill the TripQuery record from the URL (Lecture 8).
+    /// </summary>
+    [HttpGet]
+    public async Task<ActionResult<PagedResult<TripListItemDto>>> GetAll([FromQuery] TripQuery query) =>
+        Ok(await trips.GetPagedAsync(query));
 
     /// <summary>Get one trip by id, with its stops. Returns 404 if it does not exist.</summary>
     [HttpGet("{id:int}")]

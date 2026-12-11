@@ -1,3 +1,4 @@
+using TruckTracker.Core.DTOs;
 using TruckTracker.Core.DTOs.Trips;
 
 namespace TruckTracker.Core.Interfaces;
@@ -5,8 +6,8 @@ namespace TruckTracker.Core.Interfaces;
 /// <summary>
 /// Contract for the trip business rules (Lecture 3). The controller only knows this
 /// interface. The rules are written in Infrastructure/Services/TripService.cs.
-/// Day 4 added AssignAsync and DispatchAsync, Day 5 added CloseAsync and CancelAsync. Later steps
-/// add GetPagedAsync and GetDetailsAsync to this same interface.
+/// Day 4 added AssignAsync and DispatchAsync, Day 5 added CloseAsync and CancelAsync, Day 6
+/// added GetPagedAsync (the list). The details page (GetDetailsAsync) comes in the next step.
 /// </summary>
 public interface ITripService
 {
@@ -36,6 +37,13 @@ public interface ITripService
     /// Delivered, Completed or already Cancelled trip cannot be cancelled), 404 unknown trip.
     /// </summary>
     Task<TripResponseDto> CancelAsync(int tripId, CancelTripRequest request);
+
+    /// <summary>
+    /// FR-13: one page of the trip list with search, filters and sorting (see TripQuery).
+    /// Never throws for an out-of-range page or pageSize: they are corrected (page at least 1,
+    /// pageSize between 1 and 50).
+    /// </summary>
+    Task<PagedResult<TripListItemDto>> GetPagedAsync(TripQuery query);
 
     /// <summary>FR-10: validates the request, applies every creation rule and saves a new Planned trip.</summary>
     Task<TripResponseDto> CreateAsync(CreateTripRequest request);
