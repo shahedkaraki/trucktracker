@@ -19,6 +19,9 @@ namespace TruckTracker.Infrastructure.Data
         public DbSet<TripStop> TripStops => Set<TripStop>();
         public DbSet<LocationPing> LocationPings => Set<LocationPing>();
 
+        // --- Alerts ---
+        public DbSet<Alert> Alerts => Set<Alert>();
+        
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // Apply all entity configurations from this assembly.
