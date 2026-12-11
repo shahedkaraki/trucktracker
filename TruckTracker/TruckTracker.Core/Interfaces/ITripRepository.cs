@@ -56,6 +56,15 @@ public interface ITripRepository
     /// <summary>Same rule for a driver: on ANOTHER trip that is Dispatched or InTransit.</summary>
     Task<bool> IsDriverBusyAsync(int driverId, int exceptTripId);
 
+    // ---- What FR-12 close reads ----
+
+    /// <summary>
+    /// Gets one trip WITH its truck loaded (null if the trip does not exist). Closing a trip must
+    /// also set the truck back to Available, so the service needs the Truck object. The returned
+    /// trip and truck are TRACKED by EF Core, so one UpdateAsync saves both changes together.
+    /// </summary>
+    Task<Trip?> GetWithTruckAsync(int id);
+
     // ---- Writes ----
 
     /// <summary>Saves a new trip (with its stops) and returns it with its generated Id.</summary>
