@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TruckTracker.API.Extensions;
 using TruckTracker.Core.Constants;
 using TruckTracker.Core.Interfaces;
 using static TruckTracker.Core.DTOs.DriverTrips.MyTripDtos;
