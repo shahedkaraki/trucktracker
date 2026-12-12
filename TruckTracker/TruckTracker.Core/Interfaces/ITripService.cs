@@ -7,7 +7,7 @@ namespace TruckTracker.Core.Interfaces;
 /// Contract for the trip business rules (Lecture 3). The controller only knows this
 /// interface. The rules are written in Infrastructure/Services/TripService.cs.
 /// Day 4 added AssignAsync and DispatchAsync, Day 5 added CloseAsync and CancelAsync, Day 6
-/// added GetPagedAsync (the list). The details page (GetDetailsAsync) comes in the next step.
+/// added GetPagedAsync (the list), Day 7 added GetDetailsAsync (the trip page).
 /// </summary>
 public interface ITripService
 {
@@ -44,6 +44,13 @@ public interface ITripService
     /// pageSize between 1 and 50).
     /// </summary>
     Task<PagedResult<TripListItemDto>> GetPagedAsync(TripQuery query);
+
+    /// <summary>
+    /// FR-14: everything the trip page shows in one call: the trip with its ordered stops (and their
+    /// arrival times), the truck plate and driver name, the trip's alerts and the route travelled so
+    /// far (the saved pings, oldest first). Throws NotFoundException (404) if the trip does not exist.
+    /// </summary>
+    Task<TripDetailsDto> GetDetailsAsync(int id);
 
     /// <summary>FR-10: validates the request, applies every creation rule and saves a new Planned trip.</summary>
     Task<TripResponseDto> CreateAsync(CreateTripRequest request);

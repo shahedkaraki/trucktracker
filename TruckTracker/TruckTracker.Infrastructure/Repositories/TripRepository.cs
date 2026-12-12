@@ -155,6 +155,44 @@ public class TripRepository(AppDbContext db) : ITripRepository
         return new PagedResult<TripListItemDto>(items, page, size, total);
     }
 
+    // ---- Day 7 (FR-14): the three reads behind the trip page ----
+
+    // AsNoTracking: the trip page only READS, nothing is saved back (Lecture 7).
+    // Include / ThenInclude load the related rows in the same query:
+    //   Stops -> each stop's Zone   (the response shows the zone name and type)
+    //   Truck                       (the plate number)
+    //   Driver                      (the driver's full name; a driver is a User, brief section 4)
+    // Truck and Driver are optional (nullable foreign keys), so a trip with no truck or driver yet
+    // is still returned, with null in those places.
+    public Task<Trip?> GetDetailsAsync(int id) =>
+        db.Trips.AsNoTracking()
+            .Include(t => t.Stops).ThenInclude(s => s.Zone)
+            .Include(t => t.Truck)
+            .Include(t => t.Driver)
+            .FirstOrDefaultAsync(t => t.Id == id);
+
+    // Oldest alert first, so the page reads like a timeline. Select (projection) takes only the five
+    // columns the page shows. The enums are turned into text AFTER ToListAsync, in memory, because
+    // the database stores them as text but EF Core cannot call ToString() inside the SQL query.
+    public async Task<List<TripAlertDto>> GetAlertsAsync(int tripId)
+    {
+        var rows = await db.Alerts.AsNoTracking().Where(a => a.TripId == tripId)
+            .OrderBy(a => a.CreatedAt).ThenBy(a => a.Id)
+            .Select(a => new { a.Id, a.Type, a.Status, a.Message, a.CreatedAt })
+            .ToListAsync();
+        return rows.Select(a => new TripAlertDto(a.Id, a.Type.ToString(), a.Status.ToString(), a.Message, a.CreatedAt))
+            .ToList();
+    }
+
+    // The route = this trip's pings in time order. OrderBy(RecordedAt) is fast because the table
+    // has an index on (TripId, RecordedAt) (LocationPingConfiguration). ThenBy(Id) keeps the order
+    // stable when two pings have exactly the same time. Only four columns are read per ping.
+    public Task<List<RoutePointDto>> GetRouteAsync(int tripId) =>
+        db.LocationPings.AsNoTracking().Where(p => p.TripId == tripId)
+            .OrderBy(p => p.RecordedAt).ThenBy(p => p.Id)
+            .Select(p => new RoutePointDto(p.Latitude, p.Longitude, p.SpeedKmh, p.RecordedAt))
+            .ToListAsync();
+
     // ---- Day 5 (FR-12 close): the trip together with its truck ----
 
     // Include(t => t.Truck) loads the truck row in the same query (Lecture 7). NO AsNoTracking here
