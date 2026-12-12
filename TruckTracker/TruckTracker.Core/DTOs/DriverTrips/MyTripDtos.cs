@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using TruckTracker.Core.DTOs.Trips;
-using TruckTracker.Core.Enums;
+﻿using TruckTracker.Core.Enums;
 
 namespace TruckTracker.Core.DTOs.DriverTrips
 {
-    public class MyTripDtos
-    {
+    
         public record MyTripStopDto(
             int Sequence,
             string ZoneName,
@@ -28,5 +23,5 @@ namespace TruckTracker.Core.DTOs.DriverTrips
             string? TruckPlate,
             List<MyTripStopDto> Stops
         );
-    }
+    
 }

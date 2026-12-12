@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using static TruckTracker.Core.DTOs.DriverTrips.MyTripDtos;
+﻿using TruckTracker.Core.DTOs.DriverTrips;
 
 namespace TruckTracker.Core.Interfaces
 {

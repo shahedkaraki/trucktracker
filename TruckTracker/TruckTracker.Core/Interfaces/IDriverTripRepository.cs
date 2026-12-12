@@ -1,6 +1,5 @@
 ﻿using TruckTracker.Core.DTOs.DriverTrips;
 using TruckTracker.Core.Entities;
-using static TruckTracker.Core.DTOs.DriverTrips.MyTripDtos;
 
 namespace TruckTracker.Core.Interfaces
 {

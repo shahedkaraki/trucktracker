@@ -1,11 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using TruckTracker.Core.DTOs.DriverTrips;
 using TruckTracker.Core.Enums;
 using TruckTracker.Core.Exceptions;
 using TruckTracker.Core.Interfaces;
-using TruckTracker.Infrastructure.Repositories;
-using static TruckTracker.Core.DTOs.DriverTrips.MyTripDtos;
 
 namespace TruckTracker.Infrastructure.Services
 {

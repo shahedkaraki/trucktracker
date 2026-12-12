@@ -1,12 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using TruckTracker.Core.DTOs.DriverTrips;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Interfaces;
 using TruckTracker.Infrastructure.Data;
-using static TruckTracker.Core.DTOs.DriverTrips.MyTripDtos;
 
 namespace TruckTracker.Infrastructure.Repositories
 {
