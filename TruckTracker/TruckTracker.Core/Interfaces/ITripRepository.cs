@@ -1,3 +1,5 @@
+using TruckTracker.Core.DTOs;
+using TruckTracker.Core.DTOs.Trips;
 using TruckTracker.Core.Entities;
 
 namespace TruckTracker.Core.Interfaces;
@@ -55,6 +57,43 @@ public interface ITripRepository
 
     /// <summary>Same rule for a driver: on ANOTHER trip that is Dispatched or InTransit.</summary>
     Task<bool> IsDriverBusyAsync(int driverId, int exceptTripId);
+
+    // ---- What FR-12 close reads ----
+
+    /// <summary>
+    /// Gets one trip WITH its truck loaded (null if the trip does not exist). Closing a trip must
+    /// also set the truck back to Available, so the service needs the Truck object. The returned
+    /// trip and truck are TRACKED by EF Core, so one UpdateAsync saves both changes together.
+    /// </summary>
+    Task<Trip?> GetWithTruckAsync(int id);
+
+    // ---- What FR-13 (the trip list) reads ----
+
+    /// <summary>
+    /// One page of the trip list with search, filters and sorting applied IN THE DATABASE
+    /// (Lecture 7). Returns small TripListItemDto rows (not entities) together with the paging
+    /// numbers, so the client can draw "page 2 of 7". See TripQuery for every option.
+    /// </summary>
+    Task<PagedResult<TripListItemDto>> GetPagedAsync(TripQuery query);
+
+    // ---- What FR-14 (the trip page) reads: three small queries, one per part of the page ----
+
+    /// <summary>
+    /// Gets one trip for the trip page (read-only) with EVERYTHING its header needs loaded: the stops
+    /// with each stop's zone, the truck and the driver. Null if the trip does not exist (the service
+    /// answers 404). The trip's alerts and route are NOT loaded here: they have their own queries
+    /// below, so each can be ordered and projected on its own.
+    /// </summary>
+    Task<Trip?> GetDetailsAsync(int id);
+
+    /// <summary>The alerts of one trip, oldest first, already shaped as DTOs. Empty list if none.</summary>
+    Task<List<TripAlertDto>> GetAlertsAsync(int tripId);
+
+    /// <summary>
+    /// The route travelled so far: the saved location pings of one trip in time order (oldest
+    /// first), already shaped as DTOs. Empty list if the truck has not sent any ping yet.
+    /// </summary>
+    Task<List<RoutePointDto>> GetRouteAsync(int tripId);
 
     // ---- Writes ----
 

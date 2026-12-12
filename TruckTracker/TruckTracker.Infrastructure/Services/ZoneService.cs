@@ -5,6 +5,7 @@ using TruckTracker.Core.Enums;
 using TruckTracker.Core.Exceptions;
 using TruckTracker.Core.Interfaces;
 using TruckTracker.Core.Mappings;
+using TruckTracker.Core.DTOs;
 
 namespace TruckTracker.Infrastructure.Services;
 
@@ -19,12 +20,10 @@ public class ZoneService(
     IValidator<UpdateZoneDto> updateValidator) : IZoneService
 {
     /// <summary>
-    /// Retrieves all zones and maps them to response DTOs.
+    /// Retrieves a paginated list of zones from the repository.
     /// </summary>
-    public async Task<List<ZoneResponseDto>> GetAllAsync() =>
-        (await zones.GetAllAsync())
-            .Select(z => z.ToDto())
-            .ToList();
+    public Task<PagedResult<ZoneResponseDto>> GetPagedAsync(ZoneQuery query) =>
+        zones.GetPagedAsync(query);
 
     /// <summary>
     /// Retrieves all zones associated with a specific customer.

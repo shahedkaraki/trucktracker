@@ -54,7 +54,7 @@ builder.Services.AddScoped<IZoneService, ZoneService>();
 // --- Trips (Lina) ---
 // Dependency Injection (Lecture 3): "when something asks for ITripRepository, give it a TripRepository".
 //   ITripRepository -> TripRepository : reads and saves trips (Infrastructure/Repositories)
-//   ITripService    -> TripService    : the trip business rules, FR-10 so far (Infrastructure/Services)
+//   ITripService    -> TripService    : the trip business rules: create, assign, dispatch, close, cancel (Infrastructure/Services)
 // Both are Scoped (one instance per HTTP request), matching AppDbContext.
 // The trip validators (Core/Validators/TripValidators.cs) need no line here: the
 // AddValidatorsFromAssembly call further down registers every validator in Core automatically.
@@ -130,6 +130,7 @@ builder.Services
 builder.Services.AddAuthorization();
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 

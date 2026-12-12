@@ -1,9 +1,9 @@
-﻿
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using TruckTracker.Core.Constants;
 using TruckTracker.Core.DTOs.Zones;
 using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.DTOs;
 
 namespace TruckTracker.API.Controllers;
 
@@ -22,12 +22,15 @@ namespace TruckTracker.API.Controllers;
 [Authorize(Roles = Roles.Dispatcher + "," + Roles.Admin)]
 public class ZonesController(IZoneService zones) : ControllerBase
 {
+
     /// <summary>
-    /// Retrieves all zones.
+    /// Retrieves zones with pagination, search, filtering, and sorting.
     /// </summary>
     [HttpGet("zones")]
-    public async Task<ActionResult<List<ZoneResponseDto>>> GetAll() =>
-        Ok(await zones.GetAllAsync());
+    public async Task<ActionResult<PagedResult<ZoneResponseDto>>> GetAll(
+        [FromQuery] ZoneQuery query) =>
+        Ok(await zones.GetPagedAsync(query));
+
 
     /// <summary>
     /// Retrieves a specific zone by its ID.

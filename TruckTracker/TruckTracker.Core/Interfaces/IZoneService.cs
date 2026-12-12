@@ -1,5 +1,5 @@
-﻿
-using TruckTracker.Core.DTOs.Zones;
+﻿using TruckTracker.Core.DTOs.Zones;
+using TruckTracker.Core.DTOs;
 
 namespace TruckTracker.Core.Interfaces;
 
@@ -9,7 +9,10 @@ namespace TruckTracker.Core.Interfaces;
 /// </summary>
 public interface IZoneService
 {
-    Task<List<ZoneResponseDto>> GetAllAsync();
+    /// <summary>
+    /// Retrieves zones with pagination, search, filtering, and sorting.
+    /// </summary>
+    Task<PagedResult<ZoneResponseDto>> GetPagedAsync(ZoneQuery query);
     Task<List<ZoneResponseDto>> GetForCustomerAsync(int customerId);
     Task<ZoneResponseDto> GetByIdAsync(int id);
     Task<ZoneResponseDto> CreateAsync(CreateZoneDto dto);
