@@ -76,6 +76,25 @@ public interface ITripRepository
     /// </summary>
     Task<PagedResult<TripListItemDto>> GetPagedAsync(TripQuery query);
 
+    // ---- What FR-14 (the trip page) reads: three small queries, one per part of the page ----
+
+    /// <summary>
+    /// Gets one trip for the trip page (read-only) with EVERYTHING its header needs loaded: the stops
+    /// with each stop's zone, the truck and the driver. Null if the trip does not exist (the service
+    /// answers 404). The trip's alerts and route are NOT loaded here: they have their own queries
+    /// below, so each can be ordered and projected on its own.
+    /// </summary>
+    Task<Trip?> GetDetailsAsync(int id);
+
+    /// <summary>The alerts of one trip, oldest first, already shaped as DTOs. Empty list if none.</summary>
+    Task<List<TripAlertDto>> GetAlertsAsync(int tripId);
+
+    /// <summary>
+    /// The route travelled so far: the saved location pings of one trip in time order (oldest
+    /// first), already shaped as DTOs. Empty list if the truck has not sent any ping yet.
+    /// </summary>
+    Task<List<RoutePointDto>> GetRouteAsync(int tripId);
+
     // ---- Writes ----
 
     /// <summary>Saves a new trip (with its stops) and returns it with its generated Id.</summary>
