@@ -1,0 +1,84 @@
+﻿using FluentValidation;
+using TruckTracker.Core.Constants;
+using TruckTracker.Core.DTOs.Users;
+using TruckTracker.Core.Entities;
+using TruckTracker.Core.Exceptions;
+using TruckTracker.Core.Interfaces;
+
+namespace TruckTracker.Infrastructure.Services;
+
+public class UserService(
+    IUserRepository users,
+    IPasswordHasher hasher,
+    IValidator<CreateUserDto> createValidator,
+    IValidator<ChangePasswordDto> changeValidator
+) : IUserService
+{
+    public async Task<UserResponseDto> CreateAsync(CreateUserDto dto)
+    {
+        await createValidator.ValidateAndThrowAsync(dto);
+
+        var email = dto.Email.Trim().ToLowerInvariant();
+
+        if (await users.EmailExistsAsync(email))
+            throw new ConflictException($"The email {email} is already used.");
+
+        var role = await users.GetRoleByNameAsync(dto.Role)
+            ?? throw new BadRequestException($"Unknown role {dto.Role}.");
+
+        var isDriver = role.Name == Roles.Driver;
+
+        var user = new User
+        {
+            RoleId = role.Id,
+            FullName = dto.FullName.Trim(),
+            Email = email,
+            PhoneNumber = dto.PhoneNumber.Trim(),
+            PasswordHash = hasher.Hash(dto.TemporaryPassword),
+            MustChangePassword = true,
+            LicenceNumber = isDriver ? dto.LicenceNumber : null,
+            LicenceExpiry = isDriver ? dto.LicenceExpiry : null
+        };
+
+        await users.CreateAsync(user);
+
+        return await GetByIdAsync(user.Id);
+    }
+
+    public async Task<UserResponseDto> GetByIdAsync(int id)
+    {
+        var user = await users.GetByIdAsync(id)
+            ?? throw new NotFoundException($"User {id} was not found.");
+
+        return ToDto(user);
+    }
+
+    public async Task ChangePasswordAsync(int userId, ChangePasswordDto dto)
+    {
+        await changeValidator.ValidateAndThrowAsync(dto);
+
+        var user = await users.GetByIdAsync(userId)
+            ?? throw new NotFoundException("User not found.");
+
+        if (!hasher.Verify(dto.CurrentPassword, user.PasswordHash))
+            throw new BadRequestException("The current password is wrong.");
+
+        user.PasswordHash = hasher.Hash(dto.NewPassword);
+        user.MustChangePassword = false;
+
+        await users.UpdateAsync(user);
+    }
+
+    private static UserResponseDto ToDto(User u) => new(
+        u.Id,
+        u.FullName,
+        u.Email,
+        u.PhoneNumber,
+        u.Role.Name,
+        u.IsActive,
+        u.MustChangePassword,
+        u.PhotoUrl,
+        u.LicenceNumber,
+        u.LicenceExpiry
+    );
+}
