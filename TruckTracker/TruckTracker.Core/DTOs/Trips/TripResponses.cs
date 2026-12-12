@@ -77,4 +77,55 @@ namespace TruckTracker.Core.DTOs.Trips
         DateTime PlannedStart, DateTime ExpectedArrival,
         string Status, string TrackingToken,
         List<TripStopDto> Stops);
+
+    // ------------------------------------------------------------------------
+    // TRIP PAGE DTOs  (Day 7, FR-14 "The trip page")
+    //
+    // GET /api/trips/{id}/details returns ONE object with everything the Angular trip page needs,
+    // so the page makes a single request instead of four (trip, stops, alerts, route):
+    //
+    //   TripDetailsDto
+    //     |- Trip        the same TripResponseDto as GET /api/trips/{id} (includes the ordered stops
+    //     |              with their ArrivedAt time, receiver name and photo)
+    //     |- TruckPlate / DriverName   readable names, so the page does not need the ids
+    //     |- StartedAt / DeliveredAt   when the driver started and finished the trip
+    //     |- Alerts      TripAlertDto list, oldest first
+    //     '- Route       RoutePointDto list = the saved GPS pings, oldest first (draws the line on the map)
+    // ------------------------------------------------------------------------
+
+    /// <summary>
+    /// FR-14: one alert of the trip, as shown on the trip page (the alert raised by the system,
+    /// FR-21). Type and Status are sent as text, like every enum in this project.
+    /// </summary>
+    /// <param name="Id">Alert id.</param>
+    /// <param name="Type">"Speeding" or "RestrictedZone".</param>
+    /// <param name="Status">"Open", "Acknowledged" or "Resolved" (brief section 5.2).</param>
+    /// <param name="Message">Readable text, for example "Speed 104 km/h is above the 90 km/h limit."</param>
+    /// <param name="CreatedAt">When the system raised the alert (UTC).</param>
+    public record TripAlertDto(int Id, string Type, string Status, string Message, DateTime CreatedAt);
+
+    /// <summary>
+    /// FR-14: one point of the route travelled so far. It is a saved location ping (FR-17) reduced
+    /// to what the map needs. Joined in time order, the points draw the truck's path.
+    /// </summary>
+    /// <param name="Latitude">Latitude in degrees.</param>
+    /// <param name="Longitude">Longitude in degrees.</param>
+    /// <param name="SpeedKmh">The truck's speed at this point, in km/h.</param>
+    /// <param name="RecordedAt">When the GPS device recorded this position (UTC).</param>
+    public record RoutePointDto(double Latitude, double Longitude, double SpeedKmh, DateTime RecordedAt);
+
+    /// <summary>
+    /// FR-14: everything the trip page shows, in one response (see the diagram above).
+    /// </summary>
+    /// <param name="Trip">The trip with its ordered stops (same shape as GET /api/trips/{id}).</param>
+    /// <param name="TruckPlate">Plate number of the assigned truck. Null while no truck is assigned.</param>
+    /// <param name="DriverName">Full name of the assigned driver. Null while no driver is assigned.</param>
+    /// <param name="StartedAt">When the driver started the trip (FR-15). Null until then.</param>
+    /// <param name="DeliveredAt">When the trip was delivered (FR-20). Null until then.</param>
+    /// <param name="Alerts">The trip's alerts, oldest first. Empty list if there are none.</param>
+    /// <param name="Route">The saved pings, oldest first. Empty list if the truck has not sent any.</param>
+    public record TripDetailsDto(
+        TripResponseDto Trip, string? TruckPlate, string? DriverName,
+        DateTime? StartedAt, DateTime? DeliveredAt,
+        List<TripAlertDto> Alerts, List<RoutePointDto> Route);
 }
