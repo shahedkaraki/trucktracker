@@ -14,11 +14,6 @@ using TruckTracker.Infrastructure.Repositories;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
 
-
-
-
-
-
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------- 1. Register services ----------
@@ -28,8 +23,6 @@ builder.Services.AddControllers()
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.Converters.Add(
             new JsonStringEnumConverter()));
-
-
 
 // --- Customers (Shahed) ---
 // Registers the repository responsible for Customer database operations.
@@ -101,6 +94,7 @@ builder.Services.AddValidatorsFromAssembly(typeof(NotFoundException).Assembly);
 // Global error handling (Lecture 6).
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+
 // ---------- Accounts (Hourieh): JWT Authentication ----------
 
 builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
@@ -138,13 +132,12 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
-// Alerts
+// --- Alerts (Rooa) ---
 builder.Services.AddScoped<IAlertRepository, AlertRepository>();
-builder.Services.AddScoped<IGeoService, GeoService>();
+builder.Services.AddSingleton<IGeoService, GeoService>();
 builder.Services.AddScoped<IAlertService, AlertService>();
 
 var app = builder.Build();
-
 
 // ---------- 2. Middleware pipeline (order matters) ----------
 
@@ -166,4 +159,3 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
-

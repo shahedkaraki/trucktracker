@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 using TruckTracker.Core.Enums;
 
 namespace TruckTracker.Core.Entities;
@@ -19,6 +17,6 @@ public class Alert
 
     public int? HandledById { get; set; }
     public User? HandledBy { get; set; }
-    public DateTime? HandledAt { get; set; }     
+    public DateTime? HandledAt { get; set; }
     public string? ResolutionNote { get; set; }  // required to resolve (FR-22)
 }
