@@ -67,7 +67,10 @@ namespace TruckTracker.Infrastructure.Services;
 /// WHAT IS NEW (Day 6, FR-13): GetPagedAsync, the trip list. It only reads, so it has no rules and
 /// no exceptions: the filtering, sorting and paging all happen in TripRepository.GetPagedAsync.
 ///
-/// FOR THE NEXT STEPS: the details page is added to this same class on a later day. Follow the same pattern: check the rule, throw the matching exception, never return a
+/// WHAT IS NEW (Day 7, FR-14): GetDetailsAsync, the data of the trip page. It answers 404 for an
+/// unknown trip (NotFoundException) and otherwise only reads and combines data.
+///
+/// FOR THE NEXT STEPS: more trip actions are added to this same class on later days. Follow the same pattern: check the rule, throw the matching exception, never return a
 /// status code from here.
 /// </summary>
 public class TripService(
@@ -162,6 +165,27 @@ public class TripService(
     /// paging limits (page at least 1, pageSize 1..50) are applied inside the repository.
     /// </summary>
     public Task<PagedResult<TripListItemDto>> GetPagedAsync(TripQuery query) => trips.GetPagedAsync(query);
+
+    /// <summary>
+    /// FR-14: builds the trip page. The only rule is "the trip must exist" (404). The rest is
+    /// putting four reads together: the trip (header + stops), the alerts and the route.
+    /// </summary>
+    public async Task<TripDetailsDto> GetDetailsAsync(int id)
+    {
+        // 1. The trip with its stops, truck and driver. Not found = 404, like GetByIdAsync.
+        var trip = await trips.GetDetailsAsync(id)
+            ?? throw new NotFoundException($"Trip {id} was not found.");
+
+        // 2. Build the response. ToDto() (Core/Mappings/TripMappings.cs) already turns the trip and its
+        //    stops into the TripResponseDto used everywhere else, so the page shows the same trip
+        //    data as the other endpoints. "?." gives null when no truck or driver is assigned yet.
+        //    The two awaits run one after the other on purpose: both queries use the same
+        //    AppDbContext, and a DbContext cannot run two queries at the same time (Lecture 5).
+        return new TripDetailsDto(
+            trip.ToDto(), trip.Truck?.PlateNumber, trip.Driver?.FullName,
+            trip.StartedAt, trip.DeliveredAt,
+            await trips.GetAlertsAsync(id), await trips.GetRouteAsync(id));
+    }
 
     public async Task<TripResponseDto> GetByIdAsync(int id)
     {

@@ -15,6 +15,7 @@ namespace TruckTracker.API.Controllers;
 ///   POST    /api/trips          create a trip with ordered stops (FR-10)      201       400, 401, 403, 404, 409
 ///   GET     /api/trips          paged list: search, filters, sorting (FR-13)  200       400, 401, 403
 ///   GET     /api/trips/{id}     get one trip with its stops                   200       401, 403, 404
+///   GET     /api/trips/{id}/details  trip page: stops, alerts, route (FR-14)  200       401, 403, 404
 ///   PUT     /api/trips/{id}/assign    assign a truck and a driver (FR-11)     200       400, 401, 403, 404, 409
 ///   POST    /api/trips/{id}/dispatch  Planned -> Dispatched (FR-12)           200       400, 401, 403, 404, 409
 ///   POST    /api/trips/{id}/close     Delivered -> Completed (FR-12)          200       400, 401, 403, 404
@@ -56,6 +57,16 @@ public class TripsController(ITripService trips) : ControllerBase
     [HttpGet]
     public async Task<ActionResult<PagedResult<TripListItemDto>>> GetAll([FromQuery] TripQuery query) =>
         Ok(await trips.GetPagedAsync(query));
+
+    /// <summary>
+    /// FR-14: the trip page in ONE request: the trip with its stops and their arrival times, the
+    /// truck plate and driver name, the alerts and the route travelled so far (pings, oldest first,
+    /// to draw on the map). Returns 200 with a TripDetailsDto. Errors: 404 unknown trip.
+    /// The route is declared as {id:int}/details so it never clashes with GET /api/trips/{id}.
+    /// </summary>
+    [HttpGet("{id:int}/details")]
+    public async Task<ActionResult<TripDetailsDto>> GetDetails(int id) =>
+        Ok(await trips.GetDetailsAsync(id));
 
     /// <summary>Get one trip by id, with its stops. Returns 404 if it does not exist.</summary>
     [HttpGet("{id:int}")]

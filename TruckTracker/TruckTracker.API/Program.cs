@@ -51,6 +51,10 @@ builder.Services.AddScoped<IZoneRepository, ZoneRepository>();
 // Registers the service responsible for Zone business logic.
 builder.Services.AddScoped<IZoneService, ZoneService>();
 
+//Driver and Live tracking (Aya)
+builder.Services.AddScoped<IDriverTripRepository, DriverTripRepository>();
+builder.Services.AddScoped<IDriverTripService, DriverTripService>();
+
 // --- Trips (Lina) ---
 // Dependency Injection (Lecture 3): "when something asks for ITripRepository, give it a TripRepository".
 //   ITripRepository -> TripRepository : reads and saves trips (Infrastructure/Repositories)
@@ -130,6 +134,7 @@ builder.Services
 builder.Services.AddAuthorization();
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
