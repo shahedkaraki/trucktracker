@@ -133,7 +133,13 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
+// Alerts
+builder.Services.AddScoped<IAlertRepository, AlertRepository>();
+builder.Services.AddScoped<IGeoService, GeoService>();
+builder.Services.AddScoped<IAlertService, AlertService>();
+
 var app = builder.Build();
+
 
 // ---------- 2. Middleware pipeline (order matters) ----------
 
@@ -155,3 +161,4 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
