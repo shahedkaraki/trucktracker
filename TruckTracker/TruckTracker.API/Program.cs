@@ -50,6 +50,10 @@ builder.Services.AddScoped<IZoneService, ZoneService>();
 builder.Services.AddScoped<IDriverTripRepository, DriverTripRepository>();
 builder.Services.AddScoped<IDriverTripService, DriverTripService>();
 
+//--- Pings(Aya)--
+builder.Services.AddScoped<IPingRepository, PingRepository>();
+builder.Services.AddScoped<IPingService, PingService>();
+
 // --- Trips (Lina) ---
 // Dependency Injection (Lecture 3): "when something asks for ITripRepository, give it a TripRepository".
 //   ITripRepository -> TripRepository : reads and saves trips (Infrastructure/Repositories)
