@@ -1,0 +1,26 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Net.NetworkInformation;
+using TruckTracker.API.Extensions;
+using TruckTracker.Core.Constants;
+using TruckTracker.Core.Interfaces;
+using static TruckTracker.Core.DTOs.Pings.PingsDtos;
+
+namespace TruckTracker.API.Controllers
+{
+    [ApiController]
+    public class PingsController(IPingService service) : ControllerBase
+    {
+        [HttpPost("api/driver/trips/{tripId:int}/pings")]
+        [Authorize(Roles = Roles.Driver)]
+        public async Task<ActionResult<PingResponseDto>> Record(int tripId, CreatePingDto dto) =>
+StatusCode(201, await service.RecordAsync(tripId, User.GetUserId(), dto));
+
+    [HttpGet("api/trips/{tripId:int}/pings")]
+        [Authorize(Roles = Roles.Dispatcher + "," + Roles.Admin)]
+        public async Task<ActionResult<List<PingResponseDto>>> GetForTrip(int tripId) =>
+Ok(await service.GetForTripAsync(tripId));
+    }
+
+
+    }
