@@ -1,4 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using TruckTracker.Core.DTOs;
+using TruckTracker.Core.DTOs.Alerts;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Enums;
 
@@ -14,4 +18,9 @@ public interface IAlertRepository
 
     // Returns all restricted zones used for geofence evaluation.
     Task<List<Zone>> GetRestrictedZonesAsync();
+
+    // FR-22: paged listing with filters, single alert lookup, and status updates.
+    Task<PagedResult<AlertResponseDto>> GetPagedAsync(AlertQuery query);
+    Task<Alert?> GetByIdAsync(int id);
+    Task UpdateAsync(Alert alert);
 }

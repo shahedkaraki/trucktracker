@@ -1,12 +1,22 @@
 ﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
+using FluentValidation;
+using TruckTracker.Core.DTOs;
+using TruckTracker.Core.DTOs.Alerts;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Enums;
+using TruckTracker.Core.Exceptions;
 using TruckTracker.Core.Interfaces;
 
 namespace TruckTracker.Infrastructure.Services;
 
-// Evaluates incoming GPS pings against speed and restricted-zone rules (FR-21).
-public class AlertService(IAlertRepository alerts, IGeoService geo) : IAlertService
+// Evaluates incoming GPS pings against speed and restricted-zone rules (FR-21)
+// and handles acknowledging and resolving alerts (FR-22).
+public class AlertService(
+    IAlertRepository alerts,
+    IGeoService geo,
+    IValidator<ResolveAlertDto> resolveValidator) : IAlertService
 {
     public const double SpeedLimitKmh = 90;
     private static readonly TimeSpan DuplicateWindow = TimeSpan.FromMinutes(5);
@@ -26,6 +36,42 @@ public class AlertService(IAlertRepository alerts, IGeoService geo) : IAlertServ
         if (zone is not null)
             await RaiseAsync(tripId, AlertType.RestrictedZone,
                 $"The truck entered the Restricted zone '{zone.Name}'.", latitude, longitude, recordedAt);
+    }
+
+    public Task<PagedResult<AlertResponseDto>> GetPagedAsync(AlertQuery query) =>
+        alerts.GetPagedAsync(query);
+
+    public async Task AcknowledgeAsync(int id, int userId)
+    {
+        var alert = await alerts.GetByIdAsync(id)
+            ?? throw new NotFoundException($"Alert {id} was not found.");
+
+        if (alert.Status != AlertStatus.Open)
+            throw new BadRequestException($"Only an Open alert can be acknowledged. This alert is {alert.Status}.");
+
+        alert.Status = AlertStatus.Acknowledged;
+        alert.HandledById = userId;
+        alert.HandledAt = DateTime.UtcNow;
+
+        await alerts.UpdateAsync(alert);
+    }
+
+    public async Task ResolveAsync(int id, int userId, ResolveAlertDto dto)
+    {
+        await resolveValidator.ValidateAndThrowAsync(dto);
+
+        var alert = await alerts.GetByIdAsync(id)
+            ?? throw new NotFoundException($"Alert {id} was not found.");
+
+        if (alert.Status != AlertStatus.Acknowledged)
+            throw new BadRequestException($"Only an Acknowledged alert can be resolved. This alert is {alert.Status}.");
+
+        alert.Status = AlertStatus.Resolved;
+        alert.ResolutionNote = dto.Note.Trim();
+        alert.HandledById = userId;
+        alert.HandledAt = DateTime.UtcNow;
+
+        await alerts.UpdateAsync(alert);
     }
 
     private async Task RaiseAsync(int tripId, AlertType type, string message,
