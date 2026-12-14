@@ -51,6 +51,27 @@ public class TrucksController(ITruckService trucks) : ControllerBase
     }
 
 
+    /// <summary>
+    /// Uploads a photo for an existing truck.
+    /// </summary>
+    /// <param name="id">The unique identifier of the truck.</param>
+    /// <param name="file">The image file to upload.</param>
+    /// <returns>The URL of the uploaded photo.</returns>
+    [HttpPost("{id:int}/photo")]
+    public async Task<IActionResult> UploadPhoto(int id, IFormFile file)
+    {
+        await using var stream = file.OpenReadStream();
+
+        var url = await trucks.UpdatePhotoAsync(
+            id,
+            stream,
+            file.FileName,
+            file.Length);
+
+        return Ok(new { photoUrl = url });
+    }
+
+
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
