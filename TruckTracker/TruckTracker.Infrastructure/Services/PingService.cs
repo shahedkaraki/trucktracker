@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using System.Net.NetworkInformation;
 using TruckTracker.Core.DTOs.Pings;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Enums;
@@ -10,7 +11,7 @@ namespace TruckTracker.Infrastructure.Services;
 public class PingService(
     IPingRepository pingRepo,
     IDriverTripRepository driverTripRepo,
-    IAlertService alertService,
+    IAlertService alertService, IGeoService geo,
     IValidator<CreatePingDto> validator) : IPingService
 {
     public async Task<PingResponseDto> RecordAsync(int tripId, int driverId, CreatePingDto dto)
@@ -39,6 +40,17 @@ public class PingService(
             RecordedAt = dto.RecordedAt?.ToUniversalTime() ?? DateTime.UtcNow
         });
 
+        var openStops = await pingRepo.GetOpenStopsAsync(trip.Id);
+        var arrived = openStops.Where(s => geo.IsInside(ping.Latitude, ping.Longitude, s.Zone)).ToList();
+        foreach (var stop in arrived)
+        {
+            stop.ArrivedAt = ping.RecordedAt;
+            // FR-19: the system decides
+            // Later: notify dispatchers "Stop arrived" (Hourieh's FR-24)
+        }
+        if (arrived.Count > 0) 
+            await pingRepo.SaveChangesAsync();
+
         // Every ping is checked for alerts - Rooa's service.
         await alertService.CheckPingAsync(
             trip.Id,
@@ -57,6 +69,11 @@ public class PingService(
             ping.RecordedAt);
     }
 
-    public Task<List<PingResponseDto>> GetForTripAsync(int tripId) =>
-        pingRepo.GetForTripAsync(tripId);
+    public async Task<List<PingResponseDto>> GetForTripAsync(int tripId)
+    {
+        // Ensure the trip exists.
+        if (!await pingRepo.TripExistsAsync(tripId))
+            throw new NotFoundException($"Trip {tripId} was not found.");
+        return await pingRepo.GetForTripAsync(tripId);
+    }
 }

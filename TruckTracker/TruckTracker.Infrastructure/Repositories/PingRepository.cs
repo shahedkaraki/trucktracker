@@ -22,6 +22,16 @@ namespace TruckTracker.Infrastructure.Repositories
                 .Select(p => new PingResponseDto(
                     p.Id, p.TripId, p.Latitude, p.Longitude, p.SpeedKmh, p.RecordedAt))
                 .ToListAsync();
-       
+
+        // Stops of the trip that are not arrived yet, tracked so they can be updated
+        public Task<List<TripStop>> GetOpenStopsAsync(int tripId) =>
+            db.TripStops.Include(s => s.Zone)
+              .Where(s => s.TripId == tripId && s.ArrivedAt == null)
+              .ToListAsync();
+
+        public Task SaveChangesAsync() => db.SaveChangesAsync();
+
+        public Task<bool> TripExistsAsync(int tripId) =>
+            db.Trips.AsNoTracking().AnyAsync(t => t.Id == tripId);
     }
 }
