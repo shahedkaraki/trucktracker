@@ -78,28 +78,33 @@ public class UserService(
     }
 
 
-    public async Task UpdateProfilePhotoAsync(
-        int userId,
-        Stream fileStream,
-        string fileName,
-        string contentType)
+    public async Task<string> UpdateProfilePhotoAsync(
+     int userId,
+     Stream fileStream,
+     string fileName,
+     long length)
     {
         var user = await users.GetByIdAsync(userId)
             ?? throw new NotFoundException("User not found.");
 
         // Save the new photo.
-        var newPhotoUrl = await images.SaveAsync(
+        var newPhotoUrl = await images.SaveImageAsync(
             fileStream,
             fileName,
-            contentType
+            length,
+            "profiles"
         );
 
-        // Delete the old photo after saving the new one.
-        await images.DeleteAsync(user.PhotoUrl);
+        var oldPhotoUrl = user.PhotoUrl;
 
         user.PhotoUrl = newPhotoUrl;
 
         await users.UpdateAsync(user);
+
+        // Delete the old photo after successfully updating the user.
+        await images.DeleteImage(oldPhotoUrl);
+
+        return newPhotoUrl;
     }
 
 
