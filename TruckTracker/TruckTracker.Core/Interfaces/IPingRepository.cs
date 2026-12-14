@@ -7,6 +7,10 @@ namespace TruckTracker.Core.Interfaces
     {
         Task<LocationPing> CreateAsync(LocationPing ping);
         Task<List<PingResponseDto>> GetForTripAsync(int tripId);
-       
+        Task<List<TripStop>> GetOpenStopsAsync(int tripId);
+        Task<bool> TripExistsAsync(int tripId);
+        Task SaveChangesAsync();
+
+
     }
 }
