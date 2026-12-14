@@ -15,16 +15,20 @@ using TruckTracker.Infrastructure.Repositories;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
 using TruckTracker.Infrastructure.Storage;
+using TruckTracker.API.Filters;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // ---------- 1. Register services ----------
 
 // Registers API controllers and serializes enum values as strings in JSON.
-builder.Services.AddControllers()
-    .AddJsonOptions(options =>
-        options.JsonSerializerOptions.Converters.Add(
-            new JsonStringEnumConverter()));
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<FluentValidationFilter>();
+})
+.AddJsonOptions(options =>
+    options.JsonSerializerOptions.Converters.Add(
+        new JsonStringEnumConverter()));
 
 // --- Customers (Shahed) ---
 // Registers the repository responsible for Customer database operations.
@@ -137,7 +141,7 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<IImageService, LocalImageService>();
+builder.Services.AddSingleton<IImageService, LocalImageService>();
 
 // --- Alerts (Rooa) ---
 builder.Services.AddScoped<IAlertRepository, AlertRepository>();

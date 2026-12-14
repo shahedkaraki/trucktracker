@@ -8,12 +8,12 @@ public interface IUserService
 
     Task<UserResponseDto> GetByIdAsync(int id);
     Task<UserResponseDto> UpdateProfileAsync(int userId, UpdateProfileDto dto);
-    Task UpdateProfilePhotoAsync(
-    int userId,
-    Stream fileStream,
-    string fileName,
-    string contentType
-);
+    Task<string> UpdateProfilePhotoAsync(
+     int userId,
+     Stream fileStream,
+     string fileName,
+     long length
+ );
 
     Task ChangePasswordAsync(int userId, ChangePasswordDto dto);
 }

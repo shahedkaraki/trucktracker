@@ -1,13 +1,13 @@
-﻿
-namespace TruckTracker.Core.Storage;
+﻿namespace TruckTracker.Core.Storage;
 
 public interface IImageService
 {
-    Task<string> SaveAsync(
-        Stream fileStream,
+    Task<string> SaveImageAsync(
+        Stream stream,
         string fileName,
-        string contentType
+        long length,
+        string folder
     );
 
-    Task DeleteAsync(string? imageUrl);
+    Task DeleteImage(string? imageUrl);
 }
