@@ -50,7 +50,6 @@ public class TrucksController(ITruckService trucks) : ControllerBase
         return NoContent();
     }
 
-
     /// <summary>
     /// Uploads a photo for an existing truck.
     /// </summary>
@@ -70,7 +69,6 @@ public class TrucksController(ITruckService trucks) : ControllerBase
 
         return Ok(new { photoUrl = url });
     }
-
 
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)

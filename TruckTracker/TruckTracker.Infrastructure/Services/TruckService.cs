@@ -109,17 +109,20 @@ public class TruckService(
         var truck = await trucks.GetByIdAsync(id)
             ?? throw new NotFoundException($"Truck {id} was not found.");
 
+        var oldPhotoUrl = truck.PhotoUrl;
+
         var url = await images.SaveImageAsync(
             content,
             fileName,
             length,
             "trucks");
 
-        await images.DeleteImage(truck.PhotoUrl);
-
         truck.PhotoUrl = url;
 
         await trucks.UpdateAsync(truck);
+
+        // remove the old photo
+        await images.DeleteImage(oldPhotoUrl);
 
         return url;
     }
