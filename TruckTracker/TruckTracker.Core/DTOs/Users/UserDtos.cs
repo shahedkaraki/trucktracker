@@ -27,3 +27,9 @@ public record ChangePasswordDto(
     string CurrentPassword,
     string NewPassword
 );
+public record UpdateProfileDto(
+    string FullName,
+    string PhoneNumber,
+    string? LicenceNumber = null,
+    DateOnly? LicenceExpiry = null
+);

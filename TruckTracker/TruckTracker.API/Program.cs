@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using TruckTracker.API.Middleware;
+using TruckTracker.Core.Storage;
 using TruckTracker.Core.Exceptions;
 using TruckTracker.Infrastructure.Data;
 using TruckTracker.Core.Interfaces;
@@ -13,6 +14,7 @@ using TruckTracker.Infrastructure.Security;
 using TruckTracker.Infrastructure.Repositories;
 using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
+using TruckTracker.Infrastructure.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -131,6 +133,7 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IImageService, LocalImageService>();
 
 // --- Alerts (Rooa) ---
 builder.Services.AddScoped<IAlertRepository, AlertRepository>();
@@ -151,6 +154,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseStaticFiles();
 
 app.UseAuthentication();
 

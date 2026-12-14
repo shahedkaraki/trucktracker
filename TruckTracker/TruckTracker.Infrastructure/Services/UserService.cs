@@ -4,6 +4,7 @@ using TruckTracker.Core.DTOs.Users;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Exceptions;
 using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Storage;
 
 namespace TruckTracker.Infrastructure.Services;
 
@@ -11,7 +12,8 @@ public class UserService(
     IUserRepository users,
     IPasswordHasher hasher,
     IValidator<CreateUserDto> createValidator,
-    IValidator<ChangePasswordDto> changeValidator
+    IValidator<ChangePasswordDto> changeValidator,
+    IImageService images
 ) : IUserService
 {
     public async Task<UserResponseDto> CreateAsync(CreateUserDto dto)
@@ -52,6 +54,55 @@ public class UserService(
 
         return ToDto(user);
     }
+
+    public async Task<UserResponseDto> UpdateProfileAsync(
+        int userId,
+        UpdateProfileDto dto)
+    {
+        var user = await users.GetByIdAsync(userId)
+            ?? throw new NotFoundException("User not found.");
+
+        user.FullName = dto.FullName.Trim();
+        user.PhoneNumber = dto.PhoneNumber.Trim();
+
+        // Only drivers can update licence information.
+        if (user.Role.Name == Roles.Driver)
+        {
+            user.LicenceNumber = dto.LicenceNumber;
+            user.LicenceExpiry = dto.LicenceExpiry;
+        }
+
+        await users.UpdateAsync(user);
+
+        return ToDto(user);
+    }
+
+
+    public async Task UpdateProfilePhotoAsync(
+        int userId,
+        Stream fileStream,
+        string fileName,
+        string contentType)
+    {
+        var user = await users.GetByIdAsync(userId)
+            ?? throw new NotFoundException("User not found.");
+
+        // Save the new photo.
+        var newPhotoUrl = await images.SaveAsync(
+            fileStream,
+            fileName,
+            contentType
+        );
+
+        // Delete the old photo after saving the new one.
+        await images.DeleteAsync(user.PhotoUrl);
+
+        user.PhotoUrl = newPhotoUrl;
+
+        await users.UpdateAsync(user);
+    }
+
+
 
     public async Task ChangePasswordAsync(int userId, ChangePasswordDto dto)
     {
