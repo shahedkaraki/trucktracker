@@ -30,6 +30,7 @@ public class AlertRepository(AppDbContext db) : IAlertRepository
 
     public async Task<PagedResult<AlertResponseDto>> GetPagedAsync(AlertQuery q)
     {
+        // Read-only listing query; AsNoTracking avoids change-tracking overhead.
         var query = db.Alerts.AsNoTracking().AsQueryable();
 
         if (q.Status is not null) query = query.Where(a => a.Status == q.Status);
@@ -37,6 +38,7 @@ public class AlertRepository(AppDbContext db) : IAlertRepository
         if (q.TripId is not null) query = query.Where(a => a.TripId == q.TripId);
 
         var page = Math.Max(q.Page, 1);
+        // Clamp page size to 1..50 to keep responses bounded.
         var size = Math.Clamp(q.PageSize, 1, 50);
         var total = await query.CountAsync();
 
@@ -61,6 +63,7 @@ public class AlertRepository(AppDbContext db) : IAlertRepository
             })
             .ToListAsync();
 
+        // Convert enums with ToString() in memory after the query because EF Core cannot translate it to SQL.
         var items = rows.Select(r => new AlertResponseDto(
             r.Id,
             r.TripId,
