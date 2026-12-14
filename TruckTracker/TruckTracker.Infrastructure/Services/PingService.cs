@@ -1,9 +1,9 @@
 ﻿using FluentValidation;
+using TruckTracker.Core.DTOs.Pings;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Enums;
 using TruckTracker.Core.Exceptions;
 using TruckTracker.Core.Interfaces;
-using static TruckTracker.Core.DTOs.Pings.PingsDtos;
 
 namespace TruckTracker.Infrastructure.Services;
 
@@ -15,18 +15,21 @@ public class PingService(
 {
     public async Task<PingResponseDto> RecordAsync(int tripId, int driverId, CreatePingDto dto)
     {
+        // Validate input payload first.
         await validator.ValidateAndThrowAsync(dto);
 
+        // Ensure the trip exists and belongs to the authenticated driver.
         var trip = await driverTripRepo.GetWithTruckAsync(tripId)
             ?? throw new NotFoundException($"Trip {tripId} was not found.");
 
         if (trip.DriverId != driverId)
             throw new ForbiddenException("This trip is not assigned to you.");
 
+        // section 5.1
         if (trip.Status != TripStatus.InTransit)
             throw new BadRequestException("Pings are accepted only for a trip that is In Transit.");
 
-        // section 5.1
+        // Persist the incoming location ping with UTC timestamp.
         var ping = await pingRepo.CreateAsync(new LocationPing
         {
             TripId = trip.Id,
@@ -36,6 +39,7 @@ public class PingService(
             RecordedAt = dto.RecordedAt?.ToUniversalTime() ?? DateTime.UtcNow
         });
 
+        // Every ping is checked for alerts - Rooa's service.
         await alertService.CheckPingAsync(
             trip.Id,
             ping.Latitude,

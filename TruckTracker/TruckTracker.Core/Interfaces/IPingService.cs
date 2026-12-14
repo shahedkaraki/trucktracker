@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using TruckTracker.Core.Entities;
-using static TruckTracker.Core.DTOs.Pings.PingsDtos;
+﻿using TruckTracker.Core.DTOs.Pings;
 
 namespace TruckTracker.Core.Interfaces
 {

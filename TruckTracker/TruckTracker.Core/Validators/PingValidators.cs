@@ -1,14 +1,11 @@
 ﻿using FluentValidation;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using static TruckTracker.Core.DTOs.Pings.PingsDtos;
+using TruckTracker.Core.DTOs.Pings;
 
 namespace TruckTracker.Core.Validators
 {
-    public class PingValidators :AbstractValidator<CreatePingDto>
+    public class CreatePingDtoValidator : AbstractValidator<CreatePingDto>
     {
-        public PingValidators()
+        public CreatePingDtoValidator()
         {
             RuleFor(p => p.Latitude)
                 .InclusiveBetween(-90, 90)
@@ -19,9 +16,7 @@ namespace TruckTracker.Core.Validators
             RuleFor(p => p.SpeedKmh)
                 .InclusiveBetween(0,250)
                 .WithMessage("Speed must be between 0 and 250 km/h.");
-            RuleFor(p=>p.SpeedKmh)
-                .GreaterThan(0)
-                .WithMessage("Speed must be greater than 0 km/h.");
+            
         }
     }
 }

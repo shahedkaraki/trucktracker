@@ -1,11 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using TruckTracker.Core.DTOs.Pings;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Interfaces;
 using TruckTracker.Infrastructure.Data;
-using static TruckTracker.Core.DTOs.Pings.PingsDtos;
 
 namespace TruckTracker.Infrastructure.Repositories
 {
@@ -17,19 +14,14 @@ namespace TruckTracker.Infrastructure.Repositories
             await db.SaveChangesAsync();
             return ping;
         }
+        // Ordered by RecordedAt; backed by the composite index on (TripId, RecordedAt).
         public Task<List<PingResponseDto>> GetForTripAsync(int tripId) =>
-            db.LocationPings
+            db.LocationPings.AsNoTracking()
                 .Where(p => p.TripId == tripId)
                 .OrderBy(p => p.RecordedAt)
                 .Select(p => new PingResponseDto(
                     p.Id, p.TripId, p.Latitude, p.Longitude, p.SpeedKmh, p.RecordedAt))
                 .ToListAsync();
-        public Task<List<TripStop>> GetOpenStopsAsync(int tripId) =>
-    db.TripStops.Include(s => s.Zone)
-      .Where(s => s.TripId == tripId && s.ArrivedAt == null)
-      .ToListAsync();
-
-        public async Task SaveChangesAsync() =>
-            await db.SaveChangesAsync();
+       
     }
 }
