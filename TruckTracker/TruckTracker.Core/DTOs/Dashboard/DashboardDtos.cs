@@ -13,3 +13,16 @@ public record KpiDto(
     double OnTimeRatePercent,
     int OpenAlerts);
 
+/// <summary>
+/// Represents the number of trips completed on a specific day.
+/// </summary>
+/// <param name="Day">The date the trips were completed.</param>
+/// <param name="Count">The number of trips completed on that day.</param>
+public record DailyCountDto(DateOnly Day, int Count);
+
+/// <summary>
+/// Represents the number of alerts grouped by alert type.
+/// </summary>
+/// <param name="Type">The type of alert.</param>
+/// <param name="Count">The number of alerts of this type.</param>
+public record AlertTypeCountDto(string Type, int Count);
