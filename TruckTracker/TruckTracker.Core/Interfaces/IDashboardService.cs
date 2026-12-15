@@ -12,5 +12,17 @@ public interface IDashboardService
     /// </summary>
     /// <returns>The dashboard KPI data.</returns>
     Task<KpiDto> GetKpisAsync();
+
+    /// <summary>
+    /// Retrieves the number of trips completed per day over the last 14 days.
+    /// </summary>
+    /// <returns>The daily trip completion counts, including days with zero completions.</returns>
+    Task<List<DailyCountDto>> GetTripsCompletedPerDayAsync();
+
+    /// <summary>
+    /// Retrieves alert counts grouped by type over the last 30 days.
+    /// </summary>
+    /// <returns>The alert counts grouped by type.</returns>
+    Task<List<AlertTypeCountDto>> GetAlertsByTypeAsync();
 }
 

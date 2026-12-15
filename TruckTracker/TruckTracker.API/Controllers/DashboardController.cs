@@ -7,12 +7,10 @@ using TruckTracker.Core.Interfaces;
 namespace TruckTracker.API.Controllers;
 
 /// <summary>
-/// Provides dashboard KPI endpoints for administrators and dispatchers.
+/// Provides dashboard KPI and chart endpoints for administrators and dispatchers.
 /// </summary>
-
 [Route("api/[controller]")]
 [ApiController]
-[Authorize(Roles = Roles.Dispatcher + "," + Roles.Admin)]
 public class DashboardController(IDashboardService dashboard) : ControllerBase
 {
     /// <summary>
@@ -20,6 +18,25 @@ public class DashboardController(IDashboardService dashboard) : ControllerBase
     /// </summary>
     /// <returns>The dashboard KPI data.</returns>
     [HttpGet("kpis")]
+    [Authorize(Roles = Roles.Dispatcher + "," + Roles.Admin)]
     public async Task<ActionResult<KpiDto>> GetKpis() =>
         Ok(await dashboard.GetKpisAsync());
+
+    /// <summary>
+    /// Retrieves the number of trips completed per day over the last 14 days.
+    /// </summary>
+    /// <returns>The daily trip completion counts.</returns>
+    [HttpGet("trips-completed")]
+    [Authorize(Roles = Roles.Dispatcher + "," + Roles.Admin)]
+    public async Task<ActionResult<List<DailyCountDto>>> TripsCompleted() =>
+        Ok(await dashboard.GetTripsCompletedPerDayAsync());
+
+    /// <summary>
+    /// Retrieves alert counts grouped by type over the last 30 days.
+    /// </summary>
+    /// <returns>The alert counts grouped by type.</returns>
+    [HttpGet("alerts-by-type")]
+    [Authorize(Roles = Roles.Dispatcher + "," + Roles.Admin)]
+    public async Task<ActionResult<List<AlertTypeCountDto>>> AlertsByType() =>
+        Ok(await dashboard.GetAlertsByTypeAsync());
 }

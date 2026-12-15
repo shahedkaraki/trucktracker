@@ -1,4 +1,5 @@
 ﻿using System.Threading.Tasks;
+using TruckTracker.Core.DTOs.Dashboard;
 
 namespace TruckTracker.Core.Interfaces;
 
@@ -34,4 +35,18 @@ public interface IDashboardRepository
     /// </summary>
     /// <returns>The number of open alerts.</returns>
     Task<int> CountOpenAlertsAsync();
+
+    /// <summary>
+    /// Retrieves the delivery timestamps for trips delivered since the specified date.
+    /// </summary>
+    /// <param name="since">The inclusive starting date for delivery records.</param>
+    /// <returns>The delivery timestamps.</returns>
+    Task<List<DateTime>> GetDeliveredTimesAsync(DateTime since);
+
+    /// <summary>
+    /// Counts alerts grouped by type since the specified date.
+    /// </summary>
+    /// <param name="since">The inclusive starting date for alert records.</param>
+    /// <returns>The alert counts grouped by type.</returns>
+    Task<List<AlertTypeCountDto>> CountAlertsByTypeAsync(DateTime since);
 }

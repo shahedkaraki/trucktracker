@@ -7,7 +7,7 @@ namespace TruckTracker.Infrastructure.Services;
 /// Handles business logic for calculating admin and dispatcher dashboard statistics.
 /// </summary>
 public class DashboardService(IDashboardRepository data) : IDashboardService
-    {
+{
 
     /// <inheritdoc />
     public async Task<KpiDto> GetKpisAsync()
@@ -33,5 +33,23 @@ public class DashboardService(IDashboardRepository data) : IDashboardService
     /// <returns>The on-time delivery rate as a percentage, rounded to one decimal place.</returns>
     private static double CalculateOnTimeRate(int onTime, int delivered) =>
         delivered == 0 ? 0 : Math.Round(100.0 * onTime / delivered, 1);
+
+    /// <inheritdoc />
+    public async Task<List<DailyCountDto>> GetTripsCompletedPerDayAsync()
+    {
+        var firstDay = DateTime.UtcNow.Date.AddDays(-13);
+        var deliveryTimes = await data.GetDeliveredTimesAsync(firstDay);
+
+        return Enumerable.Range(0, 14)
+            .Select(i => firstDay.AddDays(i))
+            .Select(day => new DailyCountDto(
+                DateOnly.FromDateTime(day),
+                deliveryTimes.Count(t => t.Date == day)))
+            .ToList();
+    }
+
+    /// <inheritdoc />
+    public Task<List<AlertTypeCountDto>> GetAlertsByTypeAsync() =>
+        data.CountAlertsByTypeAsync(DateTime.UtcNow.AddDays(-30));
 
 }
