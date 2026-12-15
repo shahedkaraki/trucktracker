@@ -152,6 +152,10 @@ builder.Services.AddScoped<IAlertRepository, AlertRepository>();
 builder.Services.AddSingleton<IGeoService, GeoService>();
 builder.Services.AddScoped<IAlertService, AlertService>();
 
+// Registers public tracking repository and service for anonymous link lookups (FR-23).
+builder.Services.AddScoped<ITrackingRepository, TrackingRepository>();
+builder.Services.AddScoped<ITrackingService, TrackingService>();
+
 var app = builder.Build();
 
 // ---------- 2. Middleware pipeline (order matters) ----------
