@@ -8,5 +8,6 @@ namespace TruckTracker.Core.Interfaces
         Task<List<MyTripDto>> GetForDriverAsync(int driverId);
         Task<Trip?> GetWithTruckAsync(int tripId);
         Task UpdateAsync(Trip trip);
+        Task<Trip?> GetWithStopsAsync(int tripId);
     }
 }

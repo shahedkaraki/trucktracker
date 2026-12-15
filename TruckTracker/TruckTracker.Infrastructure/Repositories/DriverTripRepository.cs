@@ -33,6 +33,12 @@ namespace TruckTracker.Infrastructure.Repositories
            await db.SaveChangesAsync();
         }
 
+        // delivary
+        public Task<Trip?> GetWithStopsAsync(int tripId) =>
+    db.Trips.Include(t => t.Stops).ThenInclude(s => s.Zone)
+      .FirstOrDefaultAsync(t => t.Id == tripId);
+
+
 
     }
 }

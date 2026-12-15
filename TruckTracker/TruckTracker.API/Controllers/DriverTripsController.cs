@@ -17,11 +17,21 @@ namespace TruckTracker.API.Controllers
         public async Task<ActionResult<List<MyTripDto>>> GetMine() =>
          Ok(await service.GetMyTripsAsync(User.GetUserId()));
 
-        [HttpPost("{id:int}/start")]
+        [HttpPost("{tripId:int}/start")]
         public async Task<ActionResult> Start(int tripId)
         {
             await service.StartTripAsync(tripId, User.GetUserId());
             return NoContent();
+        }
+
+        [HttpPost("{tripId:int}/stops/{stopId:int}/proof")]
+        [Consumes("multipart/form-data")]
+        public async Task<ActionResult<ProofResultDto>> RecordProof(int tripId, int stopId,
+    [FromForm] string receiverName, IFormFile photo)
+        {
+            await using var stream = photo.OpenReadStream();
+            return Ok(await service.RecordProofAsync(tripId, stopId, User.GetUserId(),
+                                                         receiverName, stream, photo.FileName, photo.Length));
         }
     }
 }
