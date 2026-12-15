@@ -50,6 +50,10 @@ builder.Services.AddScoped<IZoneRepository, ZoneRepository>();
 // Registers the service responsible for Zone business logic.
 builder.Services.AddScoped<IZoneService, ZoneService>();
 
+// --- Dashboard (Shahed) ---
+builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+
 //Driver and Live tracking (Aya)
 builder.Services.AddScoped<IDriverTripRepository, DriverTripRepository>();
 builder.Services.AddScoped<IDriverTripService, DriverTripService>();
