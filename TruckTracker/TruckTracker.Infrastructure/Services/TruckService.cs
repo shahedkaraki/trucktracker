@@ -6,6 +6,7 @@ using TruckTracker.Core.Exceptions;
 using TruckTracker.Core.Interfaces;
 using TruckTracker.Core.Mappings;
 using TruckTracker.Core.DTOs;
+using TruckTracker.Core.Storage;
 
 namespace TruckTracker.Infrastructure.Services;
 
@@ -16,7 +17,8 @@ namespace TruckTracker.Infrastructure.Services;
 public class TruckService(
     ITruckRepository trucks,
     IValidator<CreateTruckDto> createValidator,
-    IValidator<UpdateTruckDto> updateValidator) : ITruckService
+    IValidator<UpdateTruckDto> updateValidator,
+    IImageService images) : ITruckService
 {
 
     /// <summary>
@@ -88,6 +90,43 @@ public class TruckService(
 
         await trucks.UpdateAsync(truck);
     }
+
+
+    /// <summary>
+    /// Uploads a new photo for an existing truck and replaces its previous photo.
+    /// </summary>
+    /// <param name="id">The unique identifier of the truck.</param>
+    /// <param name="content">The uploaded image content.</param>
+    /// <param name="fileName">The original name of the uploaded image.</param>
+    /// <param name="length">The size of the uploaded image in bytes.</param>
+    /// <returns>The URL of the uploaded truck photo.</returns>
+    public async Task<string> UpdatePhotoAsync(
+        int id,
+        Stream content,
+        string fileName,
+        long length)
+    {
+        var truck = await trucks.GetByIdAsync(id)
+            ?? throw new NotFoundException($"Truck {id} was not found.");
+
+        var oldPhotoUrl = truck.PhotoUrl;
+
+        var url = await images.SaveImageAsync(
+            content,
+            fileName,
+            length,
+            "trucks");
+
+        truck.PhotoUrl = url;
+
+        await trucks.UpdateAsync(truck);
+
+        // remove the old photo
+        await images.DeleteImage(oldPhotoUrl);
+
+        return url;
+    }
+
 
     public async Task DeleteAsync(int id)
     {

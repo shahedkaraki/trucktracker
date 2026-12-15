@@ -1,10 +1,8 @@
-﻿
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TruckTracker.Core.DTOs.Users;
 using TruckTracker.Core.Interfaces;
 using TruckTracker.API.Extensions;
-using TruckTracker.Core.Storage;
 
 namespace TruckTracker.API.Controllers;
 
@@ -12,8 +10,7 @@ namespace TruckTracker.API.Controllers;
 [Route("api/profile")]
 [Authorize]
 public class ProfileController(
-    IUserService users,
-    IImageService images
+    IUserService users
 ) : ControllerBase
 {
     [HttpGet]
@@ -43,17 +40,19 @@ public class ProfileController(
 
         var userId = User.GetUserId();
 
-        await users.UpdateProfilePhotoAsync(
+        await using var stream = photo.OpenReadStream();
+
+        var photoUrl = await users.UpdateProfilePhotoAsync(
             userId,
-            photo.OpenReadStream(),
+            stream,
             photo.FileName,
-            photo.ContentType
+            photo.Length
         );
 
         return Ok(new
         {
-            Message = "Profile photo uploaded successfully."
+            Message = "Profile photo uploaded successfully.",
+            PhotoUrl = photoUrl
         });
     }
-
 }
