@@ -23,5 +23,15 @@ namespace TruckTracker.API.Controllers
             await service.StartTripAsync(tripId, User.GetUserId());
             return NoContent();
         }
+
+        [HttpPost("{tripId:int}/stops/{stopId:int}/proof")]
+        [Consumes("multipart/form-data")]
+        public async Task<ActionResult<ProofResultDto>> RecordProof(int tripId, int stopId,
+    [FromForm] string receiverName, IFormFile photo)
+        {
+            await using var stream = photo.OpenReadStream();
+            return Ok(await service.RecordProofAsync(tripId, stopId, User.GetUserId(),
+                                                         receiverName, stream, photo.FileName, photo.Length));
+        }
     }
 }

@@ -6,5 +6,7 @@ namespace TruckTracker.Core.Interfaces
     {
         Task<List<MyTripDto>> GetMyTripsAsync(int driverId);
         Task StartTripAsync(int tripId, int driverId);
+        Task<ProofResultDto> RecordProofAsync(int tripId, int stopId, int driverId,
+           string receiverName, Stream photo, string fileName, long length);
     }
 }
