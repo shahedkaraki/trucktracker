@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using TruckTracker.Core.Constants;
 using TruckTracker.Core.DTOs.Dashboard;
 using TruckTracker.Core.Interfaces;
+using TruckTracker.API.Extensions;
 
 namespace TruckTracker.API.Controllers;
 
@@ -39,4 +40,13 @@ public class DashboardController(IDashboardService dashboard) : ControllerBase
     [Authorize(Roles = Roles.Dispatcher + "," + Roles.Admin)]
     public async Task<ActionResult<List<AlertTypeCountDto>>> AlertsByType() =>
         Ok(await dashboard.GetAlertsByTypeAsync());
+
+    /// <summary>
+    /// Retrieves dashboard statistics for the authenticated driver.
+    /// </summary>
+    /// <returns>The driver's dashboard statistics.</returns>
+    [HttpGet("driver")]
+    [Authorize(Roles = Roles.Driver)]
+    public async Task<ActionResult<DriverDashboardDto>> Driver() =>
+        Ok(await dashboard.GetDriverAsync(User.GetUserId()));
 }

@@ -52,4 +52,22 @@ public class DashboardService(IDashboardRepository data) : IDashboardService
     public Task<List<AlertTypeCountDto>> GetAlertsByTypeAsync() =>
         data.CountAlertsByTypeAsync(DateTime.UtcNow.AddDays(-30));
 
+    /// <inheritdoc />
+    public async Task<DriverDashboardDto> GetDriverAsync(int driverId)
+    {
+        var now = DateTime.UtcNow;
+        var monthStart = new DateTime(
+            now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        var nextMonthStart = monthStart.AddMonths(1);
+
+        var (onTime, delivered) =
+            await data.CountDeliveriesAsync(monthStart, driverId);
+
+        return new DriverDashboardDto(
+            await data.CountDriverTripsAsync(driverId, monthStart, nextMonthStart),
+            CalculateOnTimeRate(onTime, delivered),
+            await data.CountDriverAlertsAsync(driverId, monthStart));
+    }
+
 }
