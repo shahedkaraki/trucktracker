@@ -156,6 +156,10 @@ builder.Services.AddScoped<IAlertService, AlertService>();
 builder.Services.AddScoped<ITrackingRepository, TrackingRepository>();
 builder.Services.AddScoped<ITrackingService, TrackingService>();
 
+// Trip reports (Roaa)
+builder.Services.AddScoped<IReportRepository, ReportRepository>();
+builder.Services.AddScoped<ITripReportService, TripReportService>();
+
 var app = builder.Build();
 
 // ---------- 2. Middleware pipeline (order matters) ----------
