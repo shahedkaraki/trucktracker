@@ -36,6 +36,7 @@ namespace TruckTracker.Infrastructure.Services
 
         }
 
+        // FR-20: Records proof of delivery for a trip stop.
         public async Task<ProofResultDto> RecordProofAsync(int tripId, int stopId, int driverId,
 string receiverName, Stream photo, string fileName, long length)
         {
@@ -66,7 +67,7 @@ throw new NotFoundException($"Stop {stopId} is not part of this trip.");
                 _ => throw new BadRequestException("Unsupported image format.")
             };
 
-            stop.PodPhotoUrl = await image.SaveAsync(photo, fileName, contentType);
+            stop.PodPhotoUrl = await image.SaveImageAsync(photo, fileName, length, "pod");
 
             var allDone = trip.Stops.Where(s => s.Zone.Type == ZoneType.Delivery).All(s => s.PodPhotoUrl != null);
             if (allDone)

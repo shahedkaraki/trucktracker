@@ -17,7 +17,7 @@ namespace TruckTracker.API.Controllers
         public async Task<ActionResult<List<MyTripDto>>> GetMine() =>
          Ok(await service.GetMyTripsAsync(User.GetUserId()));
 
-        [HttpPost("{id:int}/start")]
+        [HttpPost("{tripId:int}/start")]
         public async Task<ActionResult> Start(int tripId)
         {
             await service.StartTripAsync(tripId, User.GetUserId());
