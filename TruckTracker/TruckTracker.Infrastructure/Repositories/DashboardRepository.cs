@@ -27,11 +27,16 @@ public class DashboardRepository(AppDbContext db) : IDashboardRepository
             t.PlannedStart < to);
 
     /// <inheritdoc />
-    public async Task<(int OnTime, int Delivered)> CountDeliveriesAsync(DateTime since)
+    public async Task<(int OnTime, int Delivered)> CountDeliveriesAsync(
+        DateTime since,
+        int? driverId = null)
     {
         var query = db.Trips.Where(t =>
             t.DeliveredAt != null &&
             t.DeliveredAt >= since);
+
+        if (driverId is not null)
+            query = query.Where(t => t.DriverId == driverId);
 
         var delivered = await query.CountAsync();
 
@@ -65,4 +70,17 @@ public class DashboardRepository(AppDbContext db) : IDashboardRepository
             .Select(r => new AlertTypeCountDto(r.Type.ToString(), r.Count))
             .ToList();
     }
+
+    /// <inheritdoc />
+    public Task<int> CountDriverTripsAsync(int driverId, DateTime from, DateTime to) =>
+        db.Trips.CountAsync(t =>
+            t.DriverId == driverId &&
+            t.PlannedStart >= from &&
+            t.PlannedStart < to);
+
+    /// <inheritdoc />
+    public Task<int> CountDriverAlertsAsync(int driverId, DateTime since) =>
+        db.Alerts.CountAsync(a =>
+            a.Trip.DriverId == driverId &&
+            a.CreatedAt >= since);
 }

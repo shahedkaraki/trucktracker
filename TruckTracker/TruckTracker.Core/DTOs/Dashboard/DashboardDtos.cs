@@ -26,3 +26,14 @@ public record DailyCountDto(DateOnly Day, int Count);
 /// <param name="Type">The type of alert.</param>
 /// <param name="Count">The number of alerts of this type.</param>
 public record AlertTypeCountDto(string Type, int Count);
+
+/// <summary>
+/// Represents the dashboard statistics for an individual driver.
+/// </summary>
+/// <param name="TripsThisMonth">The number of trips assigned to the driver this month.</param>
+/// <param name="OnTimeRatePercent">The percentage of the driver's deliveries completed on time this month.</param>
+/// <param name="Alerts">The number of alerts associated with the driver's trips this month.</param>
+public record DriverDashboardDto(
+    int TripsThisMonth,
+    double OnTimeRatePercent,
+    int Alerts);

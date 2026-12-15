@@ -6,7 +6,7 @@ namespace TruckTracker.Core.Interfaces;
 /// Defines business operations for retrieving dashboard KPI data.
 /// </summary>
 public interface IDashboardService
-    {
+{
     /// <summary>
     /// Retrieves the key performance indicators for the admin and dispatcher dashboard.
     /// </summary>
@@ -24,5 +24,12 @@ public interface IDashboardService
     /// </summary>
     /// <returns>The alert counts grouped by type.</returns>
     Task<List<AlertTypeCountDto>> GetAlertsByTypeAsync();
+
+    /// <summary>
+    /// Retrieves dashboard statistics for a specific driver.
+    /// </summary>
+    /// <param name="driverId">The driver's ID.</param>
+    /// <returns>The driver's dashboard statistics.</returns>
+    Task<DriverDashboardDto> GetDriverAsync(int driverId);
 }
 
