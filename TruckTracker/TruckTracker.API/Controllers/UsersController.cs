@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using TruckTracker.API.Extensions;
 using TruckTracker.Core.Constants;
 using TruckTracker.Core.DTOs.Users;
 using TruckTracker.Core.Interfaces;
+
 
 namespace TruckTracker.API.Controllers;
 
@@ -41,9 +43,7 @@ public class UsersController(IUserService users) : ControllerBase
     [HttpPut("{id:int}/role")]
     public async Task<IActionResult> ChangeRole(int id, ChangeRoleDto dto)
     {
-        var adminId = int.Parse(
-        User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value
-         );
+        var adminId = User.GetUserId();
 
         await users.ChangeRoleAsync(adminId, id, dto);
 
@@ -53,9 +53,7 @@ public class UsersController(IUserService users) : ControllerBase
     [HttpPost("{id:int}/deactivate")]
     public async Task<IActionResult> Deactivate(int id)
     {
-        var adminId = int.Parse(
-        User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value
-        );
+        var adminId = User.GetUserId();
 
         await users.SetActiveAsync(adminId, id, false);
 
@@ -65,9 +63,7 @@ public class UsersController(IUserService users) : ControllerBase
     [HttpPost("{id:int}/activate")]
     public async Task<IActionResult> Activate(int id)
     {
-        var adminId = int.Parse(
-     User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value
-    );
+        var adminId = User.GetUserId();
 
         await users.SetActiveAsync(adminId, id, true);
 

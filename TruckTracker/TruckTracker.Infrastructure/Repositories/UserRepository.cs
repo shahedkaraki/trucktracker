@@ -45,14 +45,15 @@ public class UserRepository(AppDbContext context) : IUserRepository
     {
         var query = context.Users
             .AsNoTracking()
-            .Include(u => u.Role)
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(search))
         {
+            var searchText = search.Trim().ToLower();
+
             query = query.Where(u =>
-                u.FullName.Contains(search) ||
-                u.Email.Contains(search));
+                u.FullName.ToLower().Contains(searchText) ||
+                u.Email.ToLower().Contains(searchText));
         }
 
         if (!string.IsNullOrWhiteSpace(role))
