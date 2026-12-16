@@ -14,16 +14,23 @@ public class TripReportService(
 {
     private const int MaxRangeDays = 366;
 
+    /// <summary>
+    /// Validates date range and format, aggregates trip data and GPS distances,
+    /// and returns the generated Excel or PDF report bytes.
+    /// </summary>
     public async Task<(byte[] Content, string ContentType, string FileName)> BuildAsync(
-        DateTime from, DateTime to, string format)
+        DateTime? from, DateTime? to, string format)
     {
-        // Normalize bounds to UTC so comparisons and range checks stay consistent.
-        from = from.ToUniversalTime();
-        to = to.ToUniversalTime();
+        if (from is null || to is null)
+            throw new BadRequestException("from and to are required.");
 
-        ValidateInputs(from, to, format);
+        // Treat Unspecified timestamps as UTC so date-only values do not shift by local server offset.
+        var fromUtc = NormalizeToUtc(from.Value);
+        var toUtc = NormalizeToUtc(to.Value);
 
-        var trips = await data.GetTripsAsync(from, to);
+        ValidateInputs(fromUtc, toUtc, format);
+
+        var trips = await data.GetTripsAsync(fromUtc, toUtc);
         var tripIds = trips.Select(t => t.Id).ToList();
         var points = await data.GetPointsAsync(tripIds);
 
@@ -32,7 +39,9 @@ public class TripReportService(
             .GroupBy(p => p.TripId)
             .ToDictionary(g => g.Key, g => g.ToList());
 
-        var rows = trips.Select(t => MapToReportRow(t, pointsByTrip.GetValueOrDefault(t.Id))).ToList();
+        var rows = trips
+            .Select(t => MapToReportRow(t, pointsByTrip.GetValueOrDefault(t.Id)))
+            .ToList();
 
         return format.Trim().ToLowerInvariant() switch
         {
@@ -41,12 +50,17 @@ public class TripReportService(
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 "trip-report.xlsx"),
             "pdf" => (
-                reports.BuildTripsPdf(rows, from, to),
+                reports.BuildTripsPdf(rows, fromUtc, toUtc),
                 "application/pdf",
                 "trip-report.pdf"),
             _ => throw new BadRequestException("Format must be excel or pdf.")
         };
     }
+
+    private static DateTime NormalizeToUtc(DateTime value) =>
+        value.Kind == DateTimeKind.Unspecified
+            ? DateTime.SpecifyKind(value, DateTimeKind.Utc)
+            : value.ToUniversalTime();
 
     private static void ValidateInputs(DateTime from, DateTime to, string format)
     {

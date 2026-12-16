@@ -9,5 +9,5 @@ public interface ITripReportService
     /// Generates report file bytes, content type, and file name for the requested range and format.
     /// </summary>
     Task<(byte[] Content, string ContentType, string FileName)> BuildAsync(
-        DateTime from, DateTime to, string format);
+        DateTime? from, DateTime? to, string format);
 }
