@@ -2,9 +2,6 @@
 
 namespace TruckTracker.Core.DTOs.Reports;
 
-/// <summary>
-/// Holds aggregated trip data and alert count retrieved for report generation.
-/// </summary>
 public record ReportTripData(
     int Id,
     string Reference,
@@ -18,7 +15,4 @@ public record ReportTripData(
     TripStatus Status,
     int AlertCount);
 
-/// <summary>
-/// Represents a single ordered GPS coordinate point belonging to a trip.
-/// </summary>
 public record ReportPoint(int TripId, double Latitude, double Longitude);

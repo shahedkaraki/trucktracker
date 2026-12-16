@@ -7,7 +7,6 @@ namespace TruckTracker.API.Controllers;
 
 [ApiController]
 [Route("api/track")]
-// Public tracking endpoint is intentionally accessible without authentication (FR-23).
 [AllowAnonymous]
 public class TrackingController(ITrackingService tracking) : ControllerBase
 {

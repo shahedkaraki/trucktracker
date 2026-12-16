@@ -3,15 +3,8 @@ using TruckTracker.Core.DTOs;
 
 namespace TruckTracker.Core.Interfaces;
 
-/// <summary>
-/// Defines the business operations for managing zones, including standalone
-/// zones, customer-specific Delivery zones, and zone associations with trips.
-/// </summary>
 public interface IZoneService
 {
-    /// <summary>
-    /// Retrieves zones with pagination, search, filtering, and sorting.
-    /// </summary>
     Task<PagedResult<ZoneResponseDto>> GetPagedAsync(ZoneQuery query);
     Task<List<ZoneResponseDto>> GetForCustomerAsync(int customerId);
     Task<ZoneResponseDto> GetByIdAsync(int id);

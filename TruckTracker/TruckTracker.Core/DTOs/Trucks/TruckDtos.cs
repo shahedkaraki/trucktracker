@@ -8,7 +8,6 @@ public record CreateTruckDto(
     decimal CapacityTons
 );
 
-// OnTrip is managed automatically by the trip workflow.
 public record UpdateTruckDto(
     string PlateNumber,
     string Model,

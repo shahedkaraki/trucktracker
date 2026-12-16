@@ -4,7 +4,6 @@ using TruckTracker.Core.Interfaces;
 
 namespace TruckTracker.Infrastructure.Services;
 
-// Calculates great-circle distances and checks geofence containment using Haversine.
 public class GeoService : IGeoService
 {
     private const double EarthRadiusMeters = 6_371_000;
@@ -20,7 +19,6 @@ public class GeoService : IGeoService
         return EarthRadiusMeters * c;
     }
 
-    // Inclusive at the zone radius boundary.
     public bool IsInside(double latitude, double longitude, Zone zone) =>
         DistanceMeters(latitude, longitude, zone.Latitude, zone.Longitude) <= zone.RadiusMeters;
 

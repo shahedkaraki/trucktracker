@@ -3,9 +3,6 @@ using TruckTracker.Core.DTOs.Customers;
 
 namespace TruckTracker.Core.Validators;
 
-/// <summary>
-/// Validates customer data before creating a new customer.
-/// </summary>
 public class CreateCustomerDtoValidator : AbstractValidator<CreateCustomerDto>
 {
     public CreateCustomerDtoValidator()
@@ -25,9 +22,6 @@ public class CreateCustomerDtoValidator : AbstractValidator<CreateCustomerDto>
     }
 }
 
-/// <summary>
-/// Validates customer data before updating an existing customer.
-/// </summary>
 public class UpdateCustomerDtoValidator : AbstractValidator<UpdateCustomerDto>
 {
     public UpdateCustomerDtoValidator()

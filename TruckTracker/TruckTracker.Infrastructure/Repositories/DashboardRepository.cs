@@ -6,13 +6,8 @@ using TruckTracker.Core.DTOs.Dashboard;
 
 namespace TruckTracker.Infrastructure.Repositories;
 
-
-/// <summary>
-/// Provides database queries for retrieving admin and dispatcher dashboard statistics.
-/// </summary>
 public class DashboardRepository(AppDbContext db) : IDashboardRepository
 {
-    /// <inheritdoc />
     public Task<int> CountTrucksOnTheRoadAsync() =>
         db.Trips
             .Where(t => t.Status == TripStatus.InTransit && t.TruckId != null)
@@ -20,13 +15,11 @@ public class DashboardRepository(AppDbContext db) : IDashboardRepository
             .Distinct()
             .CountAsync();
 
-    /// <inheritdoc />
     public Task<int> CountTripsPlannedAsync(DateTime from, DateTime to) =>
         db.Trips.CountAsync(t =>
             t.PlannedStart >= from &&
             t.PlannedStart < to);
 
-    /// <inheritdoc />
     public async Task<(int OnTime, int Delivered)> CountDeliveriesAsync(
         DateTime since,
         int? driverId = null)
@@ -46,18 +39,15 @@ public class DashboardRepository(AppDbContext db) : IDashboardRepository
         return (onTime, delivered);
     }
 
-    /// <inheritdoc />
     public Task<int> CountOpenAlertsAsync() =>
         db.Alerts.CountAsync(a => a.Status == AlertStatus.Open);
 
-    /// <inheritdoc />
     public Task<List<DateTime>> GetDeliveredTimesAsync(DateTime since) =>
         db.Trips
             .Where(t => t.DeliveredAt != null && t.DeliveredAt >= since)
             .Select(t => t.DeliveredAt!.Value)
             .ToListAsync();
 
-    /// <inheritdoc />
     public async Task<List<AlertTypeCountDto>> CountAlertsByTypeAsync(DateTime since)
     {
         var rows = await db.Alerts
@@ -71,14 +61,12 @@ public class DashboardRepository(AppDbContext db) : IDashboardRepository
             .ToList();
     }
 
-    /// <inheritdoc />
     public Task<int> CountDriverTripsAsync(int driverId, DateTime from, DateTime to) =>
         db.Trips.CountAsync(t =>
             t.DriverId == driverId &&
             t.PlannedStart >= from &&
             t.PlannedStart < to);
 
-    /// <inheritdoc />
     public Task<int> CountDriverAlertsAsync(int driverId, DateTime since) =>
         db.Alerts.CountAsync(a =>
             a.Trip.DriverId == driverId &&

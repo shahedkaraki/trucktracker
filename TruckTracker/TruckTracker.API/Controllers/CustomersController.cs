@@ -6,9 +6,6 @@ using TruckTracker.Core.Interfaces;
 using TruckTracker.Core.DTOs;
 
 namespace TruckTracker.API.Controllers;
-/// <summary>
-/// Provides API endpoints for managing customers.
-/// </summary>
 
 [ApiController]
 [Route("api/customers")]
@@ -16,14 +13,10 @@ namespace TruckTracker.API.Controllers;
 public class CustomersController(ICustomerService customers) : ControllerBase
 {
 
-    /// <summary>
-    /// Retrieves Customers with pagination, search, filtering, and sorting.
-    /// </summary>
     [HttpGet]
     public async Task<ActionResult<PagedResult<CustomerResponseDto>>> GetAll(
         [FromQuery] CustomerQuery query) =>
         Ok(await customers.GetPagedAsync(query));
-
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<CustomerResponseDto>> GetById(int id) =>

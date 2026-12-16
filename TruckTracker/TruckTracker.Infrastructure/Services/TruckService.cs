@@ -10,10 +10,6 @@ using TruckTracker.Core.Storage;
 
 namespace TruckTracker.Infrastructure.Services;
 
-/// <summary>
-/// Handles truck business logic and coordinates operations between
-/// validators and the truck repository.
-/// </summary>
 public class TruckService(
     ITruckRepository trucks,
     IValidator<CreateTruckDto> createValidator,
@@ -21,12 +17,8 @@ public class TruckService(
     IImageService images) : ITruckService
 {
 
-    /// <summary>
-    /// Retrieves a paginated list of trucks from the repository.
-    /// </summary>
     public Task<PagedResult<TruckResponseDto>> GetPagedAsync(TruckQuery query) =>
         trucks.GetPagedAsync(query);
-
 
     public async Task<TruckResponseDto> GetByIdAsync(int id)
     {
@@ -36,10 +28,6 @@ public class TruckService(
         return truck.ToDto();
     }
 
-    /// <summary>
-    /// Validates and creates a new truck with an Available status.
-    /// Checks that the plate number is unique before saving.
-    /// </summary>
     public async Task<TruckResponseDto> CreateAsync(CreateTruckDto dto)
     {
         await createValidator.ValidateAndThrowAsync(dto);
@@ -61,11 +49,6 @@ public class TruckService(
         return truck.ToDto();
     }
 
-    /// <summary>
-    /// Validates and updates an existing truck.
-    /// Prevents updating trucks that are currently on a trip
-    /// and checks for duplicate plate numbers.
-    /// </summary>
     public async Task UpdateAsync(int id, UpdateTruckDto dto)
     {
         await updateValidator.ValidateAndThrowAsync(dto);
@@ -91,15 +74,6 @@ public class TruckService(
         await trucks.UpdateAsync(truck);
     }
 
-
-    /// <summary>
-    /// Uploads a new photo for an existing truck and replaces its previous photo.
-    /// </summary>
-    /// <param name="id">The unique identifier of the truck.</param>
-    /// <param name="content">The uploaded image content.</param>
-    /// <param name="fileName">The original name of the uploaded image.</param>
-    /// <param name="length">The size of the uploaded image in bytes.</param>
-    /// <returns>The URL of the uploaded truck photo.</returns>
     public async Task<string> UpdatePhotoAsync(
         int id,
         Stream content,
@@ -121,12 +95,10 @@ public class TruckService(
 
         await trucks.UpdateAsync(truck);
 
-        // remove the old photo
         await images.DeleteImage(oldPhotoUrl);
 
         return url;
     }
-
 
     public async Task DeleteAsync(int id)
     {

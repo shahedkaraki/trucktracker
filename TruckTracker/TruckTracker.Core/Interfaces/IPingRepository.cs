@@ -11,6 +11,5 @@ namespace TruckTracker.Core.Interfaces
         Task<bool> TripExistsAsync(int tripId);
         Task SaveChangesAsync();
 
-
     }
 }

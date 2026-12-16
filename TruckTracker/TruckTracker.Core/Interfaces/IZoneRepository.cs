@@ -2,20 +2,10 @@
 using TruckTracker.Core.DTOs.Zones;
 using TruckTracker.Core.Entities;
 
-
-
 namespace TruckTracker.Core.Interfaces;
 
-/// <summary>
-/// Defines the database operations for managing zones, including retrieving,
-/// creating, updating, deleting, and checking their associations with customers and trips.
-/// </summary>
 public interface IZoneRepository
 {
-    /// <summary>
-    /// Retrieves zones with optional search, type and customer filtering,
-    /// sorting, and pagination.
-    /// </summary>
     Task<PagedResult<ZoneResponseDto>> GetPagedAsync(ZoneQuery query);
     Task<List<Zone>> GetForCustomerAsync(int customerId);
     Task<Zone?> GetByIdAsync(int id);

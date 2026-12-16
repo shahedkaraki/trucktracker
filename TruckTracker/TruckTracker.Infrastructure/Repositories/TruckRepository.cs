@@ -5,25 +5,15 @@ using TruckTracker.Core.Entities;
 using TruckTracker.Core.Interfaces;
 using TruckTracker.Infrastructure.Data;
 
-
 namespace TruckTracker.Infrastructure.Repositories;
 
-/// <summary>
-/// Provides database operations for managing trucks.
-/// Implements the ITruckRepository contract using Entity Framework Core.
-/// </summary>
 public class TruckRepository(AppDbContext db) : ITruckRepository
     {
 
-    /// <summary>
-    /// Retrieves trucks with optional search and status filtering,
-    /// sorting, and pagination.
-    /// </summary>
     public async Task<PagedResult<TruckResponseDto>> GetPagedAsync(TruckQuery q)
     {
         var query = db.Trucks.AsNoTracking().AsQueryable();
 
-        // Search by plate number or model.
         if (!string.IsNullOrWhiteSpace(q.Search))
         {
             var search = q.Search.Trim().ToUpper();
@@ -33,11 +23,9 @@ public class TruckRepository(AppDbContext db) : ITruckRepository
                 t.Model.ToUpper().Contains(search));
         }
 
-        // Filter by truck status.
         if (q.Status is not null)
             query = query.Where(t => t.Status == q.Status);
 
-        // Sort by the requested field.
         query = (q.SortBy.ToLower(), q.Desc) switch
         {
             ("model", false) => query.OrderBy(t => t.Model).ThenBy(t => t.Id),
@@ -51,14 +39,11 @@ public class TruckRepository(AppDbContext db) : ITruckRepository
             _ => query.OrderBy(t => t.PlateNumber).ThenBy(t => t.Id)
         };
 
-        // Validate pagination values.
         var page = Math.Max(q.Page, 1);
         var size = Math.Clamp(q.PageSize, 1, 50);
 
-        // Count matching records before pagination.
         var total = await query.CountAsync();
 
-        // Retrieve only the requested page.
         var items = await query
             .Skip((page - 1) * size)
             .Take(size)
@@ -74,13 +59,9 @@ public class TruckRepository(AppDbContext db) : ITruckRepository
         return new PagedResult<TruckResponseDto>(items, page, size, total);
     }
 
-
-
-
     public async Task<Truck?> GetByIdAsync(int id) =>
         await db.Trucks.FindAsync(id);
 
-    
     public async Task<Truck> CreateAsync(Truck truck)
     {
         db.Trucks.Add(truck);
@@ -89,14 +70,12 @@ public class TruckRepository(AppDbContext db) : ITruckRepository
         return truck;
     }
 
-   
     public async Task UpdateAsync(Truck truck)
     {
         db.Trucks.Update(truck);
         await db.SaveChangesAsync();
     }
 
-    
     public async Task<bool> DeleteAsync(int id)
     {
         var truck = await db.Trucks.FindAsync(id);
@@ -110,20 +89,12 @@ public class TruckRepository(AppDbContext db) : ITruckRepository
         return true;
     }
 
-    /// <summary>
-    /// Checks whether a plate number is already assigned to another truck.
-    /// Optionally excludes a truck during update operations.
-    /// </summary>
     public Task<bool> PlateExistsAsync(string plate, int? exceptId = null) =>
         db.Trucks.AnyAsync(t =>
             t.PlateNumber == plate && t.Id != exceptId);
 
-    /// <summary>
-    /// Checks whether a truck is associated with any trips.
-    /// </summary>
     public Task<bool> HasTripsAsync(int truckId) =>
         db.Trips.AnyAsync(t => t.TruckId == truckId);
-
 
     }
 

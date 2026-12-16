@@ -14,7 +14,6 @@ public static class DbSeeder
 
     public static void Seed(AppDbContext context)
     {
-        // Seed roles if they do not exist
         foreach (var roleName in Roles.All)
         {
             if (!context.Roles.Any(r => r.Name == roleName))
@@ -28,7 +27,6 @@ public static class DbSeeder
 
         context.SaveChanges();
 
-        // Create the admin once if missing, then continue to demo data seeding
         if (!context.Users.Any(u => u.Email == AdminEmail))
         {
             var adminRole = context.Roles.First(r => r.Name == Roles.Admin);
@@ -65,7 +63,6 @@ public static class DbSeeder
 
         await context.SaveChangesAsync();
 
-        // Create the admin once if missing, then continue to demo data seeding
         if (!await context.Users.AnyAsync(u => u.Email == AdminEmail))
         {
             var adminRole = await context.Roles.FirstAsync(r => r.Name == Roles.Admin);
@@ -89,11 +86,9 @@ public static class DbSeeder
 
     private static void SeedDemoData(DbContext db)
     {
-        // Ensure demo seeding runs only once so repeated runs stay idempotent
         if (db.Set<Trip>().Any())
             return;
 
-        // Fixed seed so demo records stay deterministic across environments
         var rnd = new Random(42);
         var roleIds = db.Set<Role>().ToDictionary(r => r.Name, r => r.Id);
         var hash = BCrypt.Net.BCrypt.HashPassword(DemoPassword);
@@ -219,7 +214,6 @@ public static class DbSeeder
             var status = plan[i];
             var customer = customers[i % customers.Count];
 
-            // Assign distinct trucks and drivers to active trips so schedules never collide
             var isActive = status is TripStatus.InTransit or TripStatus.Dispatched;
             var truck = isActive ? freeTrucks[active] : freeTrucks[i % freeTrucks.Count];
             var driver = isActive ? drivers[active] : drivers[i % drivers.Count];

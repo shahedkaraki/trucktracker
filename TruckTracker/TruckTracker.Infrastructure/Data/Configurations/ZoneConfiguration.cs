@@ -13,17 +13,14 @@ namespace TruckTracker.Infrastructure.Data.Configurations
             builder.Property(z => z.Latitude).HasPrecision(10, 7);
             builder.Property(z => z.Longitude).HasPrecision(10, 7);
 
-            // Configure the optional relationship between Zone and Customer.
             builder.HasOne(z => z.Customer)
               .WithMany(c => c.Zones)
               .HasForeignKey(z => z.CustomerId)
               .IsRequired(false)
               .OnDelete(DeleteBehavior.Restrict);
 
-            // Define database-level constraints for zone data integrity.
             builder.ToTable(t =>
             {
-                // Ensure that only Delivery zones are associated with a customer.
                 t.HasCheckConstraint("CK_Zone_CustomerOnlyForDelivery","""
                     
                     ("Type" = 'Delivery' AND "CustomerId" IS NOT NULL)
@@ -31,7 +28,6 @@ namespace TruckTracker.Infrastructure.Data.Configurations
                     
                     """);
 
-                // Ensure that the zone radius is greater than zero.
                 t.HasCheckConstraint(
                     "CK_Zone_RadiusPositive",
                     "\"RadiusMeters\" > 0");

@@ -5,7 +5,6 @@ using TruckTracker.Core.Constants;
 using TruckTracker.Core.DTOs.Users;
 using TruckTracker.Core.Interfaces;
 
-
 namespace TruckTracker.API.Controllers;
 
 [ApiController]

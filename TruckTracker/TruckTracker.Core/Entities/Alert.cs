@@ -18,5 +18,5 @@ public class Alert
     public int? HandledById { get; set; }
     public User? HandledBy { get; set; }
     public DateTime? HandledAt { get; set; }
-    public string? ResolutionNote { get; set; }  // required to resolve (FR-22)
+    public string? ResolutionNote { get; set; }
 }

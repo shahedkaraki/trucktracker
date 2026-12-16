@@ -14,7 +14,6 @@ namespace TruckTracker.Infrastructure.Repositories
             await db.SaveChangesAsync();
             return ping;
         }
-        // Ordered by RecordedAt; backed by the composite index on (TripId, RecordedAt).
         public Task<List<PingResponseDto>> GetForTripAsync(int tripId) =>
             db.LocationPings.AsNoTracking()
                 .Where(p => p.TripId == tripId)
@@ -23,7 +22,6 @@ namespace TruckTracker.Infrastructure.Repositories
                     p.Id, p.TripId, p.Latitude, p.Longitude, p.SpeedKmh, p.RecordedAt))
                 .ToListAsync();
 
-        // Stops of the trip that are not arrived yet, tracked so they can be updated
         public Task<List<TripStop>> GetOpenStopsAsync(int tripId) =>
             db.TripStops.Include(s => s.Zone)
               .Where(s => s.TripId == tripId && s.ArrivedAt == null)

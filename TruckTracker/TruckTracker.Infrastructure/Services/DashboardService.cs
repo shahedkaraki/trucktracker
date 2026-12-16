@@ -3,13 +3,9 @@ using TruckTracker.Core.Interfaces;
 
 namespace TruckTracker.Infrastructure.Services;
 
-/// <summary>
-/// Handles business logic for calculating admin and dispatcher dashboard statistics.
-/// </summary>
 public class DashboardService(IDashboardRepository data) : IDashboardService
 {
 
-    /// <inheritdoc />
     public async Task<KpiDto> GetKpisAsync()
     {
         var now = DateTime.UtcNow;
@@ -25,16 +21,9 @@ public class DashboardService(IDashboardRepository data) : IDashboardService
             await data.CountOpenAlertsAsync());
     }
 
-    /// <summary>
-    /// Calculates the percentage of deliveries completed on time.
-    /// </summary>
-    /// <param name="onTime">The number of on-time deliveries.</param>
-    /// <param name="delivered">The total number of deliveries.</param>
-    /// <returns>The on-time delivery rate as a percentage, rounded to one decimal place.</returns>
     private static double CalculateOnTimeRate(int onTime, int delivered) =>
         delivered == 0 ? 0 : Math.Round(100.0 * onTime / delivered, 1);
 
-    /// <inheritdoc />
     public async Task<List<DailyCountDto>> GetTripsCompletedPerDayAsync()
     {
         var firstDay = DateTime.UtcNow.Date.AddDays(-13);
@@ -48,11 +37,9 @@ public class DashboardService(IDashboardRepository data) : IDashboardService
             .ToList();
     }
 
-    /// <inheritdoc />
     public Task<List<AlertTypeCountDto>> GetAlertsByTypeAsync() =>
         data.CountAlertsByTypeAsync(DateTime.UtcNow.AddDays(-30));
 
-    /// <inheritdoc />
     public async Task<DriverDashboardDto> GetDriverAsync(int driverId)
     {
         var now = DateTime.UtcNow;

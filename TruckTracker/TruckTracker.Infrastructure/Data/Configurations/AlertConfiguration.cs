@@ -22,7 +22,7 @@ public class AlertConfiguration : IEntityTypeConfiguration<Alert>
         builder.HasOne(a => a.HandledBy).WithMany()
                .HasForeignKey(a => a.HandledById).OnDelete(DeleteBehavior.SetNull);
 
-        builder.HasIndex(a => new { a.TripId, a.Type, a.Status });  // 5-minute rule
+        builder.HasIndex(a => new { a.TripId, a.Type, a.Status });
         builder.HasIndex(a => a.Status);
     }
 }

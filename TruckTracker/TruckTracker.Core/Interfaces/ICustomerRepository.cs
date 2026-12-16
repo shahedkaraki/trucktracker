@@ -4,17 +4,9 @@ using TruckTracker.Core.Entities;
 
 namespace TruckTracker.Core.Interfaces;
 
-
-/// <summary>
-/// Defines the database operations for managing customers.
-/// </summary>
 public interface ICustomerRepository
 {
 
-    /// <summary>
-    /// Retrieves customers with optional search and active-status filtering,
-    /// sorting, and pagination.
-    /// </summary>
     Task<PagedResult<CustomerResponseDto>> GetPagedAsync(CustomerQuery query);
     Task<Customer?> GetByIdAsync(int id);
     Task<Customer> CreateAsync(Customer customer);
