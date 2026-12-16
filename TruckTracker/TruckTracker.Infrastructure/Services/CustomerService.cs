@@ -12,25 +12,14 @@ namespace TruckTracker.Infrastructure.Services;
     IValidator<UpdateCustomerDto> updateValidator) : ICustomerService
     {
 
-    /// <summary>
-    /// Retrieves a paginated list of customers from the repository.
-    /// </summary>
     public Task<PagedResult<CustomerResponseDto>> GetPagedAsync(CustomerQuery query) =>
         customers.GetPagedAsync(query);
 
-
-    /// <summary>
-    /// Retrieves a customer by ID or throws an exception if not found.
-    /// </summary>
     public async Task<CustomerResponseDto> GetByIdAsync(int id) =>
         (await customers.GetByIdAsync(id)
             ?? throw new NotFoundException($"Customer {id} was not found."))
             .ToDto();
 
-
-    /// <summary>
-    /// Validates and creates a new active customer.
-    /// </summary>
     public async Task<CustomerResponseDto> CreateAsync(CreateCustomerDto dto)
     {
         await createValidator.ValidateAndThrowAsync(dto);
@@ -46,10 +35,6 @@ namespace TruckTracker.Infrastructure.Services;
         return customer.ToDto();
     }
 
-
-    /// <summary>
-    /// Validates and updates an existing customer's information and status.
-    /// </summary>
     public async Task UpdateAsync(int id, UpdateCustomerDto dto)
     {
         await updateValidator.ValidateAndThrowAsync(dto);
@@ -65,10 +50,6 @@ namespace TruckTracker.Infrastructure.Services;
         await customers.UpdateAsync(customer);
     }
 
-
-    /// <summary>
-    /// Deletes a customer only if they have no associated trips.
-    /// </summary>
     public async Task DeleteAsync(int id)
     {
         if (await customers.GetByIdAsync(id) is null)
@@ -80,6 +61,5 @@ namespace TruckTracker.Infrastructure.Services;
 
         await customers.DeleteAsync(id);
     }
-
 
 }

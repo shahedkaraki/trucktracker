@@ -29,14 +29,12 @@ public class LocalImageService : IImageService
         if (!AllowedExtensions.Contains(extension))
             throw new InvalidFileException("Unsupported image format.");
 
-        // Only allow a simple folder name, not a path.
         if (string.IsNullOrWhiteSpace(folder) ||
             folder != Path.GetFileName(folder))
         {
             throw new InvalidFileException("Invalid image folder.");
         }
 
-        // Save images under the API project's wwwroot/images folder.
         var webRoot = Path.Combine(
             Directory.GetCurrentDirectory(),
             "wwwroot"
@@ -53,7 +51,6 @@ public class LocalImageService : IImageService
         var uniqueFileName = $"{Guid.NewGuid()}{extension}";
         var filePath = Path.Combine(uploadsFolder, uniqueFileName);
 
-        // Check the actual stream size too, not only the supplied length.
         await using var memoryStream = new MemoryStream();
         await stream.CopyToAsync(memoryStream);
 
@@ -86,7 +83,6 @@ public class LocalImageService : IImageService
             Path.Combine(webRoot, relativePath)
         );
 
-        // Prevent deleting files outside wwwroot.
         var allowedRoot = webRoot + Path.DirectorySeparatorChar;
 
         if (!filePath.StartsWith(

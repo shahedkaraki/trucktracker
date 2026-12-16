@@ -3,15 +3,9 @@ using TruckTracker.Core.DTOs;
 
 namespace TruckTracker.Core.Interfaces;
 
-/// <summary>
-/// Defines the business operations for managing customers.
-/// </summary>
 public interface ICustomerService
     {
 
-    /// <summary>
-    /// Retrieves customers with pagination, search, filtering, and sorting.
-    /// </summary>
     Task<PagedResult<CustomerResponseDto>> GetPagedAsync(CustomerQuery query);
     Task<CustomerResponseDto> GetByIdAsync(int id);
     Task<CustomerResponseDto> CreateAsync(CreateCustomerDto dto);

@@ -6,9 +6,6 @@ using TruckTracker.Core.Constants;
 using TruckTracker.Core.DTOs;
 
 namespace TruckTracker.API.Controllers;
-/// <summary>
-/// Provides API endpoints for managing trucks.
-/// </summary>
 
 [ApiController]
 [Route("api/trucks")]
@@ -16,20 +13,14 @@ namespace TruckTracker.API.Controllers;
 public class TrucksController(ITruckService trucks) : ControllerBase
 {
 
-    /// <summary>
-    /// Retrieves Trucks with pagination, search, filtering, and sorting.
-    /// </summary>
     [HttpGet]
     public async Task<ActionResult<PagedResult<TruckResponseDto>>> GetAll(
         [FromQuery] TruckQuery query) =>
         Ok(await trucks.GetPagedAsync(query));
 
-
-
     [HttpGet("{id:int}")]
     public async Task<ActionResult<TruckResponseDto>> GetById(int id) =>
         Ok(await trucks.GetByIdAsync(id));
-
 
     [HttpPost]
     public async Task<ActionResult<TruckResponseDto>> Create(CreateTruckDto dto)
@@ -42,7 +33,6 @@ public class TrucksController(ITruckService trucks) : ControllerBase
             truck);
     }
 
-
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, UpdateTruckDto dto)
     {
@@ -50,22 +40,16 @@ public class TrucksController(ITruckService trucks) : ControllerBase
         return NoContent();
     }
 
-    /// <summary>
-    /// Uploads a photo for an existing truck.
-    /// </summary>
-    /// <param name="id">The unique identifier of the truck.</param>
-    /// <param name="file">The image file to upload.</param>
-    /// <returns>The URL of the uploaded photo.</returns>
     [HttpPost("{id:int}/photo")]
-    public async Task<IActionResult> UploadPhoto(int id, IFormFile file)
+    public async Task<IActionResult> UploadPhoto(int id, IFormFile photo)
     {
-        await using var stream = file.OpenReadStream();
+        await using var stream = photo.OpenReadStream();
 
         var url = await trucks.UpdatePhotoAsync(
             id,
             stream,
-            file.FileName,
-            file.Length);
+            photo.FileName,
+            photo.Length);
 
         return Ok(new { photoUrl = url });
     }

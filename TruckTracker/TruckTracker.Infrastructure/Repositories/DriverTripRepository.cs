@@ -18,7 +18,7 @@ namespace TruckTracker.Infrastructure.Repositories
                t.Truck != null ? t.Truck.PlateNumber : null,
                t.Stops.OrderBy(s => s.Sequence)
                       .Select(s => new MyTripStopDto(
-                          s.Sequence, s.Zone.Name, s.Zone.Type, s.Zone.Latitude, s.Zone.Longitude,
+                          s.Id, s.Sequence, s.Zone.Name, s.Zone.Type, s.Zone.Latitude, s.Zone.Longitude,
                           s.ArrivedAt, s.PodPhotoUrl != null))
                .ToList()))
                .ToListAsync();
@@ -33,12 +33,9 @@ namespace TruckTracker.Infrastructure.Repositories
            await db.SaveChangesAsync();
         }
 
-        // delivary
         public Task<Trip?> GetWithStopsAsync(int tripId) =>
     db.Trips.Include(t => t.Stops).ThenInclude(s => s.Zone)
       .FirstOrDefaultAsync(t => t.Id == tripId);
-
-
 
     }
 }

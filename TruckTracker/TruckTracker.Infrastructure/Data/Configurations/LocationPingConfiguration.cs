@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TruckTracker.Core.Entities;
 namespace TruckTracker.Infrastructure.Data.Configurations;
-    
 
 public class LocationPingConfiguration : IEntityTypeConfiguration<LocationPing>
 {

@@ -4,9 +4,6 @@ using TruckTracker.Core.Interfaces;
 
 namespace TruckTracker.Infrastructure.Services;
 
-/// <summary>
-/// Orchestrates trip report data gathering, Haversine distance calculation, and file export.
-/// </summary>
 public class TripReportService(
     IReportRepository data,
     IGeoService geo,
@@ -14,17 +11,12 @@ public class TripReportService(
 {
     private const int MaxRangeDays = 366;
 
-    /// <summary>
-    /// Validates date range and format, aggregates trip data and GPS distances,
-    /// and returns the generated Excel or PDF report bytes.
-    /// </summary>
     public async Task<(byte[] Content, string ContentType, string FileName)> BuildAsync(
         DateTime? from, DateTime? to, string format)
     {
         if (from is null || to is null)
             throw new BadRequestException("from and to are required.");
 
-        // Treat Unspecified timestamps as UTC so date-only values do not shift by local server offset.
         var fromUtc = NormalizeToUtc(from.Value);
         var toUtc = NormalizeToUtc(to.Value);
 
@@ -34,7 +26,6 @@ public class TripReportService(
         var tripIds = trips.Select(t => t.Id).ToList();
         var points = await data.GetPointsAsync(tripIds);
 
-        // Group pings once by trip ID for O(1) lookup per trip.
         var pointsByTrip = points
             .GroupBy(p => p.TripId)
             .ToDictionary(g => g.Key, g => g.ToList());
@@ -76,7 +67,6 @@ public class TripReportService(
 
     private TripReportRow MapToReportRow(ReportTripData trip, List<ReportPoint>? tripPoints)
     {
-        // Round distance to one decimal place to match report display standards.
         var distanceKm = Math.Round(CalculateDistanceKm(tripPoints), 1);
 
         return new TripReportRow(
@@ -93,9 +83,6 @@ public class TripReportService(
             trip.Status.ToString());
     }
 
-    /// <summary>
-    /// Sums Haversine distances in kilometers across consecutive GPS pings for a single trip.
-    /// </summary>
     private double CalculateDistanceKm(List<ReportPoint>? points)
     {
         if (points is null || points.Count < 2)

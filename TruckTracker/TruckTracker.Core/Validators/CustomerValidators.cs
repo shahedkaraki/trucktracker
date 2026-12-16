@@ -3,9 +3,6 @@ using TruckTracker.Core.DTOs.Customers;
 
 namespace TruckTracker.Core.Validators;
 
-/// <summary>
-/// Validates customer data before creating a new customer.
-/// </summary>
 public class CreateCustomerDtoValidator : AbstractValidator<CreateCustomerDto>
 {
     public CreateCustomerDtoValidator()
@@ -16,7 +13,9 @@ public class CreateCustomerDtoValidator : AbstractValidator<CreateCustomerDto>
 
         RuleFor(x => x.Phone)
             .NotEmpty()
-            .MaximumLength(20);
+            .MaximumLength(20)
+            .Matches(@"^\+?[0-9 \-]{7,20}$")
+            .WithMessage("Phone number must contain 7 to 20 digits.");
 
         RuleFor(x => x.Email)
             .NotEmpty()
@@ -25,9 +24,6 @@ public class CreateCustomerDtoValidator : AbstractValidator<CreateCustomerDto>
     }
 }
 
-/// <summary>
-/// Validates customer data before updating an existing customer.
-/// </summary>
 public class UpdateCustomerDtoValidator : AbstractValidator<UpdateCustomerDto>
 {
     public UpdateCustomerDtoValidator()
@@ -38,7 +34,9 @@ public class UpdateCustomerDtoValidator : AbstractValidator<UpdateCustomerDto>
 
         RuleFor(x => x.Phone)
             .NotEmpty()
-            .MaximumLength(20);
+            .MaximumLength(20)
+            .Matches(@"^\+?[0-9 \-]{7,20}$")
+            .WithMessage("Phone number must contain 7 to 20 digits.");
 
         RuleFor(x => x.Email)
             .NotEmpty()

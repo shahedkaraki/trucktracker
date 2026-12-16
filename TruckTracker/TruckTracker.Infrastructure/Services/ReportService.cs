@@ -8,7 +8,6 @@ namespace TruckTracker.Infrastructure.Services;
 
 public class ReportService : IReportService
 {
-    // Excel and PDF share the same headers and values, so both files always match.
     private static readonly string[] Headers =
     [
         "Reference", "Customer", "Truck", "Driver", "Planned start", "Expected arrival",

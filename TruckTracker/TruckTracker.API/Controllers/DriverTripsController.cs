@@ -12,7 +12,6 @@ namespace TruckTracker.API.Controllers
     [Authorize(Roles = Roles.Driver)]
     public class DriverTripsController(IDriverTripService service) : ControllerBase
     {
-        //Get driver trips 
         [HttpGet]
         public async Task<ActionResult<List<MyTripDto>>> GetMine() =>
          Ok(await service.GetMyTripsAsync(User.GetUserId()));

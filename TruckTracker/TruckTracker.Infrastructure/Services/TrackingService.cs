@@ -11,16 +11,13 @@ public class TrackingService(ITrackingRepository tracking) : ITrackingService
 
     public async Task<PublicTrackingDto> GetAsync(string token)
     {
-        // Reject unknown tokens with 404 via NotFoundException.
         var trip = await tracking.GetByTokenAsync(token)
             ?? throw new NotFoundException("This tracking link does not exist.");
 
-        // Link stops working 24 hours after the trip transitions to Completed.
         var cutoff = DateTime.UtcNow.AddHours(-ExpirationHoursAfterCompletion);
         if (trip.Status == TripStatus.Completed && trip.CompletedAt < cutoff)
             throw new NotFoundException("This tracking link has expired.");
 
-        // Order stops by sequence and project only public-safe fields.
         var stops = trip.Stops
             .OrderBy(s => s.Sequence)
             .Select(s => new PublicStopDto(

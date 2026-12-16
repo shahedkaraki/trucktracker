@@ -66,7 +66,6 @@ public class UserService(
         user.FullName = dto.FullName.Trim();
         user.PhoneNumber = dto.PhoneNumber.Trim();
 
-        // Only drivers can update licence information.
         if (user.Role.Name == Roles.Driver)
         {
             user.LicenceNumber = dto.LicenceNumber;
@@ -78,7 +77,6 @@ public class UserService(
         return ToDto(user);
     }
 
-
     public async Task<string> UpdateProfilePhotoAsync(
      int userId,
      Stream fileStream,
@@ -88,7 +86,6 @@ public class UserService(
         var user = await users.GetByIdAsync(userId)
             ?? throw new NotFoundException("User not found.");
 
-        // Save the new photo.
         var newPhotoUrl = await images.SaveImageAsync(
             fileStream,
             fileName,
@@ -102,13 +99,10 @@ public class UserService(
 
         await users.UpdateAsync(user);
 
-        // Delete the old photo after successfully updating the user.
         await images.DeleteImage(oldPhotoUrl);
 
         return newPhotoUrl;
     }
-
-
 
     public async Task ChangePasswordAsync(int userId, ChangePasswordDto dto)
     {
