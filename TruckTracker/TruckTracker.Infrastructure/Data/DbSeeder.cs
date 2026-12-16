@@ -2,6 +2,7 @@
 using TruckTracker.Core.Constants;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Enums;
+using TruckTracker.Infrastructure.Services;
 
 namespace TruckTracker.Infrastructure.Data;
 
@@ -244,7 +245,7 @@ public static class DbSeeder
                 PlannedStart = start,
                 ExpectedArrival = start.AddHours(4),
                 Status = status,
-                TrackingToken = Guid.NewGuid().ToString("N"),
+                TrackingToken = TrackingTokens.New(),
                 Truck = status == TripStatus.Planned && i % 2 == 0 ? null : truck,
                 Driver = status == TripStatus.Planned && i % 2 == 0 ? null : driver,
                 CancelReason = status == TripStatus.Cancelled ? "The customer postponed the order." : null
@@ -280,7 +281,7 @@ public static class DbSeeder
                     if (stop.Zone.Type == ZoneType.Delivery)
                     {
                         stop.ReceiverName = "Store manager";
-                        stop.PodPhotoUrl = "/images/pod/demo.jpg";
+                        stop.PodPhotoUrl = null;
                     }
                 }
             }
@@ -306,12 +307,14 @@ public static class DbSeeder
         User dispatcher,
         int index)
     {
+        var isInTransit = trip.Status == TripStatus.InTransit;
         var end = trip.DeliveredAt ?? DateTime.UtcNow;
+        var maxProgress = isInTransit ? 0.75 : 1.0;
         const int count = 20;
 
         for (var p = 0; p < count; p++)
         {
-            var f = p / (double)(count - 1);
+            var f = (p / (double)(count - 1)) * maxProgress;
             var speed = p == 8 && index % 3 == 0 ? 104 : rnd.Next(40, 86);
 
             db.Set<LocationPing>().Add(new LocationPing
@@ -324,7 +327,7 @@ public static class DbSeeder
             });
         }
 
-        var finished = trip.Status != TripStatus.InTransit;
+        var finished = !isInTransit;
 
         if (index % 3 == 0)
         {
