@@ -47,4 +47,15 @@ public class ChangePasswordDtoValidator : AbstractValidator<ChangePasswordDto>
             .NotEqual(x => x.CurrentPassword)
             .WithMessage("The new password must be different.");
     }
+
+}
+public class ChangeRoleDtoValidator : AbstractValidator<ChangeRoleDto>
+{
+    public ChangeRoleDtoValidator()
+    {
+        RuleFor(x => x.Role)
+            .NotEmpty()
+            .Must(r => Roles.All.Contains(r))
+            .WithMessage("Role must be Admin, Dispatcher or Driver.");
+    }
 }

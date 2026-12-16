@@ -33,3 +33,4 @@ public record UpdateProfileDto(
     string? LicenceNumber = null,
     DateOnly? LicenceExpiry = null
 );
+public record ChangeRoleDto(string Role);

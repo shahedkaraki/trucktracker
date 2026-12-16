@@ -5,6 +5,7 @@ using TruckTracker.Core.Entities;
 using TruckTracker.Core.Exceptions;
 using TruckTracker.Core.Interfaces;
 using TruckTracker.Core.Storage;
+using TruckTracker.Core.DTOs;
 
 namespace TruckTracker.Infrastructure.Services;
 
@@ -137,4 +138,50 @@ public class UserService(
         u.LicenceNumber,
         u.LicenceExpiry
     );
+    public async Task<PagedResult<UserResponseDto>> GetPagedAsync(
+    int page,
+    int pageSize,
+    string? search,
+    string? role)
+    {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 50);
+
+        return await users.GetPagedAsync(page, pageSize, search, role);
+    }
+
+    public async Task ChangeRoleAsync(
+        int adminId,
+        int userId,
+        ChangeRoleDto dto)
+    {
+        if (adminId == userId)
+            throw new BadRequestException("You cannot change your own role.");
+
+        var user = await users.GetByIdAsync(userId)
+            ?? throw new NotFoundException("User not found.");
+
+        var role = await users.GetRoleByNameAsync(dto.Role)
+            ?? throw new BadRequestException($"Unknown role {dto.Role}.");
+
+        user.RoleId = role.Id;
+
+        await users.UpdateAsync(user);
+    }
+
+    public async Task SetActiveAsync(
+        int adminId,
+        int userId,
+        bool isActive)
+    {
+        if (adminId == userId && !isActive)
+            throw new BadRequestException("You cannot deactivate your own account.");
+
+        var user = await users.GetByIdAsync(userId)
+            ?? throw new NotFoundException("User not found.");
+
+        user.IsActive = isActive;
+
+        await users.UpdateAsync(user);
+    }
 }
