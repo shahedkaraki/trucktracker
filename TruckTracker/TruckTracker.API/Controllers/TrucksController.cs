@@ -41,15 +41,15 @@ public class TrucksController(ITruckService trucks) : ControllerBase
     }
 
     [HttpPost("{id:int}/photo")]
-    public async Task<IActionResult> UploadPhoto(int id, IFormFile file)
+    public async Task<IActionResult> UploadPhoto(int id, IFormFile photo)
     {
-        await using var stream = file.OpenReadStream();
+        await using var stream = photo.OpenReadStream();
 
         var url = await trucks.UpdatePhotoAsync(
             id,
             stream,
-            file.FileName,
-            file.Length);
+            photo.FileName,
+            photo.Length);
 
         return Ok(new { photoUrl = url });
     }

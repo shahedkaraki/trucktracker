@@ -17,6 +17,8 @@ using System.Text.Json.Serialization;
 using TruckTracker.Infrastructure.Storage;
 using TruckTracker.API.Filters;
 
+Directory.CreateDirectory(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"));
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers(options =>

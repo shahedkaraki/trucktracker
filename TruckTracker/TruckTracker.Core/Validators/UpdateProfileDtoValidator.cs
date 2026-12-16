@@ -16,7 +16,9 @@ public class UpdateProfileDtoValidator : AbstractValidator<UpdateProfileDto>
         RuleFor(x => x.PhoneNumber)
             .NotEmpty()
             .WithMessage("Phone number is required.")
-            .MaximumLength(20);
+            .MaximumLength(20)
+            .Matches(@"^\+?[0-9 \-]{7,20}$")
+            .WithMessage("Phone number must contain 7 to 20 digits.");
 
         RuleFor(x => x.LicenceNumber)
             .MaximumLength(50);

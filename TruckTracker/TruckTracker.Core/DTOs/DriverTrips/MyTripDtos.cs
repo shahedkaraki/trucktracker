@@ -4,6 +4,7 @@ namespace TruckTracker.Core.DTOs.DriverTrips
 {
     
         public record MyTripStopDto(
+            int StopId,
             int Sequence,
             string ZoneName,
             ZoneType ZoneType,

@@ -19,7 +19,9 @@ public class CreateUserDtoValidator : AbstractValidator<CreateUserDto>
 
         RuleFor(x => x.PhoneNumber)
             .NotEmpty()
-            .MaximumLength(20);
+            .MaximumLength(20)
+            .Matches(@"^\+?[0-9 \-]{7,20}$")
+            .WithMessage("Phone number must contain 7 to 20 digits.");
 
         RuleFor(x => x.Role)
             .Must(r => Roles.All.Contains(r))

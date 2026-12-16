@@ -18,7 +18,7 @@ namespace TruckTracker.Infrastructure.Repositories
                t.Truck != null ? t.Truck.PlateNumber : null,
                t.Stops.OrderBy(s => s.Sequence)
                       .Select(s => new MyTripStopDto(
-                          s.Sequence, s.Zone.Name, s.Zone.Type, s.Zone.Latitude, s.Zone.Longitude,
+                          s.Id, s.Sequence, s.Zone.Name, s.Zone.Type, s.Zone.Latitude, s.Zone.Longitude,
                           s.ArrivedAt, s.PodPhotoUrl != null))
                .ToList()))
                .ToListAsync();

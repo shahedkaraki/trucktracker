@@ -13,7 +13,9 @@ public class CreateCustomerDtoValidator : AbstractValidator<CreateCustomerDto>
 
         RuleFor(x => x.Phone)
             .NotEmpty()
-            .MaximumLength(20);
+            .MaximumLength(20)
+            .Matches(@"^\+?[0-9 \-]{7,20}$")
+            .WithMessage("Phone number must contain 7 to 20 digits.");
 
         RuleFor(x => x.Email)
             .NotEmpty()
@@ -32,7 +34,9 @@ public class UpdateCustomerDtoValidator : AbstractValidator<UpdateCustomerDto>
 
         RuleFor(x => x.Phone)
             .NotEmpty()
-            .MaximumLength(20);
+            .MaximumLength(20)
+            .Matches(@"^\+?[0-9 \-]{7,20}$")
+            .WithMessage("Phone number must contain 7 to 20 digits.");
 
         RuleFor(x => x.Email)
             .NotEmpty()

@@ -15,7 +15,8 @@ public static class TripMappingExtensions
         t.Stops
             .OrderBy(s => s.Sequence)
             .Select(s => new TripStopDto(
-                s.ZoneId, s.Zone.Name, s.Zone.Type.ToString(), s.Sequence,
+                s.Id, s.ZoneId, s.Zone.Name, s.Zone.Type.ToString(), s.Sequence,
                 s.ArrivedAt, s.ReceiverName, s.PodPhotoUrl))
-            .ToList());
+            .ToList(),
+        t.CancelReason);
 }

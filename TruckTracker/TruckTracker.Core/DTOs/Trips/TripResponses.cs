@@ -5,7 +5,7 @@ using System.Text;
 namespace TruckTracker.Core.DTOs.Trips
 {
     public record TripStopDto(
-        int ZoneId, string ZoneName, string ZoneType, int Sequence,
+        int StopId, int ZoneId, string ZoneName, string ZoneType, int Sequence,
         DateTime? ArrivedAt, string? ReceiverName, string? PodPhotoUrl);
 
     public record TripListItemDto(
@@ -19,7 +19,7 @@ namespace TruckTracker.Core.DTOs.Trips
         int? TruckId, int? DriverId,
         DateTime PlannedStart, DateTime ExpectedArrival,
         string Status, string TrackingToken,
-        List<TripStopDto> Stops);
+        List<TripStopDto> Stops, string? CancelReason = null);
 
     public record TripAlertDto(int Id, string Type, string Status, string Message, DateTime CreatedAt);
 
