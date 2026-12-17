@@ -9,3 +9,9 @@ public record LiveAlertDto(
     double Latitude, double Longitude, DateTime CreatedAt);
 
 public record LiveNotificationDto(string Title, string Message, string? Link);
+
+public record LiveTruckDto(
+    int TripId, string Reference, int? TruckId, string? TruckPlate,
+    int? DriverId, string? DriverName,
+    double? Latitude, double? Longitude, double? SpeedKmh, DateTime? LastUpdate,
+    bool HasOpenAlert, DateTime ExpectedArrival);
