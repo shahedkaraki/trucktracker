@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using System.Net.NetworkInformation;
+using TruckTracker.Core.DTOs.Live;
 using TruckTracker.Core.DTOs.Pings;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Enums;
@@ -12,7 +13,8 @@ public class PingService(
     IPingRepository pingRepo,
     IDriverTripRepository driverTripRepo,
     IAlertService alertService, IGeoService geo,
-    IValidator<CreatePingDto> validator) : IPingService
+    IValidator<CreatePingDto> validator,
+    ILiveUpdates live) : IPingService
 {
     public async Task<PingResponseDto> RecordAsync(int tripId, int driverId, CreatePingDto dto)
     {
@@ -51,6 +53,16 @@ public class PingService(
             ping.Longitude,
             ping.SpeedKmh,
             ping.RecordedAt);
+
+        await live.PingAsync(new LivePingDto(
+            trip.Id,
+            trip.Reference,
+            trip.TruckId,
+            trip.Truck?.PlateNumber,
+            ping.Latitude,
+            ping.Longitude,
+            ping.SpeedKmh,
+            ping.RecordedAt));
 
         return new PingResponseDto(
             ping.Id,
