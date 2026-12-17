@@ -150,6 +150,9 @@ builder.Services.AddSignalR();
 
 builder.Services.AddSingleton<ILiveUpdates, SignalRLiveUpdates>();
 
+builder.Services.AddScoped<ILiveMapRepository, LiveMapRepository>();
+builder.Services.AddScoped<ILiveMapService, LiveMapService>();
+
 builder.Services.AddCors(options => options.AddPolicy("Frontend", policy => policy
     .WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ??
                  ["http://localhost:4200"])
