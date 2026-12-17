@@ -16,6 +16,7 @@ using Microsoft.OpenApi;
 using System.Text.Json.Serialization;
 using TruckTracker.Infrastructure.Storage;
 using TruckTracker.API.Filters;
+using TruckTracker.API.Hubs;
 
 Directory.CreateDirectory(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"));
 
@@ -109,6 +110,22 @@ builder.Services
             ValidateLifetime = true,
             ClockSkew = TimeSpan.Zero
         };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var accessToken = context.Request.Query["access_token"];
+
+                if (!string.IsNullOrEmpty(accessToken) &&
+                    context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+                {
+                    context.Token = accessToken;
+                }
+
+                return Task.CompletedTask;
+            }
+        };
     });
 
 builder.Services.AddAuthorization();
@@ -129,6 +146,15 @@ builder.Services.AddScoped<ITrackingService, TrackingService>();
 builder.Services.AddScoped<IReportRepository, ReportRepository>();
 builder.Services.AddScoped<ITripReportService, TripReportService>();
 
+builder.Services.AddSignalR();
+
+builder.Services.AddCors(options => options.AddPolicy("Frontend", policy => policy
+    .WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ??
+                 ["http://localhost:4200"])
+    .AllowAnyHeader()
+    .AllowAnyMethod()
+    .AllowCredentials()));
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -143,10 +169,14 @@ app.UseHttpsRedirection();
 
 app.UseStaticFiles();
 
+app.UseCors("Frontend");
+
 app.UseAuthentication();
 
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.MapHub<TrackingHub>("/hubs/tracking");
 
 app.Run();
