@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using FluentValidation;
 using TruckTracker.Core.DTOs;
 using TruckTracker.Core.DTOs.Alerts;
+using TruckTracker.Core.DTOs.Live;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Enums;
 using TruckTracker.Core.Exceptions;
@@ -14,7 +15,8 @@ namespace TruckTracker.Infrastructure.Services;
 public class AlertService(
     IAlertRepository alerts,
     IGeoService geo,
-    IValidator<ResolveAlertDto> resolveValidator) : IAlertService
+    IValidator<ResolveAlertDto> resolveValidator,
+    ILiveUpdates live) : IAlertService
 {
     public const double SpeedLimitKmh = 90;
     private static readonly TimeSpan DuplicateWindow = TimeSpan.FromMinutes(5);
@@ -76,7 +78,7 @@ public class AlertService(
         if (await alerts.HasRecentOpenAsync(tripId, type, at - DuplicateWindow))
             return;
 
-        await alerts.CreateAsync(new Alert
+        var created = await alerts.CreateAsync(new Alert
         {
             TripId = tripId,
             Type = type,
@@ -86,5 +88,14 @@ public class AlertService(
             Status = AlertStatus.Open,
             CreatedAt = at
         });
+
+        await live.AlertAsync(new LiveAlertDto(
+            created.Id,
+            created.TripId,
+            created.Type.ToString(),
+            created.Message,
+            created.Latitude,
+            created.Longitude,
+            created.CreatedAt));
     }
 }
