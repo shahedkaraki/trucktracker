@@ -2,4 +2,5 @@
   <Project Path="TruckTracker.API/TruckTracker.API.csproj" Id="12bce631-56ef-4122-8736-4aabfed10eed" />
   <Project Path="TruckTracker.Core/TruckTracker.Core.csproj" Id="e22210e5-b00b-4f1e-a97a-41b005bfabda" />
   <Project Path="TruckTracker.Infrastructure/TruckTracker.Infrastructure.csproj" Id="c8d96757-7f91-41f5-9fa6-f80922ab191c" />
+  <Project Path="TruckTracker.Simulator/TruckTracker.Simulator.csproj" Id="3d9c66df-7a7d-40fc-88a5-bdf51cb7d759" />
 </Solution>
