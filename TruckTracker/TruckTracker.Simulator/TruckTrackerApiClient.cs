@@ -41,4 +41,30 @@ public class TruckTrackerApiClient(HttpClient http)
 
         return login;
     }
+
+    public Task<HttpResponseMessage> StartTripAsync(
+    int tripId,
+    CancellationToken ct)
+    {
+        return http.PostAsync(
+            $"api/driver/trips/{tripId}/start",
+            content: null,
+            ct);
+    }
+
+    public Task<HttpResponseMessage> SendPingAsync(
+    int tripId,
+    RoutePoint point,
+    CancellationToken ct)
+    {
+        return http.PostAsJsonAsync(
+            $"api/driver/trips/{tripId}/pings",
+            new
+            {
+                latitude = point.Latitude,
+                longitude = point.Longitude,
+                speedKmh = point.SpeedKmh
+            },
+            ct);
+    }
 }
