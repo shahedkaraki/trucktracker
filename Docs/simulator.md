@@ -15,17 +15,17 @@ Plays the truck's GPS tracker: logs in as a driver, starts the trip, and sends a
 **Command line:** From the `TruckTracker` folder:
 
 ```bash
-dotnet run --project TruckTracker.Simulator -- --Simulator:TripId 12 --Simulator:Route speeding
+cd TruckTracker.Simulator
+dotnet run -- --Simulator:TripId 12 --Simulator:Route speeding
 ```
 
 ## Routes
 
-## Routes
-| Route      | What happens                                               |
-|------------|------------------------------------------------------------|
-| short      | Main Warehouse -> Al-Noor Sweifieh, normal speed           |
-| speeding   | Same way, one part at 105 km/h -> one Speeding alert       |
-| restricted | Through the Military Area -> one Restricted zone alert     |
+| Route        | What happens                                               |
+|--------------|------------------------------------------------------------|
+| `short`      | Main Warehouse → Al-Noor Sweifieh, normal speed            |
+| `speeding`   | Same way, one part at 105 km/h → one Speeding alert        |
+| `restricted` | Through the Military Area → one Restricted Zone alert      |
 
 Stop the simulator with `Ctrl+C`.
 
