@@ -23,10 +23,16 @@ public static class RoutePlanner
 
         var json = File.ReadAllText(path);
 
-        return JsonSerializer.Deserialize<List<RoutePoint>>(
-                   json,
-                   new JsonSerializerOptions(JsonSerializerDefaults.Web))
-               ?? [];
+        var route = JsonSerializer.Deserialize<List<RoutePoint>>(
+            json,
+            new JsonSerializerOptions(JsonSerializerDefaults.Web));
+
+        if (route is null || route.Count == 0)
+        {
+            throw new InvalidOperationException("Route is empty.");
+        }
+
+        return route;
     }
 
     public static List<RoutePoint> Interpolate(

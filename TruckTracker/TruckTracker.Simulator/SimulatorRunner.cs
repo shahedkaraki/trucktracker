@@ -67,6 +67,8 @@ public class SimulatorRunner(
                 if (!response.IsSuccessStatusCode)
                 {
                     Console.WriteLine(await response.Content.ReadAsStringAsync(ct));
+
+                    Environment.ExitCode = 1;
                     break;
                 }
             }
