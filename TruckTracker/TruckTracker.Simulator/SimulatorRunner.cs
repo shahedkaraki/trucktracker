@@ -11,6 +11,12 @@ public class SimulatorRunner(
 
     public async Task RunAsync(CancellationToken ct)
     {
+        if (_settings.IntervalSeconds <= 0)
+        {
+            throw new InvalidOperationException(
+                "IntervalSeconds must be greater than zero.");
+        }
+
         var points = RoutePlanner.Interpolate(
             RoutePlanner.Load(_settings.Route),
             _settings.StepsBetweenPoints);
@@ -67,6 +73,8 @@ public class SimulatorRunner(
                 if (!response.IsSuccessStatusCode)
                 {
                     Console.WriteLine(await response.Content.ReadAsStringAsync(ct));
+
+                    Environment.ExitCode = 1;
                     break;
                 }
             }
@@ -78,5 +86,4 @@ public class SimulatorRunner(
 
         Console.WriteLine($"Done: {sent} pings sent.");
     }
-
 }

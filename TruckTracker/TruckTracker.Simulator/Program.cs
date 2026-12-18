@@ -42,7 +42,8 @@ catch (Exception ex) when (
     ex is InvalidOperationException
         or HttpRequestException
         or UriFormatException
-        or TaskCanceledException)
+        or TaskCanceledException
+        or ArgumentOutOfRangeException)
 {
     Console.WriteLine(ex.Message);
 

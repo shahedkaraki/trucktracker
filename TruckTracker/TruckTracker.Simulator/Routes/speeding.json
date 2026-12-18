@@ -1,0 +1,27 @@
+﻿[
+  {
+    "latitude": 31.9454,
+    "longitude": 35.9284,
+    "speedKmh": 50
+  },
+  {
+    "latitude": 31.9490,
+    "longitude": 35.9120,
+    "speedKmh": 70
+  },
+  {
+    "latitude": 31.9520,
+    "longitude": 35.8960,
+    "speedKmh": 105
+  },
+  {
+    "latitude": 31.9545,
+    "longitude": 35.8800,
+    "speedKmh": 60
+  },
+  {
+    "latitude": 31.9566,
+    "longitude": 35.8636,
+    "speedKmh": 20
+  }
+]
