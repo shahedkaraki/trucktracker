@@ -39,7 +39,12 @@ try
         .RunAsync(cts.Token);
 }
 catch (Exception ex) when (
-    ex is InvalidOperationException or HttpRequestException)
+    ex is InvalidOperationException
+        or HttpRequestException
+        or UriFormatException
+        or TaskCanceledException)
 {
     Console.WriteLine(ex.Message);
+
+    Environment.ExitCode = 1;
 }
