@@ -14,7 +14,8 @@ public class TripService(
     ITripRepository trips,
     IValidator<CreateTripRequest> validator,
     IValidator<AssignTripRequest> assignValidator,
-    IValidator<CancelTripRequest> cancelValidator) : ITripService
+    IValidator<CancelTripRequest> cancelValidator,
+    INotificationService notifications) : ITripService
 {
     public async Task<TripResponseDto> CreateAsync(CreateTripRequest request)
     {
@@ -138,6 +139,12 @@ public class TripService(
         trip.Status = TripStatus.Dispatched;
         await trips.UpdateAsync(trip);
 
+        await notifications.NotifyUserAsync(
+            trip.DriverId!.Value,
+            "Trip assigned",
+            $"Trip {trip.Reference} is dispatched to you. Planned start {trip.PlannedStart:dd MMM HH:mm} UTC.",
+            $"/driver/trips/{trip.Id}");
+
         return await GetByIdAsync(trip.Id);
     }
 
@@ -176,6 +183,13 @@ public class TripService(
         trip.CancelReason = request.Reason.Trim();
 
         await trips.UpdateAsync(trip);
+
+        if (trip.DriverId is not null)
+            await notifications.NotifyUserAsync(
+                trip.DriverId.Value,
+                "Trip cancelled",
+                $"Trip {trip.Reference} was cancelled: {trip.CancelReason}",
+                $"/driver/trips/{trip.Id}");
 
         return await GetByIdAsync(trip.Id);
     }
