@@ -17,6 +17,7 @@ using System.Text.Json.Serialization;
 using TruckTracker.Infrastructure.Storage;
 using TruckTracker.API.Filters;
 using TruckTracker.API.Hubs;
+using TruckTracker.API.RateLimiting;
 
 Directory.CreateDirectory(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"));
 
@@ -162,6 +163,8 @@ builder.Services.AddCors(options => options.AddPolicy("Frontend", policy => poli
     .AllowAnyMethod()
     .AllowCredentials()));
 
+builder.Services.AddTruckTrackerRateLimits();
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -181,6 +184,8 @@ app.UseCors("Frontend");
 app.UseAuthentication();
 
 app.UseAuthorization();
+
+app.UseRateLimiter();
 
 app.MapControllers();
 
