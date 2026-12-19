@@ -52,14 +52,7 @@ throw new NotFoundException($"Stop {stopId} is not part of this trip.");
             stop.ReceiverName = receiverName.Trim();
 
             var extension = Path.GetExtension(fileName).ToLowerInvariant();
-            var contentType = extension switch
-            {
-                ".jpg" or ".jpeg" => "image/jpeg",
-                ".png" => "image/png",
-                ".webp" => "image/webp",
-                ".pdf" => throw new BadRequestException("PDF files are not allowed for proof of delivery. Please upload an image (.jpg, .jpeg, .png, or .webp)."),
-                _ => throw new BadRequestException("Unsupported image format.")
-            };
+            /////////////////////
 
             stop.PodPhotoUrl = await image.SaveImageAsync(photo, fileName, length, "pod");
 

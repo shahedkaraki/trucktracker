@@ -13,11 +13,16 @@ namespace TruckTracker.API.Controllers;
     [HttpPost("api/driver/trips/{tripId:int}/pings")]
         [Authorize(Roles = Roles.Driver)]
         public async Task<ActionResult<PingResponseDto>> Record(int tripId, CreatePingDto dto) =>
-StatusCode(201, await service.RecordAsync(tripId, User.GetUserId(), dto));
+         StatusCode(201, await service.RecordAsync(tripId, User.GetUserId(), dto));
 
     [HttpGet("api/trips/{tripId:int}/pings")]
         [Authorize(Roles = Roles.Dispatcher + "," + Roles.Admin)]
         public async Task<ActionResult<List<PingResponseDto>>> GetForTrip(int tripId) =>
- Ok(await service.GetForTripAsync(tripId));
-    }
+         Ok(await service.GetForTripAsync(tripId));
+
+    [HttpGet("api/trips/{tripId:int}/replay")]
+    [Authorize(Roles = Roles.Dispatcher + "," + Roles.Admin)]
+    public async Task<ActionResult<TripReplayDto>> GetReplay(int tripId) =>
+Ok(await service.GetReplayAsync(tripId));
+}
 
