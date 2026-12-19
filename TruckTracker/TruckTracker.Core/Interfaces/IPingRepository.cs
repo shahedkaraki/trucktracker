@@ -10,6 +10,9 @@ namespace TruckTracker.Core.Interfaces
         Task<List<TripStop>> GetOpenStopsAsync(int tripId);
         Task<bool> TripExistsAsync(int tripId);
         Task SaveChangesAsync();
+         Task<Trip?> GetTripForReplayAsync(int tripId);
+        Task<List<ReplayPointDto>> GetReplayPointsAsync(int tripId);
+        Task<List<ReplayAlertDto>> GetReplayAlertsAsync(int tripId);
 
     }
 }

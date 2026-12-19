@@ -20,7 +20,8 @@ namespace TruckTracker.Infrastructure.Data
         public DbSet<LocationPing> LocationPings => Set<LocationPing>();
 
         public DbSet<Alert> Alerts => Set<Alert>();
-        
+        public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(
