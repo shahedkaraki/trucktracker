@@ -89,10 +89,8 @@ builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
 builder.Services.Configure<JwtSettings>(
     builder.Configuration.GetSection("Jwt"));
 
-var smtpSettings = builder.Configuration.GetSection("Smtp").Get<SmtpSettings>()
-    ?? new SmtpSettings();
-
-builder.Services.AddSingleton(smtpSettings);
+builder.Services.Configure<SmtpSettings>(
+    builder.Configuration.GetSection("Smtp"));
 
 builder.Services.AddScoped<IEmailSender, MailKitEmailSender>();
 

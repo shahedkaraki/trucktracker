@@ -1,10 +1,10 @@
 ﻿using MailKit.Net.Smtp;
 using MailKit.Security;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using MimeKit;
-
 using TruckTracker.Core.Interfaces;
 using TruckTracker.Core.Settings;
-using Microsoft.Extensions.Logging;
 
 namespace TruckTracker.Infrastructure.Services;
 
@@ -14,22 +14,25 @@ public class MailKitEmailSender : IEmailSender
     private readonly ILogger<MailKitEmailSender> _logger;
 
     public MailKitEmailSender(
-        SmtpSettings settings,
+        IOptions<SmtpSettings> settings,
         ILogger<MailKitEmailSender> logger)
     {
-        _settings = settings;
+        _settings = settings.Value;
         _logger = logger;
     }
 
-    public async Task SendEmailAsync(
-        string to,
+    public async Task SendAsync(
+        string toEmail,
+        string toName,
         string subject,
-        string body,
-        bool isHtml = false)
+        string htmlBody,
+        CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(_settings.Host))
         {
-            _logger.LogInformation("SMTP is not configured. Email sending skipped.");
+            _logger.LogInformation(
+                "SMTP is not configured. Email sending skipped.");
+
             return;
         }
 
@@ -39,15 +42,12 @@ public class MailKitEmailSender : IEmailSender
             _settings.FromName,
             _settings.FromEmail));
 
-        message.To.Add(MailboxAddress.Parse(to));
+        message.To.Add(new MailboxAddress(toName, toEmail));
         message.Subject = subject;
-
-
 
         message.Body = new BodyBuilder
         {
-            HtmlBody = isHtml ? body : null,
-            TextBody = isHtml ? null : body
+            HtmlBody = htmlBody
         }.ToMessageBody();
 
         using var client = new SmtpClient
@@ -57,23 +57,39 @@ public class MailKitEmailSender : IEmailSender
 
         try
         {
+            var socketOptions = _settings.UseStartTls
+                ? SecureSocketOptions.StartTls
+                : SecureSocketOptions.None;
+
             await client.ConnectAsync(
                 _settings.Host,
                 _settings.Port,
-                SecureSocketOptions.StartTls);
+                socketOptions,
+                ct);
 
-            await client.AuthenticateAsync(
-                _settings.Username,
-                _settings.Password);
+            if (!string.IsNullOrWhiteSpace(_settings.Username))
+            {
+                await client.AuthenticateAsync(
+                    _settings.Username,
+                    _settings.Password,
+                    ct);
+            }
 
-            await client.SendAsync(new SmtpSendRequest(message));
-            await client.DisconnectAsync(true);
+            await client.SendAsync(
+                new SmtpSendRequest(message),
+                ct);
 
-            _logger.LogInformation("Email sent successfully to {Recipient}", to);
+            await client.DisconnectAsync(true, ct);
+
+            _logger.LogInformation(
+                "Email sent successfully to {Recipient}", toEmail);
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to send email to {Recipient}", to);
+            _logger.LogError(
+                ex,
+                "Failed to send email to {Recipient}", toEmail);
+
             throw;
         }
     }

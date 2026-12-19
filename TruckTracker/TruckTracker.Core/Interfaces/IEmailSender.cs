@@ -2,9 +2,10 @@
 
 public interface IEmailSender
 {
-    Task SendEmailAsync(
-        string to,
+    Task SendAsync(
+        string toEmail,
+        string toName,
         string subject,
-        string body,
-        bool isHtml = false);
+        string htmlBody,
+        CancellationToken ct = default);
 }
