@@ -18,6 +18,8 @@ using TruckTracker.Infrastructure.Storage;
 using TruckTracker.API.Filters;
 using TruckTracker.API.Hubs;
 using TruckTracker.API.RateLimiting;
+using TruckTracker.API.Services;
+using TruckTracker.Infrastructure.Data.Interceptors;
 
 Directory.CreateDirectory(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"));
 
@@ -77,8 +79,9 @@ builder.Services.AddSwaggerGen(options =>
         });
 });
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddDbContext<AppDbContext>((sp, options) =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
+           .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
 
 builder.Services.AddValidatorsFromAssembly(typeof(NotFoundException).Assembly);
 
@@ -155,6 +158,9 @@ builder.Services.AddSingleton<ILiveUpdates, SignalRLiveUpdates>();
 
 builder.Services.AddScoped<ILiveMapRepository, LiveMapRepository>();
 builder.Services.AddScoped<ILiveMapService, LiveMapService>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
+builder.Services.AddScoped<AuditInterceptor>();
 
 builder.Services.AddCors(options => options.AddPolicy("Frontend", policy => policy
     .WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ??
