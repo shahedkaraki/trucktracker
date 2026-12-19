@@ -79,4 +79,27 @@ public class PingService(
             throw new NotFoundException($"Trip {tripId} was not found.");
         return await pingRepo.GetForTripAsync(tripId);
     }
-}
+
+    //////////////////////////////////////////////
+    private static readonly TimeSpan ReplayStep = TimeSpan.FromSeconds(10);   // brief 10.1
+    public async Task<TripReplayDto> GetReplayAsync(int tripId)
+    {
+        var trip = await pingRepo.GetTripForReplayAsync(tripId)
+            ?? throw new NotFoundException($"Trip {tripId} was not found.");
+        if (trip.Status != TripStatus.Delivered && trip.Status != TripStatus.Completed)
+            throw new BadRequestException($"Replay is available once the trip is Delivered or Completed.This trip is { trip.Status }.");
+    
+        var points = Thin(await pingRepo.GetReplayPointsAsync(tripId), ReplayStep);
+        var alerts = await pingRepo.GetReplayAlertsAsync(tripId);
+        return new TripReplayDto(trip.Id, trip.Reference, trip.StartedAt, trip.DeliveredAt, points,
+    alerts);
+    }
+    // Keeps at most one point every `step`, walking once in time order (Concept 6).
+    public static List<ReplayPointDto> Thin(List<ReplayPointDto> points, TimeSpan step)
+    {
+        var kept = new List<ReplayPointDto>();
+        foreach (var p in points)
+            if (kept.Count == 0 || p.RecordedAt - kept[^1].RecordedAt >= step)
+                kept.Add(p);
+        return kept; }
+    }
