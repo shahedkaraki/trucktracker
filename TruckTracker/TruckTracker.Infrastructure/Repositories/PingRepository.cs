@@ -6,7 +6,7 @@ using TruckTracker.Infrastructure.Data;
 
 namespace TruckTracker.Infrastructure.Repositories
 {
-    public class PingRepository (AppDbContext db):IPingRepository
+    public class PingRepository(AppDbContext db) : IPingRepository
     {
         public async Task<LocationPing> CreateAsync(LocationPing ping)
         {
@@ -31,5 +31,27 @@ namespace TruckTracker.Infrastructure.Repositories
 
         public Task<bool> TripExistsAsync(int tripId) =>
             db.Trips.AsNoTracking().AnyAsync(t => t.Id == tripId);
-    }
-}
+        /// <summary>
+        /// ////////////////
+        /// </summary>
+        /// <param name="tripId"></param>
+        /// <returns></returns>
+        public Task<Trip?> GetTripForReplayAsync(int tripId) =>
+    db.Trips.AsNoTracking().FirstOrDefaultAsync(t => t.Id == tripId);
+        public Task<List<ReplayPointDto>> GetReplayPointsAsync(int tripId) =>
+            db.LocationPings.AsNoTracking()
+                .Where(p => p.TripId == tripId)
+                .OrderBy(p => p.RecordedAt)                               // your (TripId, RecordedAt) index
+                .Select(p => new ReplayPointDto(p.Latitude, p.Longitude, p.SpeedKmh, p.RecordedAt))
+                .ToListAsync();
+        public async Task<List<ReplayAlertDto>> GetReplayAlertsAsync(int tripId)
+        {
+            var rows = await db.Alerts.AsNoTracking()
+                .Where(a => a.TripId == tripId)
+                .OrderBy(a => a.CreatedAt)
+                .Select(a => new { a.Type, a.Message, a.Latitude, a.Longitude, a.CreatedAt })
+                .ToListAsync();
+            return rows.Select(a => new ReplayAlertDto(a.Type.ToString(), a.Message, a.Latitude, a.Longitude,
+        a.CreatedAt)).ToList();
+            }
+    } }
