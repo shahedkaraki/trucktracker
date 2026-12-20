@@ -20,6 +20,7 @@ using TruckTracker.API.Hubs;
 using TruckTracker.API.RateLimiting;
 using TruckTracker.API.Services;
 using TruckTracker.Infrastructure.Data.Interceptors;
+using TruckTracker.Infrastructure.Services.Email;
 
 Directory.CreateDirectory(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"));
 
@@ -100,6 +101,10 @@ builder.Services.Configure<SmtpSettings>(
     builder.Configuration.GetSection("Smtp"));
 
 builder.Services.AddScoped<IEmailSender, MailKitEmailSender>();
+builder.Services.Configure<FrontendSettings>(
+    builder.Configuration.GetSection("Frontend"));
+
+builder.Services.AddScoped<ICustomerEmailService, CustomerEmailService>();
 
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()!;
 
