@@ -1,5 +1,4 @@
 ﻿using FluentValidation;
-using System.Net.NetworkInformation;
 using TruckTracker.Core.DTOs.Live;
 using TruckTracker.Core.DTOs.Pings;
 using TruckTracker.Core.Entities;
@@ -80,15 +79,14 @@ public class PingService(
         return await pingRepo.GetForTripAsync(tripId);
     }
 
-    private static readonly TimeSpan ReplayStep = TimeSpan.FromSeconds(10);  
+    private static readonly TimeSpan ReplayStep = TimeSpan.FromSeconds(10);
 
-    private static readonly TimeSpan ReplayStep = TimeSpan.FromSeconds(10);   
     public async Task<TripReplayDto> GetReplayAsync(int tripId)
     {
         var trip = await pingRepo.GetTripForReplayAsync(tripId)
             ?? throw new NotFoundException($"Trip {tripId} was not found.");
         if (trip.Status != TripStatus.Delivered && trip.Status != TripStatus.Completed)
-            throw new BadRequestException($"Replay is available once the trip is Delivered or Completed.This trip is { trip.Status }.");
+            throw new BadRequestException($"Replay is available once the trip is Delivered or Completed. This trip is { trip.Status }.");
     
         var points = Thin(await pingRepo.GetReplayPointsAsync(tripId), ReplayStep);
         var alerts = await pingRepo.GetReplayAlertsAsync(tripId);
