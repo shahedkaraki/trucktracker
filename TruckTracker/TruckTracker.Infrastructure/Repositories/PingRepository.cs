@@ -37,16 +37,6 @@ public class PingRepository(AppDbContext db) : IPingRepository
     public Task<List<ReplayPointDto>> GetReplayPointsAsync(int tripId) =>
         db.LocationPings.AsNoTracking()
             .Where(p => p.TripId == tripId)
-            .OrderBy(p => p.RecordedAt)                              
-            .Select(p => new ReplayPointDto(p.Latitude, p.Longitude, p.SpeedKmh, p.RecordedAt))
-            .ToListAsync();
-
-
-    public Task<Trip?> GetTripForReplayAsync(int tripId) =>
-     db.Trips.AsNoTracking().FirstOrDefaultAsync(t => t.Id == tripId);
-    public Task<List<ReplayPointDto>> GetReplayPointsAsync(int tripId) =>
-        db.LocationPings.AsNoTracking()
-            .Where(p => p.TripId == tripId)
             .OrderBy(p => p.RecordedAt)                               
             .Select(p => new ReplayPointDto(p.Latitude, p.Longitude, p.SpeedKmh, p.RecordedAt))
             .ToListAsync();
