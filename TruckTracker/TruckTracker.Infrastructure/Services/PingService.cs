@@ -14,7 +14,7 @@ public class PingService(
     IDriverTripRepository driverTripRepo,
     IAlertService alertService, IGeoService geo,
     IValidator<CreatePingDto> validator,
-    INotificationService notification
+    INotificationService notification,
     ILiveUpdates live) : IPingService
 {
     public async Task<PingResponseDto> RecordAsync(int tripId, int driverId, CreatePingDto dto)

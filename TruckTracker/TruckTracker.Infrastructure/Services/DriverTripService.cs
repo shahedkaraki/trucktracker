@@ -6,78 +6,75 @@ using TruckTracker.Core.Interfaces;
 using TruckTracker.Core.Storage;
 using TruckTracker.Infrastructure.Services.Email;
 
-namespace TruckTracker.Infrastructure.Services
+namespace TruckTracker.Infrastructure.Services;
+
+public class DriverTripService (IDriverTripRepository trips, IImageService image, ICustomerEmailService customerEmails,
+    INotificationService notification) : IDriverTripService
 {
-    public class DriverTripService (IDriverTripRepository trips, IImageService image, ICustomerEmailService customerEmails,
-        INotificationService notification) : IDriverTripService
+
+    public Task<List<MyTripDto>> GetMyTripsAsync(int driverId) =>
+        trips.GetForDriverAsync(driverId);
+
+    public async Task StartTripAsync(int tripId, int driverId)
     {
+        var trip = await trips.GetWithTruckAsync(tripId)
+            ?? throw new NotFoundException($"Trip with id {tripId} not found.");
 
-        public Task<List<MyTripDto>> GetMyTripsAsync(int driverId) =>
-            trips.GetForDriverAsync(driverId);
+        if(trip.DriverId != driverId)
+            throw new ForbiddenException($"Trip with id {tripId} is not assigned to you.");
+        if(trip.Status != TripStatus.Dispatched)
+            throw new BadRequestException($"Only a Dispatched trip can be started. This trip is {trip.Status}.");
+        trip.Status = TripStatus.InTransit;
+        trip.StartedAt = DateTime.UtcNow;
 
-        public async Task StartTripAsync(int tripId, int driverId)
-        {
-            var trip = await trips.GetWithTruckAsync(tripId)
-                ?? throw new NotFoundException($"Trip with id {tripId} not found.");
+        if (trip.Truck != null)
+            trip.Truck.Status = TruckStatus.OnTrip;
 
-            if(trip.DriverId != driverId)
-                throw new ForbiddenException($"Trip with id {tripId} is not assigned to you.");
-            if(trip.Status != TripStatus.Dispatched)
-                throw new BadRequestException($"Only a Dispatched trip can be started. This trip is {trip.Status}.");
-            trip.Status = TripStatus.InTransit;
-            trip.StartedAt = DateTime.UtcNow;
-
-            if (trip.Truck != null)
-                trip.Truck.Status = TruckStatus.OnTrip;
-
-            await trips.UpdateAsync(trip);
-            await notification.NotifyDispatchersAsync("Trip started",
-             $"Trip {trip.Reference} is In Transit.", $"/trips/{trip.Id}");
-            await customerEmails.TripStartedAsync(trip); // section 5.1: email the tracking link
-
-        }
-
-        public async Task<ProofResultDto> RecordProofAsync(int tripId, int stopId, int driverId,
-         string receiverName, Stream photo, string fileName, long length)
-        {
-            var trip = await trips.GetWithStopsAsync(tripId) 
-                ?? throw new NotFoundException($"Trip {tripId} was not found.");
-         if (trip.DriverId != driverId) 
-                throw new ForbiddenException("This trip is not assigned to you.");
-            if (trip.Status != TripStatus.InTransit)
-                throw new BadRequestException("A proof of delivery is recorded only while the trip is In Transit.");
-            var stop = trip.Stops.FirstOrDefault(s => s.Id == stopId)
-         ??
-         throw new NotFoundException($"Stop {stopId} is not part of this trip.");
-            if (stop.Zone.Type != ZoneType.Delivery)
-                throw new BadRequestException("A proof of delivery is only for Delivery stops.");
-            if (stop.PodPhotoUrl is not null)
-                throw new ConflictException("This stop already has a proof of delivery.");
-            if (string.IsNullOrWhiteSpace(receiverName) || receiverName.Length > 100)
-                throw new BadRequestException("The receiver name is required (up to 100 characters).");
-            stop.ReceiverName = receiverName.Trim();
-
-            var extension = Path.GetExtension(fileName).ToLowerInvariant();
-            
-
-            stop.PodPhotoUrl = await image.SaveImageAsync(photo, fileName, length, "pod");
-
-            var allDone = trip.Stops.Where(s => s.Zone.Type == ZoneType.Delivery).All(s => s.PodPhotoUrl != null);
-            if (allDone)
-            {
-                trip.Status = TripStatus.Delivered;
-                trip.DeliveredAt = DateTime.UtcNow;
-            }
-            await trips.UpdateAsync(trip);
-
-            if (trip.Status == TripStatus.Delivered)
-            {
-                await notification.NotifyDispatchersAsync("Trip delivered",
-              $"Trip {trip.Reference} was delivered.", $"/trips/{trip.Id}");
-                await customerEmails.TripDeliveredAsync(trip);
-            }// section 5.1: email the customer
-            return new ProofResultDto(stop.Id, stop.ReceiverName, stop.PodPhotoUrl, trip.Status.ToString());
-        }
+        await trips.UpdateAsync(trip);
+        await notification.NotifyDispatchersAsync("Trip started",
+         $"Trip {trip.Reference} is In Transit.", $"/trips/{trip.Id}");
+        await customerEmails.TripStartedAsync(trip); // section 5.1: email the tracking link
 
     }
+
+    public async Task<ProofResultDto> RecordProofAsync(int tripId, int stopId, int driverId,
+     string receiverName, Stream photo, string fileName, long length)
+    {
+        var trip = await trips.GetWithStopsAsync(tripId) 
+            ?? throw new NotFoundException($"Trip {tripId} was not found.");
+     if (trip.DriverId != driverId) 
+            throw new ForbiddenException("This trip is not assigned to you.");
+        if (trip.Status != TripStatus.InTransit)
+            throw new BadRequestException("A proof of delivery is recorded only while the trip is In Transit.");
+        var stop = trip.Stops.FirstOrDefault(s => s.Id == stopId)
+     ??
+     throw new NotFoundException($"Stop {stopId} is not part of this trip.");
+        if (stop.Zone.Type != ZoneType.Delivery)
+            throw new BadRequestException("A proof of delivery is only for Delivery stops.");
+        if (stop.PodPhotoUrl is not null)
+            throw new ConflictException("This stop already has a proof of delivery.");
+        if (string.IsNullOrWhiteSpace(receiverName) || receiverName.Length > 100)
+            throw new BadRequestException("The receiver name is required (up to 100 characters).");
+        stop.ReceiverName = receiverName.Trim();
+
+
+        stop.PodPhotoUrl = await image.SaveImageAsync(photo, fileName, length, "pod");
+
+        var allDone = trip.Stops.Where(s => s.Zone.Type == ZoneType.Delivery).All(s => s.PodPhotoUrl != null);
+        if (allDone)
+        {
+            trip.Status = TripStatus.Delivered;
+            trip.DeliveredAt = DateTime.UtcNow;
+        }
+        await trips.UpdateAsync(trip);
+
+        if (trip.Status == TripStatus.Delivered)
+        {
+            await notification.NotifyDispatchersAsync("Trip delivered",
+          $"Trip {trip.Reference} was delivered.", $"/trips/{trip.Id}");
+            await customerEmails.TripDeliveredAsync(trip);
+        }
+        return new ProofResultDto(stop.Id, stop.ReceiverName, stop.PodPhotoUrl, trip.Status.ToString());
+    }
+
 }
