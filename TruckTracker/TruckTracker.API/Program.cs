@@ -17,6 +17,10 @@ using System.Text.Json.Serialization;
 using TruckTracker.Infrastructure.Storage;
 using TruckTracker.API.Filters;
 using TruckTracker.API.Hubs;
+using TruckTracker.API.RateLimiting;
+using TruckTracker.API.Services;
+using TruckTracker.Infrastructure.Data.Interceptors;
+using TruckTracker.Infrastructure.Services.Email;
 
 Directory.CreateDirectory(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"));
 
@@ -53,6 +57,9 @@ builder.Services.AddScoped<IPingService, PingService>();
 builder.Services.AddScoped<ITripRepository, TripRepository>();
 builder.Services.AddScoped<ITripService, TripService>();
 
+builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+builder.Services.AddScoped<IAuditLogService, AuditLogService>();
+
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 builder.Services.AddScoped<IReportService, ReportService>();
 
@@ -76,8 +83,9 @@ builder.Services.AddSwaggerGen(options =>
         });
 });
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddDbContext<AppDbContext>((sp, options) =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
+           .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
 
 builder.Services.AddValidatorsFromAssembly(typeof(NotFoundException).Assembly);
 
@@ -88,6 +96,15 @@ builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
 
 builder.Services.Configure<JwtSettings>(
     builder.Configuration.GetSection("Jwt"));
+
+builder.Services.Configure<SmtpSettings>(
+    builder.Configuration.GetSection("Smtp"));
+
+builder.Services.AddScoped<IEmailSender, MailKitEmailSender>();
+builder.Services.Configure<FrontendSettings>(
+    builder.Configuration.GetSection("Frontend"));
+
+builder.Services.AddScoped<ICustomerEmailService, CustomerEmailService>();
 
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()!;
 
@@ -154,6 +171,9 @@ builder.Services.AddSingleton<ILiveUpdates, SignalRLiveUpdates>();
 
 builder.Services.AddScoped<ILiveMapRepository, LiveMapRepository>();
 builder.Services.AddScoped<ILiveMapService, LiveMapService>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
+builder.Services.AddScoped<AuditInterceptor>();
 
 builder.Services.AddCors(options => options.AddPolicy("Frontend", policy => policy
     .WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ??
@@ -161,6 +181,8 @@ builder.Services.AddCors(options => options.AddPolicy("Frontend", policy => poli
     .AllowAnyHeader()
     .AllowAnyMethod()
     .AllowCredentials()));
+
+builder.Services.AddTruckTrackerRateLimits();
 
 var app = builder.Build();
 
@@ -181,6 +203,8 @@ app.UseCors("Frontend");
 app.UseAuthentication();
 
 app.UseAuthorization();
+
+app.UseRateLimiter();
 
 app.MapControllers();
 

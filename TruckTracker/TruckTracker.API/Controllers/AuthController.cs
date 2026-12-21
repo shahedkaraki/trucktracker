@@ -5,6 +5,8 @@ using TruckTracker.Core.DTOs.Users;
 using TruckTracker.Core.Interfaces;
 using System.Security.Claims;
 using TruckTracker.API.Extensions;
+using Microsoft.AspNetCore.RateLimiting;
+using TruckTracker.API.RateLimiting;
 
 namespace TruckTracker.API.Controllers;
 
@@ -17,6 +19,7 @@ public class AuthController(
 {
     [HttpPost("login")]
     [AllowAnonymous]
+    [EnableRateLimiting(RateLimits.Login)]
     public async Task<ActionResult<LoginResponseDto>> Login(LoginRequestDto dto) =>
         Ok(await auth.LoginAsync(dto));
 

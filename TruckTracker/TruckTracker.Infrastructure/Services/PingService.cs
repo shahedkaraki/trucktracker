@@ -81,6 +81,8 @@ public class PingService(
     }
 
     private static readonly TimeSpan ReplayStep = TimeSpan.FromSeconds(10);  
+
+    private static readonly TimeSpan ReplayStep = TimeSpan.FromSeconds(10);   
     public async Task<TripReplayDto> GetReplayAsync(int tripId)
     {
         var trip = await pingRepo.GetTripForReplayAsync(tripId)
@@ -93,13 +95,13 @@ public class PingService(
         return new TripReplayDto(trip.Id, trip.Reference, trip.StartedAt, trip.DeliveredAt, points,
     alerts);
     }
-    // Keeps at most one point every `step`, walking once in time order (Concept 6).
     public static List<ReplayPointDto> Thin(List<ReplayPointDto> points, TimeSpan step)
     {
         var kept = new List<ReplayPointDto>();
         foreach (var p in points)
             if (kept.Count == 0 || p.RecordedAt - kept[^1].RecordedAt >= step)
                 kept.Add(p);
-        return kept; }
+        return kept; 
     }
 }
+

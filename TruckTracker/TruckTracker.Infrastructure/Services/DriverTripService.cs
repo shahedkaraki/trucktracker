@@ -4,10 +4,11 @@ using TruckTracker.Core.Enums;
 using TruckTracker.Core.Exceptions;
 using TruckTracker.Core.Interfaces;
 using TruckTracker.Core.Storage;
+using TruckTracker.Infrastructure.Services.Email;
 
 namespace TruckTracker.Infrastructure.Services
 {
-    public class DriverTripService (IDriverTripRepository trips, IImageService image) : IDriverTripService
+    public class DriverTripService (IDriverTripRepository trips, IImageService image, ICustomerEmailService customerEmails) : IDriverTripService
     {
         public Task<List<MyTripDto>> GetMyTripsAsync(int driverId) =>
             trips.GetForDriverAsync(driverId);
@@ -28,6 +29,7 @@ namespace TruckTracker.Infrastructure.Services
                 trip.Truck.Status = TruckStatus.OnTrip;
 
             await trips.UpdateAsync(trip);
+            await customerEmails.TripStartedAsync(trip); // section 5.1: email the tracking link
 
         }
 
@@ -63,6 +65,8 @@ throw new NotFoundException($"Stop {stopId} is not part of this trip.");
                 trip.DeliveredAt = DateTime.UtcNow;
             }
             await trips.UpdateAsync(trip);
+            if (trip.Status == TripStatus.Delivered)
+                await customerEmails.TripDeliveredAsync(trip); // section 5.1: email the customer
             return new ProofResultDto(stop.Id, stop.ReceiverName, stop.PodPhotoUrl, trip.Status.ToString());
         }
 

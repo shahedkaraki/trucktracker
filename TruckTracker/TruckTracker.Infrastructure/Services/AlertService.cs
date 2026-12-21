@@ -16,7 +16,8 @@ public class AlertService(
     IAlertRepository alerts,
     IGeoService geo,
     IValidator<ResolveAlertDto> resolveValidator,
-    ILiveUpdates live) : IAlertService
+    ILiveUpdates live,
+    INotificationService notifications) : IAlertService
 {
     public const double SpeedLimitKmh = 90;
     private static readonly TimeSpan DuplicateWindow = TimeSpan.FromMinutes(5);
@@ -97,5 +98,10 @@ public class AlertService(
             created.Latitude,
             created.Longitude,
             created.CreatedAt));
+
+        await notifications.NotifyDispatchersAsync(
+            "New alert",
+            created.Message,
+            $"/trips/{created.TripId}");
     }
 }
