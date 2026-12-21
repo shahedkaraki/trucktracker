@@ -108,6 +108,10 @@ builder.Services.AddScoped<ICustomerEmailService, CustomerEmailService>();
 
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()!;
 
+if (string.IsNullOrWhiteSpace(jwt.Key) || jwt.Key.Length < 32)
+    throw new InvalidOperationException(
+        "Jwt:Key is missing or shorter than 32 characters. Set it with: dotnet user-secrets set \"Jwt:Key\" \"<long random text>\"");
+
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
