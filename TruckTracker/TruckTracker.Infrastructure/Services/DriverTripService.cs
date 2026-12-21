@@ -8,8 +8,10 @@ using TruckTracker.Infrastructure.Services.Email;
 
 namespace TruckTracker.Infrastructure.Services
 {
-    public class DriverTripService (IDriverTripRepository trips, IImageService image, ICustomerEmailService customerEmails) : IDriverTripService
+    public class DriverTripService (IDriverTripRepository trips, IImageService image, ICustomerEmailService customerEmails,
+        INotificationService notification) : IDriverTripService
     {
+
         public Task<List<MyTripDto>> GetMyTripsAsync(int driverId) =>
             trips.GetForDriverAsync(driverId);
 
@@ -29,12 +31,14 @@ namespace TruckTracker.Infrastructure.Services
                 trip.Truck.Status = TruckStatus.OnTrip;
 
             await trips.UpdateAsync(trip);
+            await notification.NotifyDispatchersAsync("Trip started",
+             $"Trip {trip.Reference} is In Transit.", $"/trips/{trip.Id}");
             await customerEmails.TripStartedAsync(trip); // section 5.1: email the tracking link
 
         }
 
         public async Task<ProofResultDto> RecordProofAsync(int tripId, int stopId, int driverId,
-string receiverName, Stream photo, string fileName, long length)
+         string receiverName, Stream photo, string fileName, long length)
         {
             var trip = await trips.GetWithStopsAsync(tripId) 
                 ?? throw new NotFoundException($"Trip {tripId} was not found.");
@@ -43,8 +47,8 @@ string receiverName, Stream photo, string fileName, long length)
             if (trip.Status != TripStatus.InTransit)
                 throw new BadRequestException("A proof of delivery is recorded only while the trip is In Transit.");
             var stop = trip.Stops.FirstOrDefault(s => s.Id == stopId)
-        ??
-throw new NotFoundException($"Stop {stopId} is not part of this trip.");
+         ??
+         throw new NotFoundException($"Stop {stopId} is not part of this trip.");
             if (stop.Zone.Type != ZoneType.Delivery)
                 throw new BadRequestException("A proof of delivery is only for Delivery stops.");
             if (stop.PodPhotoUrl is not null)
@@ -54,7 +58,7 @@ throw new NotFoundException($"Stop {stopId} is not part of this trip.");
             stop.ReceiverName = receiverName.Trim();
 
             var extension = Path.GetExtension(fileName).ToLowerInvariant();
-            /////////////////////
+            
 
             stop.PodPhotoUrl = await image.SaveImageAsync(photo, fileName, length, "pod");
 
@@ -65,8 +69,13 @@ throw new NotFoundException($"Stop {stopId} is not part of this trip.");
                 trip.DeliveredAt = DateTime.UtcNow;
             }
             await trips.UpdateAsync(trip);
+
             if (trip.Status == TripStatus.Delivered)
-                await customerEmails.TripDeliveredAsync(trip); // section 5.1: email the customer
+            {
+                await notification.NotifyDispatchersAsync("Trip delivered",
+              $"Trip {trip.Reference} was delivered.", $"/trips/{trip.Id}");
+                await customerEmails.TripDeliveredAsync(trip);
+            }// section 5.1: email the customer
             return new ProofResultDto(stop.Id, stop.ReceiverName, stop.PodPhotoUrl, trip.Status.ToString());
         }
 
