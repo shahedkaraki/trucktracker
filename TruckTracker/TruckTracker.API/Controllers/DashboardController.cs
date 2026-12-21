@@ -7,7 +7,7 @@ using TruckTracker.API.Extensions;
 
 namespace TruckTracker.API.Controllers;
 
-[Route("api/[controller]")]
+[Route("api/dashboard")]
 [ApiController]
 public class DashboardController(IDashboardService dashboard) : ControllerBase
 {
