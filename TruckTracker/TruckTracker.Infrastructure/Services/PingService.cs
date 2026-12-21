@@ -13,6 +13,7 @@ public class PingService(
     IDriverTripRepository driverTripRepo,
     IAlertService alertService, IGeoService geo,
     IValidator<CreatePingDto> validator,
+    INotificationService notification,
     ILiveUpdates live) : IPingService
 {
     public async Task<PingResponseDto> RecordAsync(int tripId, int driverId, CreatePingDto dto)
@@ -45,6 +46,9 @@ public class PingService(
         }
         if (arrived.Count > 0) 
             await pingRepo.SaveChangesAsync();
+        foreach (var stop in arrived)
+            await notification.NotifyDispatchersAsync("Stop arrived",
+                $"Trip {trip.Reference} arrived at {stop.Zone.Name}.", $"/trips/{trip.Id}");
 
         await alertService.CheckPingAsync(
             trip.Id,
