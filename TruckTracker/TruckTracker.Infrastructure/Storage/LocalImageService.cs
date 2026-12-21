@@ -60,10 +60,27 @@ public class LocalImageService : IImageService
         if (memoryStream.Length == 0)
             throw new InvalidFileException("The image file is empty.");
 
-        await File.WriteAllBytesAsync(filePath, memoryStream.ToArray());
+        var bytes = memoryStream.ToArray();
+
+        if (!ContentMatchesExtension(bytes, extension))
+            throw new InvalidFileException("The file content is not a valid image.");
+
+        await File.WriteAllBytesAsync(filePath, bytes);
 
         return $"/images/{folder}/{uniqueFileName}";
     }
+
+    private static bool ContentMatchesExtension(byte[] bytes, string extension) => extension switch
+    {
+        ".jpg" or ".jpeg" => bytes.Length >= 3 &&
+            bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF,
+        ".png" => bytes.Length >= 8 &&
+            bytes.AsSpan(0, 8).SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }),
+        ".webp" => bytes.Length >= 12 &&
+            bytes.AsSpan(0, 4).SequenceEqual("RIFF"u8) &&
+            bytes.AsSpan(8, 4).SequenceEqual("WEBP"u8),
+        _ => false
+    };
 
     public Task DeleteImage(string? imageUrl)
     {
