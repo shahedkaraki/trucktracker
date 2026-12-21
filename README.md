@@ -469,7 +469,7 @@ Swagger UI is at `http://localhost:5231/swagger` (Development). All list endpoin
 | --- | --- | --- | --- |
 | POST | `/api/auth/login` | anonymous · **5/min per IP** | Returns `token`, `expiresAt`, `userId`, `fullName`, `role`, `mustChangePassword` |
 | GET | `/api/auth/me` | any signed-in user | Current user from the token |
-| POST | `/api/auth/change-password` | any signed-in user | Needs the current password; new password at least 8 characters |
+| POST | `/api/auth/change-password` | any signed-in user | Needs the current password; new password at least 8 characters. Clears `mustChangePassword` |
 | GET · PUT | `/api/profile` | any signed-in user | Read and edit own profile (licence fields for drivers) |
 | POST | `/api/profile/photo` | any signed-in user | Upload a profile photo (`multipart/form-data`, field `photo`) |
 
@@ -599,7 +599,8 @@ A `SaveChanges` interceptor records who did what and when: `TripCreated`, `TripA
 - FluentValidation rules on every input DTO (lengths, e-mail, phone `7–20` digits, coordinates in range, radius greater than 0, passwords of at least 8 characters, reason and note required).
 - Passwords are hashed with BCrypt; login errors never say whether the e-mail or the password was wrong.
 - JWT is validated for issuer, audience, signature and lifetime (no clock skew). The signing key is **never committed**; the API refuses to start without `Jwt:Key`.
-- Uploads accept `.jpg`, `.jpeg`, `.png`, `.webp` up to 2 MB, are saved under a random GUID file name, and never use the client's file name.
+- Uploads accept `.jpg`, `.jpeg`, `.png`, `.webp` up to 2 MB. The file **content** must match its extension (JPEG, PNG or WebP signature), so a renamed HTML or executable file is refused with `400`. Files are saved under a random GUID file name and never use the client's file name.
+- A user who still has a temporary password cannot use the API until it is changed (see Notes).
 - Public tracking uses a 43-character random token, so a customer cannot guess another customer's link.
 
 ---
@@ -772,7 +773,7 @@ trucktracker-02
 
 - **Zone types** are `Warehouse`, `Restricted` and `Delivery` (the brief calls the last one `Customer`).
 - **Delivery zones belong to a customer.** A trip can only use the Delivery zones of its own customer, never a Restricted zone, and needs at least one Delivery stop. Only Delivery stops need a proof of delivery.
-- A driver whose account still has `mustChangePassword = true` can log in; the client is expected to send them to the change-password page using the flag in the login response.
+- **First login (FR-01):** an account created by an Admin has `mustChangePassword = true`. The user can log in, but every endpoint except `POST /api/auth/change-password` and `GET /api/auth/me` answers `403` ("You must change your temporary password…") until the password is changed. The login response carries the flag so the client can redirect to the change-password page. The seeded demo users do not have the flag.
 - Uploaded images are saved under `TruckTracker.API/wwwroot/images/{profiles,trucks,pod}`; the folder is created on start.
 - This repository contains the **backend only**. The Angular client is a separate project.
 - Swagger is enabled in the Development environment.
