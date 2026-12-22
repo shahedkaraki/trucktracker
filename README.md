@@ -609,7 +609,7 @@ A `SaveChanges` interceptor records who did what and when: `TripCreated`, `TripA
 
 **Requirements:** [.NET 10 SDK](https://dotnet.microsoft.com/download) and PostgreSQL running locally. (Optional: [Mailtrap](https://mailtrap.io) or [smtp4dev](https://github.com/rnwood/smtp4dev) to see the customer e-mails.)
 
-1. **Clone** the repository and open a terminal in `TruckTracker/TruckTracker.API`.
+1. **Clone** the repository and open a terminal in `backend/TruckTracker.API`.
 
 2. **Connection string** (stored in user secrets, never committed):
 
@@ -668,7 +668,7 @@ Environment variables work too, for example `Jwt__Key` and `ConnectionStrings__D
 
 ## 🌱 Demo data and logins
 
-The seeder runs on first start and loads: **1 Admin, 2 Dispatchers, 6 Drivers, 6 trucks, 4 customers, 10 zones (2 Restricted) and 52 trips** over the last 30 days in every status, with pings and alerts, so the dashboard charts show real numbers.
+The seeder runs when the database is created (step 5 above) and loads: **1 Admin, 2 Dispatchers, 6 Drivers, 6 trucks, 4 customers, 10 zones (2 Restricted) and 52 trips** over the last 30 days in every status, with pings and alerts, so the dashboard charts show real numbers.
 
 | Role | E-mail | Password |
 | --- | --- | --- |
@@ -691,11 +691,11 @@ The seeder runs on first start and loads: **1 Admin, 2 Dispatchers, 6 Drivers, 6
 | `restricted` | Through the Military Area → one **Restricted zone** alert |
 
 ```powershell
-cd TruckTracker/TruckTracker.Simulator
-dotnet run -- --Simulator:TripId 12 --Simulator:Route speeding
+cd backend/TruckTracker.Simulator
+dotnet run -- --Simulator:TripId 39 --Simulator:DriverEmail mahmoud.driver@trucktrack.local --Simulator:Route speeding
 ```
 
-The trip must be **Dispatched** and assigned to `Simulator:DriverEmail`. See [`Docs/simulator.md`](Docs/simulator.md) for the details.
+The trip must be **Dispatched** and assigned to `Simulator:DriverEmail`. In a freshly seeded database trip `39` is Dispatched to Mahmoud. See [`Docs/simulator.md`](Docs/simulator.md) for the details.
 
 ---
 
@@ -717,7 +717,7 @@ The trip must be **Dispatched** and assigned to `Simulator:DriverEmail`. See [`D
 trucktracker-02
 ├── Docs/                          erd.png, simulator.md, setup guide
 ├── README.md
-└── TruckTracker/
+└── backend/
     ├── TruckTracker.slnx
     ├── TruckTracker.Core/
     │   ├── Constants/             Roles
