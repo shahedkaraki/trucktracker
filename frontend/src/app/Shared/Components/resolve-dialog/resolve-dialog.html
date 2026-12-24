@@ -1,0 +1,14 @@
+<rs-modal title="Resolve alert" [subtitle]="message()" (closed)="closed.emit()">
+  <label class="form-label" for="resNote">Resolution note <span class="text-danger">*</span></label>
+  <textarea class="form-control" id="resNote" #note maxlength="500" placeholder="What happened and what did you do?"></textarea>
+  <div class="d-flex flex-wrap gap-2 mt-2">
+    @for (q of quick; track q) {
+      <button type="button" class="rs-chip rs-chip-sm" (click)="note.value = q">{{ q }}</button>
+    }
+  </div>
+  @if (error()) { <div class="rs-err">{{ error() }}</div> }
+  <div footer>
+    <button type="button" class="btn btn-outline-secondary me-2" (click)="closed.emit()">Cancel</button>
+    <button type="button" class="btn btn-primary" (click)="save(note.value)">Resolve alert</button>
+  </div>
+</rs-modal>

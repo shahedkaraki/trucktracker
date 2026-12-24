@@ -1,0 +1,4 @@
+/* You can add global styles to this file, and also import other style files */
+
+/* <rs-icon> wraps the svg, so the template's ".rs-search > svg" needs one more level */
+.rs-search > rs-icon > svg { position: absolute; left: 13px; top: 11px; color: var(--rs-faint); }

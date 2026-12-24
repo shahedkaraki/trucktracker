@@ -1,0 +1,8 @@
+<div class="rs-toasts" aria-live="polite">
+  @for (t of toast.toasts(); track t.id) {
+    <div class="rs-toast rs-{{ t.kind }}" role="status">
+      <span class="rs-ti"><rs-icon [name]="t.kind === 'ok' ? 'check' : t.kind === 'warn' ? 'triangle-alert' : 'circle-x'" /></span>
+      <div><b>{{ t.title }}</b>@if (t.message) {<span>{{ t.message }}</span>}</div>
+    </div>
+  }
+</div>

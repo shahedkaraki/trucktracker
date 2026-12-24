@@ -1,0 +1,4 @@
+:host { display: block; }
+.rs-logo-dark { display: none; }
+:host-context([data-bs-theme=dark]) .rs-logo-light { display: none; }
+:host-context([data-bs-theme=dark]) .rs-logo-dark { display: inline; }
