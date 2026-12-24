@@ -159,7 +159,7 @@ flowchart TB
         direction TB
         API["<b>TruckTracker.API</b><br/>Controllers · Program.cs · Hubs · Middleware · Filters · RateLimiting"]
         INF["<b>TruckTracker.Infrastructure</b><br/>AppDbContext · Configurations · Repositories · Services · Security · Storage · Seeder"]
-        CORE["<b>TruckTracker.Core</b><br/>Entities · Enums · DTOs · Interfaces · Validators · Exceptions · Settings"]
+        CORE["<b>TruckTracker.Core</b><br/>Entities · Enums · DTOs · Service and repository interfaces · Validators · Exceptions · Settings"]
     end
     API --> INF
     API --> CORE
@@ -724,8 +724,9 @@ trucktracker-02
     │   ├── DTOs/                  request and response records per feature
     │   ├── Entities/ · Enums/
     │   ├── Exceptions/            NotFound, BadRequest, Conflict, Forbidden, Unauthorized, InvalidFile
-    │   ├── Interfaces/            repository, service and infrastructure contracts
+    │   ├── Repositories/          repository interfaces
     │   ├── Mappings/              entity ↔ DTO extension methods
+    │   ├── Services/              service interfaces
     │   ├── Settings/              Jwt, Smtp, Frontend
     │   └── Validators/            FluentValidation validators
     ├── TruckTracker.Infrastructure/

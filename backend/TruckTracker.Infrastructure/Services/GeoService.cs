@@ -1,6 +1,6 @@
 ﻿using System;
 using TruckTracker.Core.Entities;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Services;
 
 namespace TruckTracker.Infrastructure.Services;
 

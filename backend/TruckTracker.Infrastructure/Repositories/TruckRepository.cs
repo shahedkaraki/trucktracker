@@ -2,7 +2,7 @@
 using TruckTracker.Core.DTOs;
 using TruckTracker.Core.DTOs.Trucks;
 using TruckTracker.Core.Entities;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Repositories;
 using TruckTracker.Infrastructure.Data;
 
 namespace TruckTracker.Infrastructure.Repositories;

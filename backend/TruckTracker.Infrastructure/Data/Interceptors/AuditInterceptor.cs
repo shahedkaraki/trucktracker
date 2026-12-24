@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Enums;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Services;
 
 namespace TruckTracker.Infrastructure.Data.Interceptors;
 

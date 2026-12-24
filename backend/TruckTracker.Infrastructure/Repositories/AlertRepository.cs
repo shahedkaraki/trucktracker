@@ -7,7 +7,7 @@ using TruckTracker.Core.DTOs;
 using TruckTracker.Core.DTOs.Alerts;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Enums;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Repositories;
 using TruckTracker.Infrastructure.Data;
 
 namespace TruckTracker.Infrastructure.Repositories;

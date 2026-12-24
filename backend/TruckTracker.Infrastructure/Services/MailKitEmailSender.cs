@@ -3,7 +3,7 @@ using MailKit.Security;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MimeKit;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Services;
 using TruckTracker.Core.Settings;
 
 namespace TruckTracker.Infrastructure.Services;

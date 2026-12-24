@@ -5,7 +5,7 @@ using TruckTracker.Core.DTOs.Trips;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Enums;
 using TruckTracker.Core.Exceptions;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Repositories;
 using TruckTracker.Infrastructure.Data;
 
 namespace TruckTracker.Infrastructure.Repositories;

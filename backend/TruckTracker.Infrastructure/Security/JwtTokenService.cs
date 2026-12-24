@@ -5,7 +5,7 @@ using System.Security.Claims;
 using System.Text;
 using TruckTracker.Core.Constants;
 using TruckTracker.Core.Entities;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Services;
 using TruckTracker.Core.Settings;
 
 namespace TruckTracker.Infrastructure.Security;

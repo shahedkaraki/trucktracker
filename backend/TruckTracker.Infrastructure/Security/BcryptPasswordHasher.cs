@@ -1,4 +1,4 @@
-﻿using TruckTracker.Core.Interfaces;
+﻿using TruckTracker.Core.Services;
 
 namespace TruckTracker.Infrastructure.Security;
 

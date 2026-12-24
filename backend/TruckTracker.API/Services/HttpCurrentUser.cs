@@ -1,5 +1,5 @@
 ﻿using System.Security.Claims;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Services;
 
 namespace TruckTracker.API.Services;
 

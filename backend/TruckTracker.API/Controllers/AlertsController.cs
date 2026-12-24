@@ -4,7 +4,7 @@ using TruckTracker.API.Extensions;
 using TruckTracker.Core.Constants;
 using TruckTracker.Core.DTOs;
 using TruckTracker.Core.DTOs.Alerts;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Services;
 
 namespace TruckTracker.API.Controllers;
 
