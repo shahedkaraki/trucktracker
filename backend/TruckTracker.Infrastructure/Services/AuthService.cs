@@ -1,7 +1,8 @@
 ﻿using FluentValidation;
 using TruckTracker.Core.DTOs.Auth;
 using TruckTracker.Core.Exceptions;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Repositories;
+using TruckTracker.Core.Services;
 
 namespace TruckTracker.Infrastructure.Services;
 

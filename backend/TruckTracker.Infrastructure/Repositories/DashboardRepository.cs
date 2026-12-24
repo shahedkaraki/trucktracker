@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TruckTracker.Core.Enums;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Repositories;
 using TruckTracker.Infrastructure.Data;
 using TruckTracker.Core.DTOs.Dashboard;
 

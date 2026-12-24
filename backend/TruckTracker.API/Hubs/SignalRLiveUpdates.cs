@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.SignalR;
 using TruckTracker.Core.DTOs.Live;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Services;
 
 namespace TruckTracker.API.Hubs;
 

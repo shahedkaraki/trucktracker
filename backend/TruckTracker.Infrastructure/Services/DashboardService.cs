@@ -1,5 +1,6 @@
 ﻿using TruckTracker.Core.DTOs.Dashboard;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Repositories;
+using TruckTracker.Core.Services;
 
 namespace TruckTracker.Infrastructure.Services;
 

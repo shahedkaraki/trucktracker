@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TruckTracker.Core.DTOs;
 using TruckTracker.Core.DTOs.Audit;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Repositories;
 using TruckTracker.Infrastructure.Data;
 
 namespace TruckTracker.Infrastructure.Repositories;

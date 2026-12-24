@@ -3,7 +3,8 @@ using TruckTracker.Core.Constants;
 using TruckTracker.Core.DTOs.Users;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Exceptions;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Repositories;
+using TruckTracker.Core.Services;
 using TruckTracker.Core.Storage;
 using TruckTracker.Core.DTOs;
 

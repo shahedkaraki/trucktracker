@@ -1,7 +1,7 @@
 using TruckTracker.API.Extensions;
 using TruckTracker.Core.Constants;
 using TruckTracker.Core.Exceptions;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Repositories;
 
 namespace TruckTracker.API.Middleware;
 

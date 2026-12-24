@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using TruckTracker.Core.Constants;
 using TruckTracker.Core.DTOs.Zones;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Services;
 using TruckTracker.Core.DTOs;
 
 namespace TruckTracker.API.Controllers;

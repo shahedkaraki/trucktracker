@@ -2,7 +2,7 @@ using ClosedXML.Excel;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using TruckTracker.Core.DTOs.Reports;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Services;
 
 namespace TruckTracker.Infrastructure.Services;
 

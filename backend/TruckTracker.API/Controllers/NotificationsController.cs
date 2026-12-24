@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using TruckTracker.API.Extensions;
 using TruckTracker.Core.DTOs;
 using TruckTracker.Core.DTOs.Notifications;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Services;
 
 namespace TruckTracker.API.Controllers;
 

@@ -1,5 +1,5 @@
 ﻿using TruckTracker.Core.Entities;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Repositories;
 using TruckTracker.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using TruckTracker.Core.DTOs;

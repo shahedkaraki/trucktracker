@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TruckTracker.Core.Constants;
 using TruckTracker.Core.DTOs.Live;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Services;
 
 namespace TruckTracker.API.Controllers;
 

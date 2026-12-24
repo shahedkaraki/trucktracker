@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TruckTracker.Core.DTOs.Auth;
 using TruckTracker.Core.DTOs.Users;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Services;
 using System.Security.Claims;
 using TruckTracker.API.Extensions;
 using Microsoft.AspNetCore.RateLimiting;

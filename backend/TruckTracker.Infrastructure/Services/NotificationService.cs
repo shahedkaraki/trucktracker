@@ -4,7 +4,8 @@ using TruckTracker.Core.DTOs.Live;
 using TruckTracker.Core.DTOs.Notifications;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Exceptions;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Repositories;
+using TruckTracker.Core.Services;
 
 namespace TruckTracker.Infrastructure.Services;
 

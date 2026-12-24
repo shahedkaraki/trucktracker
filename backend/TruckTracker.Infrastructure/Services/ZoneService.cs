@@ -3,7 +3,8 @@ using TruckTracker.Core.DTOs.Zones;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Enums;
 using TruckTracker.Core.Exceptions;
-using TruckTracker.Core.Interfaces;
+using TruckTracker.Core.Repositories;
+using TruckTracker.Core.Services;
 using TruckTracker.Core.Mappings;
 using TruckTracker.Core.DTOs;
 
