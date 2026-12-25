@@ -1,1 +1,217 @@
-<p>customers works!</p>
+<div class="rs-page-head">
+  <div class="rs-t">
+    <div class="rs-eyebrow">Fleet &amp; places</div>
+    <h1>Customers</h1>
+    <p>Who the trips are for. Each customer has its own delivery zones.</p>
+  </div>
+
+  <div class="rs-actions">
+    <button class="btn btn-primary" (click)="edit(null)">
+      <rs-icon name="plus" />
+      Add customer
+    </button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="rs-toolbar">
+    <div class="rs-search">
+      <rs-icon name="search" />
+      <input
+        class="form-control"
+        placeholder="Search name or email"
+        aria-label="Search customers"
+        (input)="search$.next($any($event.target).value)"
+      >
+    </div>
+
+    <select
+      class="form-select"
+      aria-label="Filter by status"
+      (change)="change({ isActive: $any($event.target).value })"
+    >
+      <option value="">All customers</option>
+      <option value="true">Active</option>
+      <option value="false">Inactive</option>
+    </select>
+
+    <select
+      class="form-select"
+      aria-label="Sort customers"
+      (change)="change({ desc: $any($event.target).value === 'desc' })"
+    >
+      <option value="asc">Name A–Z</option>
+      <option value="desc">Name Z–A</option>
+    </select>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table rs-table table-stack">
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Phone</th>
+          <th>Email</th>
+          <th>Delivery zones</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (c of result()?.items; track c.id) {
+          <tr>
+            <td class="rs-lead" data-label="Customer">
+              <b>{{ c.name }}</b>
+            </td>
+
+            <td data-label="Phone" class="rs-num rs-small">
+              {{ c.phone }}
+            </td>
+
+            <td data-label="Email" class="rs-small" style="word-break:break-all">
+              {{ c.email }}
+            </td>
+
+            <td data-label="Delivery zones">
+              <a routerLink="/zones" [queryParams]="{ customer: c.id }">
+                {{ zoneCounts()[c.id] ?? '–' }}
+              </a>
+            </td>
+
+            <td data-label="Status">
+              @if (c.isActive) {
+                <span class="rs-status status-available">
+                  <rs-icon name="circle-check" />
+                  Active
+                </span>
+              } @else {
+                <span class="rs-status rs-neutral">
+                  <rs-icon name="circle-x" />
+                  Inactive
+                </span>
+              }
+            </td>
+
+            <td data-label="" class="text-end">
+              <button
+                class="btn btn-sm btn-outline-secondary"
+                (click)="edit(c)"
+              >
+                <rs-icon name="pencil" />
+                Edit
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          @if (result()) {
+            <tr>
+              <td colspan="6">
+                <rs-empty icon="building-2" title="No customers match" />
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (result(); as r) {
+    <rs-pager [result]="r" (pageChange)="goTo($event)" />
+  }
+</div>
+
+@if (open()) {
+  <rs-modal
+    [title]="editing() ? 'Edit customer' : 'Add customer'"
+    (closed)="open.set(false)"
+  >
+    <form class="row g-3" [formGroup]="form">
+      <div class="col-12">
+        <label class="form-label" for="cuN">Name *</label>
+        <input
+          class="form-control"
+          id="cuN"
+          formControlName="name"
+          maxlength="150"
+        >
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label" for="cuP">Phone *</label>
+        <input
+          class="form-control"
+          id="cuP"
+          formControlName="phone"
+          type="tel"
+          maxlength="20"
+          placeholder="+962 6 …"
+        >
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label" for="cuE">Email *</label>
+        <input
+          class="form-control"
+          id="cuE"
+          formControlName="email"
+          type="email"
+          maxlength="150"
+        >
+      </div>
+
+      @if (editing()) {
+        <div class="col-12">
+          <div class="form-check form-switch">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="cuA"
+              formControlName="isActive"
+            >
+            <label class="form-check-label" for="cuA">
+              Active (can be chosen for new trips)
+            </label>
+          </div>
+        </div>
+      }
+    </form>
+
+    <div class="mt-2">
+      @for (e of errors(); track e) {
+        <div class="rs-err" role="alert">
+          <rs-icon name="circle-alert" />
+          {{ e }}
+        </div>
+      }
+    </div>
+
+    <div footer class="d-flex justify-content-end gap-2 w-100">
+      @if (editing()) {
+        <button
+          type="button"
+          class="btn btn-outline-danger me-auto"
+          (click)="remove()"
+        >
+          Delete
+        </button>
+      }
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        (click)="open.set(false)"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="save()"
+      >
+        Save
+      </button>
+    </div>
+  </rs-modal>
+}
