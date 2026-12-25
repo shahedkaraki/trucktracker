@@ -1,11 +1,23 @@
+<ng-template #body><ng-content /></ng-template>
+<ng-template #foot><ng-content select="[footer]" /></ng-template>
+
 @if (drawer()) {
   <div class="offcanvas offcanvas-end rs-offcanvas-wide show" tabindex="-1">
     <div class="offcanvas-header align-items-start">
-      <div class="flex-grow-1"><h2 class="offcanvas-title">{{ title() }}</h2><p class="modal-sub">{{ subtitle() }}</p></div>
-      <button type="button" class="rs-icon-btn" (click)="closed.emit()" aria-label="Close"><rs-icon name="x" /></button>
+      <div class="flex-grow-1">
+        <h2 class="offcanvas-title">{{ title() }}</h2>
+        <p class="modal-sub">{{ subtitle() }}</p>
+      </div>
+      <button type="button" class="rs-icon-btn" (click)="closed.emit()" aria-label="Close">
+        <rs-icon name="x" />
+      </button>
     </div>
-    <div class="offcanvas-body"><ng-content /></div>
-    <div class="offcanvas-footer"><ng-content select="[footer]" /></div>
+    <div class="offcanvas-body">
+      <ng-container [ngTemplateOutlet]="body" />
+    </div>
+    <div class="offcanvas-footer">
+      <ng-container [ngTemplateOutlet]="foot" />
+    </div>
   </div>
   <div class="offcanvas-backdrop fade show" (click)="closed.emit()"></div>
 } @else {
@@ -13,11 +25,20 @@
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <div class="flex-grow-1"><h2 class="modal-title">{{ title() }}</h2><p class="modal-sub">{{ subtitle() }}</p></div>
-          <button type="button" class="rs-icon-btn" (click)="closed.emit()" aria-label="Close"><rs-icon name="x" /></button>
+          <div class="flex-grow-1">
+            <h2 class="modal-title">{{ title() }}</h2>
+            <p class="modal-sub">{{ subtitle() }}</p>
+          </div>
+          <button type="button" class="rs-icon-btn" (click)="closed.emit()" aria-label="Close">
+            <rs-icon name="x" />
+          </button>
         </div>
-        <div class="modal-body"><ng-content /></div>
-        <div class="modal-footer"><ng-content select="[footer]" /></div>
+        <div class="modal-body">
+          <ng-container [ngTemplateOutlet]="body" />
+        </div>
+        <div class="modal-footer">
+          <ng-container [ngTemplateOutlet]="foot" />
+        </div>
       </div>
     </div>
   </div>
