@@ -22,4 +22,6 @@ public interface IUserRepository
        int pageSize,
        string? search,
        string? role);
+
+    Task<List<DriverOptionDto>>GetActiveDriversAsync();
 }

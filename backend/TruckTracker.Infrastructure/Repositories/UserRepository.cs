@@ -1,9 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using TruckTracker.Core.Constants;
+using TruckTracker.Core.DTOs;
+using TruckTracker.Core.DTOs.Users;
 using TruckTracker.Core.Entities;
 using TruckTracker.Core.Repositories;
 using TruckTracker.Infrastructure.Data;
-using TruckTracker.Core.DTOs;
-using TruckTracker.Core.DTOs.Users;
 namespace TruckTracker.Infrastructure.Repositories;
 
 public class UserRepository(AppDbContext context) : IUserRepository
@@ -88,4 +89,12 @@ public class UserRepository(AppDbContext context) : IUserRepository
             totalCount
         );
     }
+    public Task<List<DriverOptionDto>> GetActiveDriversAsync() =>
+          context.Users
+         .AsNoTracking()
+         .Where(u => u.IsActive && u.Role.Name == Roles.Driver)
+         .OrderBy(u => u.FullName)
+         .Select(u => new DriverOptionDto(u.Id, u.FullName))
+         .ToListAsync();
+
 }
