@@ -23,6 +23,12 @@ export class StaffLayout implements OnDestroy {
   readonly moreOpen = signal(false);
   readonly isAdmin = computed(() => this.auth.session()?.role === 'Admin');
   readonly initials = computed(() => (this.auth.session()?.fullName ?? '').split(' ').map((w) => w[0]).slice(0, 2).join(''));
+  // the template picks the avatar colour from the person's name
+  readonly avatarColor = computed(() => {
+    let hue = 0;
+    for (const c of this.auth.session()?.fullName ?? '') hue = (hue * 31 + c.charCodeAt(0)) % 360;
+    return `hsl(${hue} 32% 38%)`;
+  });
 
   readonly groups: { label: string; items: NavItem[] }[] = [
     { label: 'Operations', items: [

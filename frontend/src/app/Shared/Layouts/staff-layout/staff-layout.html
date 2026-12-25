@@ -16,7 +16,7 @@
         }
       </nav>
     }
-    <div class="rs-sb-foot"><span class="rs-avatar rs-sm">{{ initials() }}</span><div class="rs-who"><b>{{ auth.session()?.fullName }}</b><span>{{ auth.session()?.role }}</span></div></div>
+    <div class="rs-sb-foot"><span class="rs-avatar rs-sm" [style.background]="avatarColor()">{{ initials() }}</span><div class="rs-who"><b>{{ auth.session()?.fullName }}</b><span>{{ auth.session()?.role }}</span></div></div>
   </aside>
   @if (menuOpen()) { <div class="rs-backdrop" (click)="menuOpen.set(false)"></div> }
 
@@ -29,7 +29,7 @@
       <rs-notification-bell />
       <div class="dropdown">
         <button class="rs-user-btn" (click)="userOpen.set(!userOpen())">
-          <span class="rs-avatar rs-sm">{{ initials() }}</span>
+          <span class="rs-avatar rs-sm" [style.background]="avatarColor()">{{ initials() }}</span>
           <span class="rs-meta"><b>{{ auth.session()?.fullName }}</b><span>{{ auth.session()?.role }}</span></span>
           <rs-icon name="chevron-down" />
         </button>
