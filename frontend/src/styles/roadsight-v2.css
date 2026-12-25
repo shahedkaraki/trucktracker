@@ -1,0 +1,256 @@
+/* ==========================================================================
+   ROADSIGHT — "Dispatch Board" look (all pages)
+   Loaded AFTER roadsight.css on every page; it overrides the tokens and the
+   shapes/typography of shared components. Delete this file to get the old look back.
+   Source of truth for the rules: DESIGN.md.
+
+   Direction: cool concrete canvas, near-black ink, ink for action,
+   magenta kept for "live / selected".
+   Flat ledger cards (hairline border, 6px corners, no shadow, no glow).
+   Fonts: Archivo (headings), IBM Plex Sans (text), IBM Plex Mono (data).
+   ========================================================================== */
+
+/* 1. Tokens ---------------------------------------------------------------- */
+:root {
+  --rs-bg: #EFEEEC;
+  --rs-surface: #FFFFFF;
+  --rs-surface-2: #F7F6F5;
+  --rs-surface-3: #E6E4E1;
+  --rs-text: #17181B;
+  --rs-muted: #50525A;
+  --rs-faint: #63656D;
+  --rs-border: #DAD8D4;
+  --rs-border-strong: #BFBCB6;
+  --rs-primary: #1D1F24;
+  --rs-primary-hover: #3A3D45;
+  --rs-primary-ink: #FFFFFF;
+  --rs-primary-soft: #E6E4E1;
+  --rs-primary-text: #1D1F24;
+  --rs-accent: #FF5CAD;
+  --rs-accent-soft: #FFE3F1;
+  --rs-accent-text: #8A0F52;
+  --rs-success: #1E7A46;
+  --rs-warning: #9A5B00;
+  --rs-danger: #C42B1C;
+  --rs-info: #2A67AA;
+  --rs-sidebar: #121316;
+  --rs-sidebar-2: #1E2025;
+  --rs-sidebar-text: #CDCED3;
+  --rs-sidebar-muted: #8F919A;
+  --rs-wordmark-sight: #FF5CAD;
+  --rs-font-display: 'Archivo Variable', 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --rs-font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --rs-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --rs-r-sm: 4px; --rs-r: 6px; --rs-r-lg: 6px;
+  --rs-sh-sm: none;
+  --rs-sh: 0 1px 0 rgba(17,22,28,.04);
+  --bs-primary: #1D1F24; --bs-primary-rgb: 29,31,36;
+  --bs-link-color-rgb: 168,20,106; --bs-link-hover-color-rgb: 138,15,82;
+  --bs-warning: #FF5CAD; --bs-warning-rgb: 255,92,173;
+  --bs-danger: #C42B1C; --bs-danger-rgb: 196,43,28;
+  --bs-success: #1E7A46; --bs-success-rgb: 30,122,70;
+  --bs-body-font-size: 14.5px;
+  --bs-border-radius: 6px; --bs-border-radius-sm: 4px; --bs-border-radius-lg: 6px;
+  --bs-focus-ring-color: rgba(194,24,122,.4);
+}
+:root[data-bs-theme=dark]:has(body) {
+  --rs-bg: #0D0E10; --rs-surface: #15161A; --rs-surface-2: #1A1C20; --rs-surface-3: #212328;
+  --rs-text: #ECEBE8; --rs-muted: #A3A4AB; --rs-faint: #75777F;
+  --rs-border: #292B31; --rs-border-strong: #3A3D45;
+  --rs-primary: #ECEBE8; --rs-primary-hover: #FFFFFF; --rs-primary-ink: #17181B; --rs-primary-soft: #2A2C31; --rs-primary-text: #ECEBE8;
+  --rs-accent: #FF6FB7; --rs-accent-soft: #3A1027; --rs-accent-text: #FF9CCD;
+  --rs-success: #5BC48C; --rs-warning: #F0B357; --rs-danger: #F07A6C; --rs-info: #7FB2EC;
+  --rs-sidebar: #08090A; --rs-sidebar-2: #15161A;
+  --rs-sh: none;
+  --bs-primary: #ECEBE8; --bs-primary-rgb: 236,235,232;
+  --bs-link-color-rgb: 255,156,205; --bs-link-hover-color-rgb: 255,111,183;
+  --bs-danger: #F07A6C; --bs-danger-rgb: 240,122,108;
+  --bs-success: #5BC48C; --bs-success-rgb: 91,196,140;
+}
+
+/* 2. Type ------------------------------------------------------------------ */
+body h1, body h2, body h3, body h4 {
+  font-weight: 700; letter-spacing: -.01em; }
+body h1 { font-size: 30px; letter-spacing: -.025em; line-height: 1.1; }
+body .rs-eyebrow { font-size: 11px; letter-spacing: .12em; color: var(--rs-muted); }
+body .rs-eyebrow::before { width: 8px; height: 8px; border-radius: 0; background: var(--rs-primary); }
+body .rs-mono, body .rs-plate { font-family: var(--rs-font-mono); }
+
+/* 3. Controls -------------------------------------------------------------- */
+body .btn { --bs-btn-border-radius: 6px; font-weight: 600; }
+body .btn-sm { --bs-btn-border-radius: 5px; }
+body .btn-primary { box-shadow: none; }
+body .form-control, body .form-select { border-radius: 6px; }
+body .btn:focus-visible, body a:focus-visible,
+body button:focus-visible, body .form-control:focus-visible { outline: 2px solid var(--rs-primary); outline-offset: 2px; }
+
+/* 4. Shell ----------------------------------------------------------------- */
+body .rs-brand-mark { background: var(--rs-sidebar-2); border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+body [data-bs-theme=dark] .rs-brand-mark, :root[data-bs-theme=dark] body .rs-brand-mark { color: var(--rs-primary-ink); }
+body .rs-wordmark { font-weight: 700; letter-spacing: -.03em; }
+body .rs-nav .nav-link { border-radius: 6px; font-weight: 500; }
+body .rs-nav .nav-link.active { background: var(--rs-sidebar-2); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+body .rs-nav .nav-link.active::before { width: 4px; border-radius: 0; }
+body .rs-nav-label { letter-spacing: .12em; }
+body .rs-topbar { background: var(--rs-bg); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: var(--rs-border-strong); }
+body .rs-user-btn { border-radius: 6px; }
+body .rs-live { border-radius: 4px; }
+
+/* 5. Cards: flat "ledger" panels ------------------------------------------- */
+body .card { border-radius: 6px; box-shadow: none; border-color: var(--rs-border); }
+body .rs-card-h { padding: 12px 18px; border-bottom: 1px solid var(--rs-border); background: var(--rs-surface-2); border-radius: 6px 6px 0 0; }
+body .rs-card-h h3 { font-family: var(--rs-font-display); font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--rs-text); }
+body .rs-card-h h3 svg { width: 15px; height: 15px; color: var(--rs-muted); }
+body .rs-card-h + .card-body { padding-top: 16px !important; }
+
+/* KPI: number first, icon demoted, ink rule on top instead of glow + chip */
+body .rs-kpi { padding: 16px 18px 14px; border-top: 3px solid var(--rs-text); }
+body .rs-kpi::after { display: none; }
+body .rs-kpi .rs-k-top { text-transform: uppercase; letter-spacing: .07em; font-size: 11.5px; font-weight: 600; justify-content: space-between; flex-direction: row-reverse; }
+body .rs-kpi .rs-k-ic { width: auto; height: auto; background: none; color: var(--rs-faint); border-radius: 0; }
+body .rs-kpi .rs-k-ic svg { width: 17px; height: 17px; }
+body .rs-kpi .rs-k-val { font-size: 44px; font-weight: 700; letter-spacing: -.035em; margin-top: 14px; }
+body .rs-kpi .rs-k-foot { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--rs-border); font-size: 12.5px; }
+
+/* Status pills / chips: squarer to match */
+body .rs-status, body .rs-chip { border-radius: 4px; }
+body .progress { border-radius: 2px; }
+body .progress-bar { border-radius: 2px; }
+
+/* 6. Lists & tables (trips, and every list page that follows) ------------- */
+body .rs-chip { border-radius: 6px; height: 34px; font-weight: 600; }
+body .rs-chip:hover { background: var(--rs-surface-2); }
+body .rs-chip.active { background: var(--rs-text); color: var(--rs-surface); border-color: var(--rs-text); }
+body .rs-chip .rs-n { font-family: var(--rs-font-mono); opacity: 1; color: inherit; }
+body .rs-dot { border-radius: 2px; }
+body .rs-seg { border-radius: 6px; }
+body .rs-seg button { border-radius: 4px; }
+body .rs-seg button.active { box-shadow: none; outline: 1px solid var(--rs-border-strong); outline-offset: -1px; }
+body .rs-toolbar { background: var(--rs-surface-2); border-radius: 6px 6px 0 0; }
+body .rs-toolbar .form-select, body .rs-toolbar .form-control { height: 38px; }
+body .rs-table th { font-family: var(--rs-font-body); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--rs-muted); background: var(--rs-surface); border-bottom: 1px solid var(--rs-border-strong); }
+body .rs-table td { font-variant-numeric: tabular-nums; }
+body .rs-table th.rs-sorted { color: var(--rs-text); }
+body .rs-table tr.rs-click:hover td { background: var(--rs-primary-soft); }
+body .rs-lead .rs-mono { font-family: var(--rs-font-mono); font-weight: 500; letter-spacing: .02em; }
+body .rs-plate { border-radius: 4px; }
+body .rs-pager { background: var(--rs-surface-2); border-radius: 0 0 6px 6px; }
+body .rs-pager button { border-radius: 6px; }
+body .rs-empty .rs-ic { border-radius: 6px; }
+body .modal { --bs-modal-border-radius: 6px; --bs-modal-inner-border-radius: 5px; }
+body .modal-title { font-weight: 700; }
+@media (min-width: 768px) {
+  body .rs-table .rs-cell-2 { min-width: 150px; }
+}
+body .rs-table td[data-label="Truck · Driver"] { white-space: nowrap; }
+body .rs-table th { padding: 11px 10px; letter-spacing: .05em; }
+body .rs-table td { padding: 12px 10px; }
+body .rs-table th:first-child, body .rs-table td:first-child { padding-left: 16px; }
+/* Mid widths: keep every column on screen. Headings may wrap, the plate sits above the driver name. */
+@media (min-width: 768px) and (max-width: 1399.98px) {
+  body .rs-table th { white-space: normal; vertical-align: bottom; padding-left: 7px; padding-right: 7px; }
+  body .rs-table td { padding-left: 7px; padding-right: 7px; }
+  body .rs-table .rs-cell-2 { min-width: 120px; }
+  body .rs-table td[data-label="Truck · Driver"] > div { flex-direction: column; align-items: flex-start !important; gap: 4px !important; }
+}
+/* Users table: phone and licence stay on their own lines. */
+@media (min-width: 768px) and (max-width: 1399.98px) {
+  body .rs-table td[data-label="Phone"], body .rs-table td[data-label="Licence"] { white-space: nowrap; }
+}
+/* Users table on tablet: drop the avatar, stack the Arabic name, tighten controls. */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  body .rs-table td[data-label="User"] .rs-avatar { display: none; }
+  body .rs-table td[data-label="User"] .rs-cell-2 b .rs-ar { display: block; }
+  body .rs-table td[data-label="User"] .rs-cell-2 span { display: block; font-size: 12px; }
+  body .rs-table td[data-label="User"] .rs-cell-2 { min-width: 0; }
+  body .rs-table td[data-label="Role"] .form-select { padding-left: 8px; padding-right: 26px; background-position: right 8px center; }
+  body .rs-table td[data-label="Phone"], body .rs-table td[data-label="Licence"], body .rs-table td[data-label="Licence"] .rs-mono { font-size: 12px; }
+  body .rs-table td[data-label="Status"] > div { align-items: flex-start !important; max-width: 90px; }
+  body .rs-table td [data-tog] svg { display: none; }
+}
+
+/* 7. Remaining shared components ------------------------------------------- */
+/* Menus, popovers, notifications */
+body .dropdown-menu { --bs-dropdown-border-radius: 6px; border-radius: 6px; }
+body .dropdown-item { border-radius: 4px; }
+body .rs-icon-btn { border-radius: 6px; }
+body .leaflet-popup-content-wrapper, body .leaflet-tooltip { border-radius: 6px; }
+body .leaflet-container { background: #E6E4E1; }
+:root[data-bs-theme=dark] body .leaflet-container { background: #0D0E10; }
+body .rs-legend { border-radius: 6px; box-shadow: none; border: 1px solid var(--rs-border); }
+body .rs-notif .rs-ni, body .rs-al-ic { border-radius: 4px; }
+body .rs-link-box { border-radius: 6px; }
+body .rs-count { border-radius: 4px; }
+body .rs-bell-count { border-radius: 4px; }
+body .rs-toast { border-radius: 6px; background: var(--rs-sidebar); }
+body .rs-toast.rs-ok .rs-ti { color: #7CD8A0; }
+
+/* Maps and markers: keep circles, square off the truck pin */
+body .rs-tk-body { border-radius: 6px; }
+body .rs-tk-pulse { border-radius: 8px; }
+body .rs-tk-label { border-radius: 3px; }
+
+/* Timeline, stepper, stops, uploads, pickers */
+body .rs-pod, body .rs-stop-row, body .rs-dropzone, body .rs-pick, body .rs-photo-pick, body .rs-d-stop { border-radius: 6px; }
+body .rs-dropzone .rs-prev { border-radius: 4px; }
+body .rs-stop-row .rs-n { border-radius: 4px; }
+body .rs-sharing { border-radius: 6px; }
+
+/* Driver phone screens */
+body .rs-hero-trip { border-radius: 6px; background: var(--rs-sidebar); box-shadow: none; border: 1px solid var(--rs-sidebar-2); }
+body .rs-hero-trip .rs-lbl { color: var(--rs-sidebar-muted); }
+body .rs-hero-trip .rs-next { border-radius: 4px; background: var(--rs-sidebar-2); }
+body .rs-ph-tabs a { border-radius: 6px; }
+body .rs-ph-tabs a.active { background: var(--rs-primary-soft); color: var(--rs-primary-text); }
+body .offcanvas-bottom.rs-sheet { border-radius: 8px 8px 0 0; }
+body .rs-bottom-nav a, body .rs-bottom-nav button { border-radius: 6px; }
+
+/* Login: wallboard copy, magenta on dark */
+body .rs-auth-art h1 { font-weight: 700; letter-spacing: -.025em; }
+body .rs-auth-art h1 em { color: var(--rs-accent); }
+:root:not([data-bs-theme=dark]) body .rs-auth-form { background: var(--rs-bg); }
+body .rs-auth-form .btn-lg { --bs-btn-border-radius: 6px; }
+
+/* Demo switcher */
+body .rs-dock-pill { border-radius: 6px; }
+body .rs-dock-pill .rs-tag { border-radius: 3px; background: var(--rs-accent); color: #33061C; }
+body .rs-dock-menu { border-radius: 6px; }
+body .rs-dock-menu a, body .rs-dock-menu .rs-di { border-radius: 4px; }
+body .rs-dock-menu a.active .rs-di { background: var(--rs-accent); color: #33061C; }
+
+/* Timeline / stepper numerals in Plex Mono for data */
+body .rs-tl-n, body .rs-step .rs-b { font-family: var(--rs-font-mono); }
+
+/* Alerts, details, forms: headings and labels */
+body .form-label { font-weight: 600; letter-spacing: .02em; }
+body .badge { border-radius: 4px; }
+body .alert { --bs-alert-border-radius: 6px; }
+body .page-link { border-radius: 4px; }
+body .tooltip { --bs-tooltip-border-radius: 4px; }
+body .offcanvas { --bs-offcanvas-border-radius: 0; }
+body ::selection { background: var(--rs-primary); color: var(--rs-primary-ink); }
+
+/* "Current / next" states sit on light surfaces: ink, never magenta (see DESIGN.md) */
+body .rs-tl-item.rs-next .rs-tl-n { border-color: var(--rs-primary); color: var(--rs-primary-text); box-shadow: 0 0 0 4px var(--rs-primary-soft); }
+body .rs-step.rs-cur .rs-b { border-color: var(--rs-primary); background: var(--rs-primary-soft); color: var(--rs-primary-text); }
+body .rs-stop-row.rs-over { box-shadow: 0 -3px 0 var(--rs-primary); }
+body .rs-d-stop.rs-next { border-color: var(--rs-primary); box-shadow: 0 0 0 3px var(--rs-primary-soft); }
+body .progress-bar { background: var(--rs-primary); }
+body .rs-nav .nav-link.active::before { border-radius: 0; width: 4px; }
+body { --bs-code-color: var(--rs-primary-text); }
+body code, body kbd { font-family: var(--rs-font-mono); }
+
+/* Magenta buttons only on dark surfaces (driver hero); elsewhere "accent" buttons are ink */
+body .btn-rs-accent { --bs-btn-color: var(--rs-primary-ink); --bs-btn-bg: var(--rs-primary); --bs-btn-border-color: var(--rs-primary);
+  --bs-btn-hover-color: var(--rs-primary-ink); --bs-btn-hover-bg: var(--rs-primary-hover); --bs-btn-hover-border-color: var(--rs-primary-hover);
+  --bs-btn-active-bg: var(--rs-primary-hover); --bs-btn-active-color: var(--rs-primary-ink); }
+body .rs-hero-trip .btn-rs-accent { --bs-btn-color: #33061C; --bs-btn-bg: #FF5CAD; --bs-btn-border-color: #FF5CAD;
+  --bs-btn-hover-color: #33061C; --bs-btn-hover-bg: #FF7CBD; --bs-btn-hover-border-color: #FF7CBD; --bs-btn-active-bg: #FF7CBD; --bs-btn-active-color: #33061C; }
+
+/* Top search: keep the placeholder clear of the "/" shortcut hint. */
+body .rs-search:has(kbd) .form-control { padding-right: 40px; text-overflow: ellipsis; }
+
+/* Create trip: in a narrow Stops card the arrows and delete drop to a second line, so names are not squeezed. */
+body #ntStops .rs-stop-row { flex-wrap: wrap; row-gap: 4px; }
+body #ntStops .rs-stop-row .rs-nm { flex: 1 1 170px; }
+body #ntStops [data-up] { margin-left: auto; }

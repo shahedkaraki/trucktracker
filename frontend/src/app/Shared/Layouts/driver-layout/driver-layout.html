@@ -1,0 +1,15 @@
+<div class="rs-phone-stage">
+  <div class="rs-phone">
+    <header class="rs-ph-top">
+      <span class="rs-ph-lead"><span class="rs-brand-mark" style="width:34px;height:34px"><img src="assets/img/brand/roadsight-pin-reversed.svg" alt="" style="width:20px"></span></span>
+      <h2>Roadsight</h2>
+      <rs-notification-bell />
+    </header>
+    <main class="rs-ph-body rs-page" id="main"><router-outlet /></main>
+    <nav class="rs-ph-tabs" aria-label="Driver navigation">
+      <a routerLink="/driver/trips" routerLinkActive="active"><rs-icon name="route" />My trips</a>
+      <a routerLink="/driver/dashboard" routerLinkActive="active"><rs-icon name="chart-column" />Dashboard</a>
+      <a routerLink="/driver/profile" routerLinkActive="active"><rs-icon name="user-round" />Profile</a>
+    </nav>
+  </div>
+</div>

@@ -1,0 +1,61 @@
+<header class="rs-home-top">
+  <div class="rs-home-wrap rs-home-bar">
+    <a routerLink="/" class="d-flex" aria-label="Roadsight home"><img src="assets/img/brand/roadsight-logo.svg" alt="Roadsight" height="38" class="rs-logo-light"><img src="assets/img/brand/roadsight-logo-reversed.svg" alt="Roadsight" height="38" class="rs-logo-dark"></a>
+    <nav class="rs-home-nav" aria-label="Site"><a href="#roles">Who it is for</a><a href="#flow">How a delivery runs</a></nav>
+    <span class="flex-grow-1"></span>
+    <button class="rs-icon-btn" (click)="toggleTheme()" aria-label="Toggle dark mode"><rs-icon [name]="dark() ? 'sun' : 'moon'" /></button>
+    <a class="btn btn-primary" routerLink="/login">Sign in</a>
+  </div>
+</header>
+<main id="main">
+  <section class="rs-home-hero">
+    <div class="rs-home-wrap rs-home-herogrid">
+      <div class="rs-home-copy">
+        <h1>Every truck in sight.</h1>
+        <p class="rs-ar rs-home-ar" lang="ar" dir="rtl">كل شاحناتك قدّام عينك.</p>
+        <p class="rs-home-lead">Plan trips, watch the fleet move live, and give customers a link instead of a phone call.</p>
+        <div class="rs-home-actions"><a class="btn btn-primary btn-lg" routerLink="/login"><rs-icon name="log-in" />Sign in</a></div>
+        <p class="rs-home-meta">DISPATCH &amp; LIVE TRACKING FOR SMALL FLEETS · AMMAN</p>
+      </div>
+      <figure class="rs-home-art">
+        <img src="assets/img/illustrations/login-route.svg" alt="" width="600" height="800">
+        <figcaption class="rs-home-ticket">
+          <div class="d-flex align-items-center justify-content-between gap-2"><b class="rs-mono">RS-501</b><span class="rs-status status-intransit"><rs-icon name="truck" />In transit</span></div>
+          <div class="mt-2">Jordan Valley Produce</div>
+          <div class="rs-home-ticket-foot"><span>Expected arrival</span><b class="rs-mono">19:00</b></div>
+          <div class="rs-small rs-muted mt-2">Demo data</div>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="rs-home-section" id="roles">
+    <div class="rs-home-wrap">
+      <h2>One fleet, three ways in</h2>
+      <div class="rs-home-rows">
+        <div class="rs-home-row"><h3>Dispatchers and admins</h3><p>Watch every truck on a live map, plan and dispatch trips, and act on speeding and restricted-zone alerts. Admins also manage users.</p><a class="btn btn-outline-secondary" routerLink="/login">Sign in<rs-icon name="arrow-right" /></a></div>
+        <div class="rs-home-row"><h3>Drivers</h3><p>Start a trip, follow the stops in order, and record proof of delivery with the receiver's name and a photo. Built for the phone, and it uses the full screen on a tablet.</p><a class="btn btn-outline-secondary" routerLink="/login">Sign in<rs-icon name="arrow-right" /></a></div>
+        <div class="rs-home-row"><h3>Customers</h3><p>A private tracking link shows the delivery status, the expected arrival time and the truck on a map. No account and nothing to install.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rs-home-section rs-home-flow" id="flow">
+    <div class="rs-home-wrap">
+      <h2>How a delivery runs</h2>
+      <ol class="rs-home-steps">
+        <li><span class="rs-status status-planned"><rs-icon name="calendar-clock" />Planned</span><p>A dispatcher creates the trip with its ordered stops.</p></li>
+        <li><span class="rs-status status-dispatched"><rs-icon name="send" />Dispatched</span><p>A truck and a driver are assigned, and the trip appears on the driver's phone.</p></li>
+        <li><span class="rs-status status-intransit"><rs-icon name="truck" />In transit</span><p>The driver starts the trip. The customer is emailed a tracking link and the truck moves live on the map.</p></li>
+        <li><span class="rs-status status-delivered"><rs-icon name="package-check" />Delivered</span><p>Each customer stop is closed with proof of delivery, and the dispatcher is notified.</p></li>
+      </ol>
+    </div>
+  </section>
+</main>
+<footer class="rs-home-foot">
+  <div class="rs-home-wrap rs-home-footbar">
+    <span><b>Roadsight</b> · TruckTrack final project, Dalil Academy</span>
+    <span class="flex-grow-1"></span>
+    <nav aria-label="Footer"><a routerLink="/login">Sign in</a></nav>
+  </div>
+</footer>

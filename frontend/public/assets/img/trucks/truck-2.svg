@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160" role="img" aria-label="Truck illustration">
+  <rect width="320" height="160" fill="#3A4756" fill-opacity=".09"/>
+  <path d="M0 128h320" stroke="#3A4756" stroke-opacity=".25" stroke-width="2"/>
+  <path d="M10 140h40M80 140h40M150 140h40M220 140h40M290 140h30" stroke="#E9A23B" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+  <g transform="translate(58 46)">
+    <rect x="0" y="0" width="140" height="66" rx="7" fill="#3A4756"/>
+    <rect x="8" y="8" width="124" height="4" rx="2" fill="#fff" opacity=".18"/>
+    <text x="70" y="41" text-anchor="middle" font-family="Bricolage Grotesque, Arial, sans-serif" font-weight="700" font-size="14" fill="#fff" opacity=".88" letter-spacing="1">ROADSIGHT</text>
+    <path d="M146 18h34c4 0 7 2 9 5l15 22c1 2 2 4 2 6v19c0 3-2 5-5 5h-55z" fill="#3A4756"/>
+    <path d="M154 25h24l13 19h-37z" fill="#fff" opacity=".55"/>
+    <rect x="-4" y="70" width="210" height="9" rx="3" fill="#1B242E"/>
+    <circle cx="34" cy="84" r="13" fill="#1B242E"/><circle cx="34" cy="84" r="5" fill="#C7CFD8"/>
+    <circle cx="66" cy="84" r="13" fill="#1B242E"/><circle cx="66" cy="84" r="5" fill="#C7CFD8"/>
+    <circle cx="176" cy="84" r="13" fill="#1B242E"/><circle cx="176" cy="84" r="5" fill="#C7CFD8"/>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+/node_modules
+/dist
+/.angular
+/out-tsc
+*.log
+
+# the root "Icon" ignore rule also matches this folder
+!icon/

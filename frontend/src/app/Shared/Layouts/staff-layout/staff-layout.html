@@ -1,0 +1,65 @@
+<div class="rs-app" [class.rs-sb-open]="menuOpen()">
+  <aside class="rs-sidebar" aria-label="Main navigation">
+    <a class="rs-brand" routerLink="/dashboard">
+      <span class="rs-brand-mark"><img src="assets/img/brand/roadsight-pin-reversed.svg" alt=""></span>
+      <span class="rs-brand-text"><span class="rs-wordmark">road<b>sight</b></span><br><span class="rs-brand-sub">LIVE DISPATCH</span></span>
+    </a>
+    @for (group of groups; track group.label) {
+      <div class="rs-nav-label">{{ group.label }}</div>
+      <nav class="nav flex-column rs-nav">
+        @for (item of group.items; track item.path) {
+          @if (!item.admin || isAdmin()) {
+            <a class="nav-link" [routerLink]="item.path" routerLinkActive="active" [title]="item.label">
+              <rs-icon [name]="item.icon" /><span class="rs-tx">{{ item.label }}</span>
+            </a>
+          }
+        }
+      </nav>
+    }
+    <div class="rs-sb-foot"><span class="rs-avatar rs-sm" [style.background]="avatarColor()">{{ initials() }}</span><div class="rs-who"><b>{{ auth.session()?.fullName }}</b><span>{{ auth.session()?.role }}</span></div></div>
+  </aside>
+  @if (menuOpen()) { <div class="rs-backdrop" (click)="menuOpen.set(false)"></div> }
+
+  <div class="rs-main">
+    <header class="rs-topbar">
+      <button class="rs-icon-btn rs-menu-btn" (click)="menuOpen.set(!menuOpen())" aria-label="Toggle sidebar"><rs-icon name="panel-left" /></button>
+      <div class="rs-spacer"></div>
+      <span class="rs-live" [class.rs-re]="!live.connected()"><i></i>{{ live.connected() ? 'LIVE' : 'RECONNECTING…' }}</span>
+      <button class="rs-icon-btn" (click)="toggleTheme()" aria-label="Toggle dark mode"><rs-icon name="moon" /></button>
+      <rs-notification-bell />
+      <div class="dropdown">
+        <button class="rs-user-btn" (click)="userOpen.set(!userOpen())">
+          <span class="rs-avatar rs-sm" [style.background]="avatarColor()">{{ initials() }}</span>
+          <span class="rs-meta"><b>{{ auth.session()?.fullName }}</b><span>{{ auth.session()?.role }}</span></span>
+          <rs-icon name="chevron-down" />
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end" [class.show]="userOpen()" style="width:240px; right:0">
+          <li><a class="dropdown-item" routerLink="/profile"><rs-icon name="user-round" />My profile</a></li>
+          <li><button class="dropdown-item" (click)="signOut()"><rs-icon name="log-out" />Sign out</button></li>
+        </ul>
+      </div>
+    </header>
+    <main class="rs-content rs-page" id="main"><router-outlet /></main>
+  </div>
+</div>
+
+<nav class="rs-bottom-nav">
+  <a routerLink="/dashboard" routerLinkActive="active"><rs-icon name="layout-dashboard" />Home</a>
+  <a routerLink="/live-map" routerLinkActive="active"><rs-icon name="map" />Map</a>
+  <a routerLink="/trips" routerLinkActive="active"><rs-icon name="route" />Trips</a>
+  <a routerLink="/alerts" routerLinkActive="active"><rs-icon name="siren" />Alerts</a>
+  <button type="button" (click)="moreOpen.set(true)"><rs-icon name="ellipsis" />More</button>
+</nav>
+@if (moreOpen()) {
+  <div class="offcanvas offcanvas-bottom rs-sheet show">
+    <div class="rs-grab"></div>
+    <div class="offcanvas-body pt-2">
+      @for (item of groups[1].items.concat(groups[2].items); track item.path) {
+        @if (!item.admin || isAdmin()) {
+          <a class="dropdown-item py-2" [routerLink]="item.path"><rs-icon [name]="item.icon" />{{ item.label }}</a>
+        }
+      }
+    </div>
+  </div>
+  <div class="offcanvas-backdrop fade show" (click)="moreOpen.set(false)"></div>
+}

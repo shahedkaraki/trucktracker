@@ -1,0 +1,12 @@
+@if (result().totalCount > 0) {
+  <div class="rs-pager">
+    <span class="rs-info">Showing {{ from() }}–{{ to() }} of {{ result().totalCount }}</span>
+    <div class="d-flex gap-1 flex-wrap">
+      <button type="button" [disabled]="result().page === 1" (click)="pageChange.emit(result().page - 1)">‹</button>
+      @for (p of pages(); track p) {
+        <button type="button" [class.active]="p === result().page" (click)="pageChange.emit(p)">{{ p }}</button>
+      }
+      <button type="button" [disabled]="result().page === result().totalPages" (click)="pageChange.emit(result().page + 1)">›</button>
+    </div>
+  </div>
+}
