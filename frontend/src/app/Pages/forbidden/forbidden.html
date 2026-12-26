@@ -1,1 +1,18 @@
-<p>forbidden works!</p>
+<main class="rs-page d-grid" style="min-height:100vh;place-items:center">
+  <div class="rs-empty" style="max-width:460px">
+    <div class="rs-ic">
+      <rs-icon name="lock" />
+    </div>
+
+    <div class="rs-mono rs-faint mb-2">ERROR 403</div>
+
+    <h2>You don't have access to this page</h2>
+
+    <p>Only admins can manage users.</p>
+
+    <a class="btn btn-primary" [routerLink]="auth.homeUrl()">
+      <rs-icon name="layout-dashboard" />
+      Back to dashboard
+    </a>
+  </div>
+</main>

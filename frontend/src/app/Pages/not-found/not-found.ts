@@ -1,9 +1,14 @@
-import { Component } from "@angular/core";
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '../../Core/Services/auth-service';
+import { Icon } from '../../Shared/Components/icon/icon';
 
 @Component({
-  imports: [],
-  selector: "app-not-found",
-  styleUrl: "./not-found.css",
-  templateUrl: "./not-found.html",
+  selector: 'app-not-found',
+  imports: [RouterLink, Icon],
+  templateUrl: './not-found.html',
+  styleUrl: './not-found.css',
 })
-export class NotFound {}
+export class NotFound {
+  readonly auth = inject(AuthService);
+}
