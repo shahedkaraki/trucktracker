@@ -63,6 +63,11 @@ export class TripList implements OnInit {
     this.load();
   }
 
+  sort(sortBy: TripQuery['sortBy'] | null): void {
+    if (!sortBy) return;
+    this.change({ sortBy, desc: this.query().sortBy === sortBy ? !this.query().desc : false });
+  }
+
   open(id: number): void {
     this.router.navigate(['/trips', id]);
   }
