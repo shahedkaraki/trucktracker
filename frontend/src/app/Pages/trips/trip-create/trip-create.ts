@@ -2,9 +2,14 @@ import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { LookupService } from '../../../Core/Services/lookup-service';
+import { ToastService } from '../../../Core/Services/toast-service';
 import { EMPTY_QUERY, TripService } from '../../../Core/Services/trip-service';
+import { Zone } from '../../../Models/fleet-dto';
+import { EmptyState } from '../../../Shared/Components/empty-state/empty-state';
 import { Icon } from '../../../Shared/Components/icon/icon';
+import { StatusBadge } from '../../../Shared/Components/status-badge/status-badge';
 
 // the value a datetime-local input expects, in the user's own time
 function localInput(time: number): string {
@@ -15,15 +20,20 @@ function localInput(time: number): string {
 
 @Component({
   selector: 'app-trip-create',
-  imports: [ReactiveFormsModule, RouterLink, Icon],
+  imports: [ReactiveFormsModule, RouterLink, Icon, StatusBadge, EmptyState],
   templateUrl: './trip-create.html',
   styleUrl: './trip-create.css',
 })
 export class TripCreate {
   private lookup = inject(LookupService);
   private trips = inject(TripService);
+  private toast = inject(ToastService);
+  private zonesRequest?: Subscription;
 
   readonly customers = toSignal(this.lookup.activeCustomers(), { initialValue: [] });
+  readonly warehouses = toSignal(this.lookup.warehouses(), { initialValue: [] });
+  readonly deliveryZones = signal<Zone[]>([]);
+  readonly stops = signal<Zone[]>([]);
   readonly form = inject(FormBuilder).nonNullable.group({
     customerId: ['', Validators.required],
     customerPhone: ['', [Validators.required, Validators.pattern(/^\+?[0-9 -]{7,20}$/)]],
@@ -52,5 +62,37 @@ export class TripCreate {
     const id = Number(this.form.controls.customerId.value);
     const customer = this.customers().find((c) => c.id === id);
     this.form.patchValue({ customerPhone: customer?.phone ?? '', customerEmail: customer?.email ?? '' });
+    // delivery zones of the previous customer are not allowed any more
+    this.stops.update((list) => list.filter((z) => z.type !== 'Delivery' || z.customerId === id));
+    this.deliveryZones.set([]);
+    // a slower answer for the previous customer must not arrive after this one
+    this.zonesRequest?.unsubscribe();
+    if (customer) {
+      this.zonesRequest = this.lookup.customerZones(id).subscribe((zones) => this.deliveryZones.set(zones));
+    }
+  }
+
+  add(select: HTMLSelectElement): void {
+    const id = Number(select.value);
+    const zone = [...this.deliveryZones(), ...this.warehouses()].find((z) => z.id === id);
+    if (!zone) return;
+    if (this.stops().at(-1)?.id === id) {
+      this.toast.show('Same zone twice in a row', 'Pick a different zone.', 'warn');
+      return;
+    }
+    this.stops.update((list) => [...list, zone]);
+    select.value = '';
+  }
+
+  remove(index: number): void {
+    this.stops.update((list) => list.filter((_, i) => i !== index));
+  }
+
+  move(from: number, to: number): void {
+    const list = [...this.stops()];
+    if (to < 0 || to >= list.length || from === to) return;
+    const [zone] = list.splice(from, 1);
+    list.splice(to, 0, zone);
+    this.stops.set(list);
   }
 }
