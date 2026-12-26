@@ -1,0 +1,7 @@
+/* rs-icon wraps the svg, so the template's ".rs-search > svg" rule needs this */
+:host ::ng-deep .rs-search > rs-icon > svg {
+  position: absolute;
+  left: 13px;
+  top: 11px;
+  color: var(--rs-faint);
+}
