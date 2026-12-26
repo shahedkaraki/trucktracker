@@ -1,1 +1,100 @@
-<p>trip-details works!</p>
+<a class="rs-back" routerLink="/trips"><rs-icon name="arrow-left" />All trips</a>
+@if (notFound()) {
+  <rs-empty icon="circle-alert" title="Trip not found"><p class="rs-small mb-0">It may have been removed, or the server cannot be reached.</p></rs-empty>
+}
+@if (details(); as d) {
+  <div class="rs-page-head">
+    <div class="rs-t">
+      <div class="rs-eyebrow">Trip</div>
+      <h1 class="d-flex flex-wrap align-items-center gap-2">
+        <span class="rs-mono">{{ d.trip.reference }}</span>
+        <span><span class="rs-status status-{{ d.trip.status.toLowerCase() }} rs-lg"><rs-icon [name]="labels[d.trip.status].icon" />{{ labels[d.trip.status].label }}</span></span>
+      </h1>
+      <p>{{ d.trip.customerName }} · {{ d.trip.stops.length }} stops</p>
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="rs-stepper" aria-label="Trip progress">
+        @if (d.trip.status === 'Cancelled') {
+          <span class="rs-status status-cancelled rs-lg"><rs-icon name="circle-x" />Cancelled</span>
+        } @else {
+          @for (s of flow; track s; let i = $index) {
+            @if (i) { <span class="rs-step-line" [class.rs-done]="i <= step()"></span> }
+            <span class="rs-step" [class.rs-done]="i < step()" [class.rs-cur]="i === step()"><span class="rs-b"><rs-icon [name]="i < step() ? 'check' : labels[s].icon" /></span>{{ labels[s].label }}</span>
+          }
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (d.trip.status === 'Cancelled') {
+    <div class="card mb-3" style="border-color:color-mix(in srgb,var(--rs-danger) 30%,var(--rs-border))">
+      <div class="card-body d-flex gap-3 align-items-start">
+        <span class="rs-al-ic status-cancelled"><rs-icon name="circle-x" /></span>
+        <div><b>Cancellation reason</b><p class="mb-0 mt-1">{{ d.trip.cancelReason }}</p></div>
+      </div>
+    </div>
+  }
+
+  <div class="rs-g-main">
+    <div class="vstack gap-3">
+    </div>
+
+    <div class="vstack gap-3">
+      <div class="card">
+        <div class="rs-card-h"><h3><rs-icon name="user-cog" />Assignment</h3></div>
+        <div class="card-body">
+          @if (d.trip.truckId) {
+            <div class="d-flex align-items-center gap-3">
+              <span class="rs-avatar" [style.background]="driverColor()">{{ driverInitials() }}</span>
+              <div class="flex-grow-1"><b>{{ d.driverName }}</b><div class="rs-small rs-muted">Driver</div></div>
+            </div>
+            <hr class="my-3">
+            <div class="d-flex align-items-center gap-3">
+              <span style="width:80px;border-radius:9px;overflow:hidden;flex:none"><img class="rs-truck-photo" [src]="truck()?.photoUrl ? mediaUrl(truck()!.photoUrl) : 'assets/img/trucks/truck-1.svg'" alt=""></span>
+              <div class="flex-grow-1">
+                <span class="rs-plate">{{ d.truckPlate?.replace('JO-', '') }}</span>
+                @if (truck(); as tk) { <div class="rs-small rs-muted mt-2">{{ tk.model }} · {{ tk.capacityTons }} t</div> }
+              </div>
+              @if (truck(); as tk) { <rs-status [value]="tk.status" /> }
+            </div>
+          } @else {
+            <rs-empty class="d-block" icon="user-plus" title="Not assigned yet">
+              <p class="rs-small">Pick an available truck and an active driver.</p>
+            </rs-empty>
+          }
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="rs-card-h"><h3><rs-icon name="info" />Details</h3></div>
+        <div class="card-body">
+          <dl class="rs-kv">
+            <dt>Planned start</dt><dd>{{ d.trip.plannedStart | tripDate }}</dd>
+            <dt>Expected arrival</dt><dd>{{ d.trip.expectedArrival | tripDate }}</dd>
+            <dt>Started</dt><dd>{{ d.startedAt | tripDate }}</dd>
+            <dt>Delivered</dt><dd>{{ d.deliveredAt | tripDate }}
+              @if (d.deliveredAt) { <span class="rs-status" [class.status-delivered]="onTime()" [class.status-speeding]="!onTime()">{{ onTime() ? 'On time' : 'Late' }}</span> }
+            </dd>
+            <dt>Customer phone</dt><dd><a [href]="'tel:' + d.trip.customerPhone">{{ d.trip.customerPhone }}</a></dd>
+            <dt>Customer email</dt><dd style="word-break:break-all">{{ d.trip.customerEmail }}</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="rs-card-h"><h3><rs-icon name="link" />Public tracking link</h3></div>
+        <div class="card-body">
+          <div class="rs-link-box">
+            <code>{{ trackingLink() }}</code>
+            <button class="btn btn-sm btn-outline-secondary" (click)="copy()"><rs-icon name="copy" />Copy</button>
+            <a class="btn btn-sm btn-outline-secondary" [routerLink]="['/track', d.trip.trackingToken]" aria-label="Open tracking page"><rs-icon name="external-link" /></a>
+          </div>
+          <p class="form-text mb-0 mt-2">Random token, not the trip id. {{ d.trip.status === 'Completed' ? 'This link expires 24 h after the trip was completed.' : 'Emailed to the customer when the trip starts.' }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+}
