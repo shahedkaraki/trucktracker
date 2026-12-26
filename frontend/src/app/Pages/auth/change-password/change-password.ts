@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 import { apiErrors } from '../../../Core/api';
 import { AccountService } from '../../../Core/Services/account-service';
 import { AuthService } from '../../../Core/Services/auth-service';
@@ -19,11 +20,11 @@ export class ChangePassword {
   private auth = inject(AuthService);
 
   readonly firstName = this.auth.session()?.fullName.split(' ')[0] ?? 'there';
-
   readonly current = signal('');
   readonly next = signal('');
   readonly confirm = signal('');
   readonly error = signal('');
+  readonly saving = signal(false);
 
   readonly longEnough = computed(() => this.next().length >= 8);
 
@@ -50,6 +51,8 @@ export class ChangePassword {
   );
 
   save(): void {
+    if (this.saving()) return;
+
     if (!this.longEnough() || !this.different()) {
       this.error.set('Your new password does not meet the rules.');
       return;
@@ -60,13 +63,19 @@ export class ChangePassword {
       return;
     }
 
-    this.account.changePassword(this.current(), this.next()).subscribe({
-      next: () => {
-        this.auth.passwordChanged();
-        this.toast.show('Password changed', 'You are signed in.');
-        this.router.navigateByUrl(this.auth.homeUrl());
-      },
-      error: (e) => this.error.set(apiErrors(e)[0]),
-    });
+    this.error.set('');
+    this.saving.set(true);
+
+    this.account
+      .changePassword(this.current(), this.next())
+      .pipe(finalize(() => this.saving.set(false)))
+      .subscribe({
+        next: () => {
+          this.auth.passwordChanged();
+          this.toast.show('Password changed', 'You are signed in.');
+          this.router.navigateByUrl(this.auth.homeUrl());
+        },
+        error: (e) => this.error.set(apiErrors(e)[0]),
+      });
   }
 }
