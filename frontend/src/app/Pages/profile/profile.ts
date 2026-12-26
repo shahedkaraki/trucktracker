@@ -8,6 +8,7 @@ import { ToastService } from '../../Core/Services/toast-service';
 import { User } from '../../Models/user-dto';
 import { Avatar } from '../../Shared/Components/avatar/avatar';
 import { Icon } from '../../Shared/Components/icon/icon';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-profile',
@@ -20,6 +21,7 @@ export class Profile {
   private toast = inject(ToastService);
   private fb = inject(FormBuilder).nonNullable;
   readonly auth = inject(AuthService);
+  readonly changing = signal(false);
 
   // Drivers get the phone layout of driver-profile.html.
   readonly phone = this.auth.session()?.role === 'Driver';
@@ -98,6 +100,7 @@ export class Profile {
   }
 
   changePassword(): void {
+    if (this.changing()) return;
     const p = this.password.getRawValue();
     const problem = 'Check the password fields';
 
@@ -112,8 +115,8 @@ export class Profile {
     if (p.next !== p.confirm) {
       return this.toast.show('Passwords do not match', '', 'err');
     }
-
-    this.account.changePassword(p.current, p.next).subscribe({
+    this.changing.set(true);
+    this.account.changePassword(p.current, p.next).pipe(finalize(() => this.changing.set(false))).subscribe({
       next: () => {
         this.password.reset();
         this.toast.show('Password updated');
