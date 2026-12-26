@@ -283,7 +283,7 @@
       <button
         type="button"
         class="btn btn-primary"
-        [disabled]="editing()?.status === 'OnTrip'"
+        [disabled]="saving() || editing()?.status === 'OnTrip'"
         (click)="save()"
       >
         <rs-icon name="check" />

@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Observable, Subject, debounceTime, forkJoin, map, of, switchMap } from 'rxjs';
+import { Observable, Subject, debounceTime, finalize, forkJoin, map, of, switchMap, tap } from 'rxjs'; 
 import { apiErrors, mediaUrl } from '../../Core/api';
 import { ToastService } from '../../Core/Services/toast-service';
 import { TruckQuery, TruckService } from '../../Core/Services/truck-service';
@@ -51,7 +51,7 @@ export class Trucks {
   readonly preview = signal('');
   readonly errors = signal<string[]>([]);
   readonly checked = signal(false);
-
+  readonly saving = signal(false);
   readonly search$ = new Subject<string>();
 
   readonly form = inject(FormBuilder).nonNullable.group({
@@ -155,10 +155,14 @@ export class Trucks {
   }
 
   save(): void {
+    if (this.saving()) return;
     const c = this.form.controls;
     const errors: string[] = [];
 
-    if (c.plateNumber.invalid) {
+    if (
+      c.plateNumber.invalid ||
+      c.plateNumber.value.trim().toUpperCase() === 'JO-'
+    ) {
       errors.push('Plate number is required (up to 20 characters).');
     }
 
@@ -184,9 +188,14 @@ export class Trucks {
 
     const current = this.editing();
 
+    this.saving.set(true);
+
     const saved$: Observable<number> = current
       ? this.service.update(current.id, value).pipe(map(() => current.id))
-      : this.service.create(value).pipe(map(t => t.id));
+      : this.service.create(value).pipe(
+        tap(truck => this.editing.set(truck)),
+        map(truck => truck.id),
+      );
 
     const file = this.photo();
 
@@ -195,6 +204,8 @@ export class Trucks {
         switchMap(id =>
           file ? this.service.uploadPhoto(id, file) : of(null),
         ),
+        finalize(() => this.saving.set(false)),
+
       )
       .subscribe({
         next: () =>
