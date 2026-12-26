@@ -214,7 +214,7 @@ export class TripDetailsPage implements OnChanges, OnDestroy {
     const route = d.route.map((p) => [p.latitude, p.longitude] as L.LatLngTuple);
     if (route.length) {
       this.line = L.polyline(route, { color: this.css('--rs-primary'), weight: 4.5, opacity: 0.9, lineCap: 'round' }).addTo(map);
-      map.fitBounds(L.latLngBounds(route).pad(0.2));
+      map.fitBounds(L.latLngBounds(route).pad(0.2), { animate: false });
       this.moveTruck(route[route.length - 1]);
     }
 
@@ -238,7 +238,7 @@ export class TripDetailsPage implements OnChanges, OnDestroy {
       if (!route.length && points.length) {
         L.polyline(points, { color: this.css('--rs-faint'), weight: 2.5, dashArray: '6 8' }).addTo(map);
       }
-      if (points.length) map.fitBounds(L.latLngBounds([...points, ...route]).pad(0.2));
+      if (points.length) map.fitBounds(L.latLngBounds([...points, ...route]).pad(0.2), { animate: false });
     });
 
     if (!d.alerts.length) return;
