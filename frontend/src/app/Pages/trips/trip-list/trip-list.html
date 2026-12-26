@@ -21,6 +21,33 @@
 </div>
 
 <div class="card">
+  <div class="rs-toolbar">
+    <div class="rs-search">
+      <rs-icon name="search" />
+      <input class="form-control" placeholder="Search reference or customer" aria-label="Search trips"
+             [value]="query().search" (input)="change({ search: $any($event.target).value })">
+    </div>
+    <select class="form-select" aria-label="Filter by customer" (change)="change({ customerId: $any($event.target).value })">
+      <option value="" [selected]="!query().customerId">All customers</option>
+      @for (c of customers(); track c.id) {
+        <option [value]="c.id" [selected]="query().customerId === '' + c.id">{{ c.name }}</option>
+      }
+    </select>
+    <select class="form-select" aria-label="Filter by driver" (change)="change({ driverId: $any($event.target).value })">
+      <option value="" [selected]="!query().driverId">All drivers</option>
+      @for (d of drivers(); track d.id) {
+        <option [value]="d.id" [selected]="query().driverId === '' + d.id">{{ d.fullName }}</option>
+      }
+    </select>
+    <select class="form-select" aria-label="Filter by truck" (change)="change({ truckId: $any($event.target).value })">
+      <option value="" [selected]="!query().truckId">All trucks</option>
+      @for (t of trucks(); track t.id) {
+        <option [value]="t.id" [selected]="query().truckId === '' + t.id">{{ t.plateNumber }}</option>
+      }
+    </select>
+    <button class="btn btn-sm btn-ghost" (click)="reset()"><rs-icon name="rotate-ccw" />Reset</button>
+  </div>
+
   <div class="table-responsive">
     <table class="table rs-table table-hover table-stack" id="tripTable" [hidden]="result()?.totalCount === 0">
       <thead>

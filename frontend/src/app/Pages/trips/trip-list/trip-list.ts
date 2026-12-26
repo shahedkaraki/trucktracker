@@ -1,6 +1,8 @@
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { Subscription, forkJoin, map } from 'rxjs';
+import { LookupService } from '../../../Core/Services/lookup-service';
 import { EMPTY_QUERY, TripQuery, TripService } from '../../../Core/Services/trip-service';
 import { PagedResult } from '../../../Models/common-dto';
 import { TripListItem } from '../../../Models/trip-dto';
@@ -18,6 +20,7 @@ import { TripDatePipe } from '../trip-date-pipe';
 })
 export class TripList implements OnInit {
   private trips = inject(TripService);
+  private lookup = inject(LookupService);
   private request?: Subscription;
   readonly router = inject(Router);
 
@@ -36,6 +39,9 @@ export class TripList implements OnInit {
   readonly result = signal<PagedResult<TripListItem> | null>(null);
   readonly counts = signal<Record<string, number>>({});
   readonly total = computed(() => Object.values(this.counts()).reduce((sum, n) => sum + n, 0));
+  readonly customers = toSignal(this.lookup.allCustomers(), { initialValue: [] });
+  readonly trucks = toSignal(this.lookup.trucks(), { initialValue: [] });
+  readonly drivers = toSignal(this.lookup.drivers(), { initialValue: [] });
 
   ngOnInit(): void {
     this.change({ status: this.status() ?? '' });
@@ -49,6 +55,11 @@ export class TripList implements OnInit {
 
   change(part: Partial<TripQuery>): void {
     this.query.update((q) => ({ ...q, page: 1, ...part }));
+    this.load();
+  }
+
+  reset(): void {
+    this.query.set({ ...EMPTY_QUERY });
     this.load();
   }
 
