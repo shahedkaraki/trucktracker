@@ -4,9 +4,11 @@ import { RouterLink } from '@angular/router';
 import * as L from 'leaflet';
 import { mediaUrl } from '../../../Core/api';
 import { createMap, zoneCircle } from '../../../Core/map';
+import { AlertService } from '../../../Core/Services/alert-service';
 import { LookupService } from '../../../Core/Services/lookup-service';
 import { ToastService } from '../../../Core/Services/toast-service';
 import { TripDetailsService } from '../../../Core/Services/trip-details-service';
+import { Alert } from '../../../Models/alert-dto';
 import { Truck } from '../../../Models/fleet-dto';
 import { TripDetails } from '../../../Models/trip-dto';
 import { EmptyState } from '../../../Shared/Components/empty-state/empty-state';
@@ -14,6 +16,7 @@ import { Icon } from '../../../Shared/Components/icon/icon';
 import { STATUS, StatusBadge } from '../../../Shared/Components/status-badge/status-badge';
 import { TripDatePipe } from '../trip-date-pipe';
 import { TripReplayPlayer } from './trip-replay/trip-replay';
+const ALERT_DOT = { Speeding: '#E0601C', RestrictedZone: '#C0266A' };
 
 @Component({
   selector: 'app-trip-details',
@@ -25,6 +28,7 @@ export class TripDetailsPage implements OnChanges, OnDestroy {
   private service = inject(TripDetailsService);
   private lookup = inject(LookupService);
   private toast = inject(ToastService);
+  private alertService = inject(AlertService);
   private mapBox = viewChild<ElementRef<HTMLElement>>('map');
   private map?: L.Map;
 
@@ -35,6 +39,7 @@ export class TripDetailsPage implements OnChanges, OnDestroy {
   readonly details = signal<TripDetails | null>(null);
   readonly notFound = signal(false);
   readonly truck = signal<Truck | null>(null);
+  private alertInfo = signal<Alert[]>([]);
 
   readonly trip = computed(() => this.details()?.trip ?? null);
   readonly step = computed(() => this.flow.indexOf(this.trip()?.status ?? ''));
@@ -56,6 +61,14 @@ export class TripDetailsPage implements OnChanges, OnDestroy {
     const next = list.findIndex((s) => !s.done);
     return list.map((s, i) => ({ ...s, next: trip.status === 'InTransit' && i === next }));
   });
+
+  // the details answer has no handler or note; /api/alerts has them
+  readonly alerts = computed(() =>
+    (this.details()?.alerts ?? []).map((a) => {
+      const more = this.alertInfo().find((x) => x.id === a.id);
+      return { ...a, handledBy: more?.handledBy, note: more?.resolutionNote };
+    }),
+  );
 
   readonly driverInitials = computed(() =>
     (this.details()?.driverName ?? '').split(/[\s-]+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join(''),
@@ -133,6 +146,17 @@ export class TripDetailsPage implements OnChanges, OnDestroy {
         L.polyline(points, { color: this.css('--rs-faint'), weight: 2.5, dashArray: '6 8' }).addTo(map);
       }
       if (points.length) map.fitBounds(L.latLngBounds([...points, ...route]).pad(0.2));
+    });
+
+    if (!d.alerts.length) return;
+    this.alertService.list({ pageSize: 50 }).subscribe((r) => {
+      this.alertInfo.set(r.items);
+      if (map !== this.map) return;
+      for (const a of r.items.filter((x) => x.tripId === d.trip.id)) {
+        L.circleMarker([a.latitude, a.longitude], { radius: 7, color: '#fff', weight: 2, fillColor: ALERT_DOT[a.type], fillOpacity: 1 })
+          .bindTooltip(STATUS[a.type].label)
+          .addTo(map);
+      }
     });
   }
 }

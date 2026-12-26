@@ -81,6 +81,25 @@
           </div>
         </div>
       </div>
+
+      <div class="card">
+        <div class="rs-card-h"><h3><rs-icon name="siren" />Alerts on this trip</h3></div>
+        <div class="card-body">
+          @for (a of alerts(); track a.id) {
+            <div class="d-flex gap-3 py-2 border-bottom align-items-start">
+              <span class="rs-al-ic status-{{ a.type.toLowerCase() }}"><rs-icon [name]="labels[a.type].icon" /></span>
+              <div class="flex-grow-1">
+                <b style="font-size:13.5px">{{ a.message }}</b>
+                <div class="rs-small rs-muted">{{ a.createdAt | tripDate }}{{ a.handledBy ? ' · ' + a.handledBy : '' }}</div>
+                @if (a.note) { <div class="rs-small mt-1">“{{ a.note }}”</div> }
+              </div>
+              <rs-status [value]="a.status" />
+            </div>
+          } @empty {
+            <div class="rs-small rs-muted d-flex align-items-center gap-2"><rs-icon name="shield-check" /> No alerts on this trip.</div>
+          }
+        </div>
+      </div>
     </div>
 
     <div class="vstack gap-3">
