@@ -1,7 +1,9 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnChanges, computed, inject, input, signal } from '@angular/core';
+import { Component, ElementRef, OnChanges, OnDestroy, computed, inject, input, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import * as L from 'leaflet';
 import { mediaUrl } from '../../../Core/api';
+import { createMap, zoneCircle } from '../../../Core/map';
 import { LookupService } from '../../../Core/Services/lookup-service';
 import { ToastService } from '../../../Core/Services/toast-service';
 import { TripDetailsService } from '../../../Core/Services/trip-details-service';
@@ -19,10 +21,12 @@ import { TripReplayPlayer } from './trip-replay/trip-replay';
   templateUrl: './trip-details.html',
   styleUrl: './trip-details.css',
 })
-export class TripDetailsPage implements OnChanges {
+export class TripDetailsPage implements OnChanges, OnDestroy {
   private service = inject(TripDetailsService);
   private lookup = inject(LookupService);
   private toast = inject(ToastService);
+  private mapBox = viewChild<ElementRef<HTMLElement>>('map');
+  private map?: L.Map;
 
   readonly mediaUrl = mediaUrl;
   readonly labels = STATUS;
@@ -70,6 +74,10 @@ export class TripDetailsPage implements OnChanges {
     this.load();
   }
 
+  ngOnDestroy(): void {
+    this.map?.remove();
+  }
+
   copy(): void {
     navigator.clipboard.writeText(this.trackingLink()).then(() => this.toast.show('Copied to clipboard'));
   }
@@ -81,8 +89,50 @@ export class TripDetailsPage implements OnChanges {
         if (id !== Number(this.id())) return; // a late answer for the previous trip
         this.details.set(d);
         this.lookup.trucks().subscribe((list) => this.truck.set(list.find((t) => t.id === d.trip.truckId) ?? null));
+        setTimeout(() => this.draw(d)); // the map's div exists after this
       },
       error: () => this.notFound.set(true),
+    });
+  }
+
+  private css(name: string): string {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  private draw(d: TripDetails): void {
+    const box = this.mapBox();
+    if (!box) return;
+    this.map?.remove();
+    const map = (this.map = createMap(box.nativeElement, 12));
+    map.scrollWheelZoom.disable();
+
+    const route = d.route.map((p) => [p.latitude, p.longitude] as L.LatLngTuple);
+    if (route.length) {
+      L.polyline(route, { color: this.css('--rs-primary'), weight: 4.5, opacity: 0.9, lineCap: 'round' }).addTo(map);
+      map.fitBounds(L.latLngBounds(route).pad(0.2));
+    }
+
+    // the trip has zone ids; their positions come from the zones list
+    this.lookup.zones().subscribe((zones) => {
+      if (map !== this.map) return; // a newer draw replaced this map
+      const points: L.LatLngTuple[] = [];
+      for (const stop of d.trip.stops) {
+        const z = zones.find((x) => x.id === stop.zoneId);
+        if (!z) continue;
+        zoneCircle(z).addTo(map);
+        const icon = L.divIcon({
+          className: '',
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
+          html: `<div class="rs-stop-mk status-${z.type.toLowerCase()} ${stop.arrivedAt ? 'rs-done' : ''}">${stop.sequence}</div>`,
+        });
+        L.marker([z.latitude, z.longitude], { icon }).bindTooltip(z.name.replace(/[<>&]/g, '')).addTo(map);
+        points.push([z.latitude, z.longitude]);
+      }
+      if (!route.length && points.length) {
+        L.polyline(points, { color: this.css('--rs-faint'), weight: 2.5, dashArray: '6 8' }).addTo(map);
+      }
+      if (points.length) map.fitBounds(L.latLngBounds([...points, ...route]).pad(0.2));
     });
   }
 }

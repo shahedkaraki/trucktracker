@@ -40,6 +40,13 @@
 
   <div class="rs-g-main">
     <div class="vstack gap-3">
+      <div class="card">
+        <div class="rs-card-h">
+          <h3><rs-icon name="route" />Route travelled</h3>
+        </div>
+        <div class="card-body"><div class="rs-map" #map style="height:340px"></div></div>
+      </div>
+
       @if (d.trip.status === 'Delivered' || d.trip.status === 'Completed') { <app-trip-replay [tripId]="d.trip.id" /> }
 
       <div class="card">
