@@ -45,6 +45,13 @@
         <option [value]="t.id" [selected]="query().truckId === '' + t.id">{{ t.plateNumber }}</option>
       }
     </select>
+    <div class="d-flex align-items-center gap-2 rs-dates">
+      <input class="form-control" type="date" aria-label="From date" [value]="query().from"
+             (change)="change({ from: $any($event.target).value })">
+      <span class="rs-muted">–</span>
+      <input class="form-control" type="date" aria-label="To date" [value]="query().to"
+             (change)="change({ to: $any($event.target).value })">
+    </div>
     <button class="btn btn-sm btn-ghost" (click)="reset()"><rs-icon name="rotate-ccw" />Reset</button>
   </div>
 

@@ -69,8 +69,11 @@ export class TripList implements OnInit {
 
   private load(): void {
     const q = this.query();
+    // the chosen days are local days, and the whole "to" day must be included
+    const from = q.from ? new Date(`${q.from}T00:00:00`).toISOString() : '';
+    const to = q.to ? new Date(`${q.to}T23:59:59.999`).toISOString() : '';
     // a slower, older answer must not replace a newer one
     this.request?.unsubscribe();
-    this.request = this.trips.list(q).subscribe((r) => this.result.set(r));
+    this.request = this.trips.list({ ...q, from, to }).subscribe((r) => this.result.set(r));
   }
 }
