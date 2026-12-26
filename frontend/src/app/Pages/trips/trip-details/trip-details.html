@@ -40,6 +40,40 @@
 
   <div class="rs-g-main">
     <div class="vstack gap-3">
+      @if (d.trip.status === 'Delivered' || d.trip.status === 'Completed') { <app-trip-replay [tripId]="d.trip.id" /> }
+
+      <div class="card">
+        <div class="rs-card-h"><h3><rs-icon name="list-ordered" />Stops</h3></div>
+        <div class="card-body">
+          <div class="rs-tl">
+            @for (s of stops(); track s.stopId) {
+              <div class="rs-tl-item" [class.rs-done]="s.done" [class.rs-next]="s.next">
+                <span class="rs-tl-n">@if (s.done) { <rs-icon name="check" /> } @else { {{ s.sequence }} }</span>
+                <div class="rs-tl-body">
+                  <div class="rs-t">{{ s.zoneName }} <rs-status [value]="s.zoneType" /></div>
+                  <div class="rs-small rs-muted">{{ s.arrivedAt ? 'Arrived ' + (s.arrivedAt | tripDate) : s.next ? 'Next stop · on the way' : 'Pending' }}</div>
+                  @if (s.pod) {
+                    <div class="rs-pod">
+                      @if (s.podPhotoUrl) {
+                        <a class="rs-ph" [href]="mediaUrl(s.podPhotoUrl)" target="_blank" aria-label="Open the photo" [style.background-image]="'url(' + mediaUrl(s.podPhotoUrl) + ')'"></a>
+                      } @else {
+                        <span class="rs-ph"><rs-icon name="image" /></span>
+                      }
+                      <div>
+                        <div class="rs-small rs-muted">Proof of delivery</div>
+                        <b>Received by {{ s.receiverName }}</b>
+                        <div class="rs-small rs-muted">{{ s.arrivedAt | date: 'HH:mm' }}</div>
+                      </div>
+                    </div>
+                  } @else if (s.delivery) {
+                    <div class="rs-small rs-faint mt-2 d-flex align-items-center gap-1"><rs-icon name="camera" /> Proof of delivery pending</div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="vstack gap-3">

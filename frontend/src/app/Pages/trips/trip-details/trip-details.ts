@@ -11,10 +11,11 @@ import { EmptyState } from '../../../Shared/Components/empty-state/empty-state';
 import { Icon } from '../../../Shared/Components/icon/icon';
 import { STATUS, StatusBadge } from '../../../Shared/Components/status-badge/status-badge';
 import { TripDatePipe } from '../trip-date-pipe';
+import { TripReplayPlayer } from './trip-replay/trip-replay';
 
 @Component({
   selector: 'app-trip-details',
-  imports: [DatePipe, RouterLink, Icon, StatusBadge, EmptyState, TripDatePipe],
+  imports: [DatePipe, RouterLink, Icon, StatusBadge, EmptyState, TripDatePipe, TripReplayPlayer],
   templateUrl: './trip-details.html',
   styleUrl: './trip-details.css',
 })
@@ -37,6 +38,19 @@ export class TripDetailsPage implements OnChanges {
   readonly onTime = computed(() => {
     const d = this.details();
     return !!d?.deliveredAt && new Date(d.deliveredAt) <= new Date(d.trip.expectedArrival);
+  });
+
+  // the stops timeline of the template: which stops are done and which one is next
+  readonly stops = computed(() => {
+    const trip = this.trip();
+    if (!trip) return [];
+    const list = trip.stops.map((s) => {
+      const delivery = s.zoneType === 'Delivery';
+      const pod = !!(s.podPhotoUrl || s.receiverName);
+      return { ...s, delivery, pod, done: !!s.arrivedAt && (!delivery || pod) };
+    });
+    const next = list.findIndex((s) => !s.done);
+    return list.map((s, i) => ({ ...s, next: trip.status === 'InTransit' && i === next }));
   });
 
   readonly driverInitials = computed(() =>
