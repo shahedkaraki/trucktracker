@@ -1,1 +1,294 @@
-<p>trucks works!</p>
+<div class="rs-page-head">
+  <div class="rs-t">
+    <div class="rs-eyebrow">Fleet</div>
+    <h1>Trucks</h1>
+    <p>
+      {{ counts().all }} trucks
+      • {{ counts().available }} available,
+      {{ counts().onTrip }} on trips,
+      {{ counts().maintenance }} in maintenance
+    </p>
+  </div>
+
+  <div class="rs-actions">
+    <button class="btn btn-primary" (click)="edit(null)">
+      <rs-icon name="plus" />
+      Add truck
+    </button>
+  </div>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+  <div class="d-flex flex-wrap gap-2">
+    <button
+      class="rs-chip"
+      [class.active]="!query().status"
+      (click)="change({ status: '' })"
+    >
+      ALL
+      <span class="rs-n">{{ counts().all }}</span>
+    </button>
+
+    <button
+      class="rs-chip"
+      [class.active]="query().status === 'Available'"
+      (click)="change({ status: 'Available' })"
+    >
+      <span class="rs-dot status-available"></span>
+      Available
+      <span class="rs-n">{{ counts().available }}</span>
+    </button>
+
+    <button
+      class="rs-chip"
+      [class.active]="query().status === 'OnTrip'"
+      (click)="change({ status: 'OnTrip' })"
+    >
+      <span class="rs-dot status-ontrip"></span>
+      On trip
+      <span class="rs-n">{{ counts().onTrip }}</span>
+    </button>
+
+    <button
+      class="rs-chip"
+      [class.active]="query().status === 'Maintenance'"
+      (click)="change({ status: 'Maintenance' })"
+    >
+      <span class="rs-dot status-maintenance"></span>
+      Maintenance
+      <span class="rs-n">{{ counts().maintenance }}</span>
+    </button>
+  </div>
+
+  <select
+    class="form-select"
+    style="width: auto"
+    aria-label="Sort trucks"
+    (change)="sort($any($event.target).value)"
+  >
+    <option value="plate:asc">Plate A-Z</option>
+    <option value="plate:desc">Plate Z-A</option>
+    <option value="model:asc">Model A-Z</option>
+    <option value="model:desc">Model Z-A</option>
+    <option value="capacity:asc">Capacity: low to high</option>
+    <option value="capacity:desc">Capacity: high to low</option>
+  </select>
+
+  <div class="rs-search" style="max-width: 280px">
+    <rs-icon name="search" />
+    <input
+      class="form-control"
+      placeholder="Search plate or model"
+      aria-label="Search trucks"
+      (input)="search$.next($any($event.target).value)"
+    />
+  </div>
+</div>
+
+<div class="row g-3">
+  @for (t of result()?.items ?? []; track t.id) {
+    <div class="col-12 col-md-6 col-xl-4">
+      <article class="card rs-truck-card">
+        @if (t.photoUrl) {
+          <span
+            class="rs-truck-photo"
+            [style.background-image]="'url(' + mediaUrl(t.photoUrl) + ')'"
+          ></span>
+        } @else {
+          <img class="rs-truck-photo" [src]="picture(t)" alt="" />
+        }
+
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="rs-plate">{{ plate(t.plateNumber) }}</span>
+            <rs-status [value]="t.status" />
+          </div>
+
+          <h3 class="mt-3">{{ t.model }}</h3>
+
+          <div class="d-flex gap-3 rs-small rs-muted mt-1">
+            <span class="d-flex align-items-center gap-1">
+              <rs-icon name="weight" />
+              {{ t.capacityTons }} t
+            </span>
+
+            @if (currentTrip(t); as trip) {
+              <a
+                [routerLink]="['/trips', trip.id]"
+                class="d-flex align-items-center gap-1"
+              >
+                <rs-icon name="route" />
+                {{ trip.reference }}
+              </a>
+            } @else {
+              <span class="d-flex align-items-center gap-1">
+                <rs-icon name="circle-dashed" />
+                No active trip
+              </span>
+            }
+          </div>
+
+          <button
+            class="btn btn-sm btn-outline-secondary mt-3"
+            (click)="edit(t)"
+          >
+            <rs-icon name="pencil" />
+            Edit
+          </button>
+        </div>
+      </article>
+    </div>
+  } @empty {
+    @if (result()) {
+      <div class="col-12">
+        <div class="card">
+          <rs-empty icon="truck" title="No trucks match" />
+        </div>
+      </div>
+    }
+  }
+</div>
+
+@if (result(); as r) {
+  @if (r.totalCount) {
+    <div class="card mt-3">
+      <rs-pager [result]="r" (pageChange)="goTo($event)" />
+    </div>
+  }
+}
+
+@if (open()) {
+  <rs-modal
+    [drawer]="true"
+    [title]="editing() ? 'Edit ' + editing()!.plateNumber : 'Add truck'"
+    [subtitle]="editing() ? 'Changes are saved to the fleet register.' : 'Plate numbers must be unique.'"
+    (closed)="open.set(false)"
+  >
+    <div class="form-label">Photo</div>
+
+    <label class="rs-dropzone" for="tkPh">
+      <span
+        class="rs-prev"
+        [style.background-image]="preview() ? 'url(' + preview() + ')' : 'none'"
+      >
+        @if (!preview()) {
+          <img
+            [src]="editing() ? picture(editing()!) : 'assets/img/trucks/truck-1.svg'"
+            alt=""
+            style="width: 100%; height: 100%; object-fit: cover"
+          />
+        }
+      </span>
+
+      <span>
+        <b>Upload a photo</b>
+        <br />
+        <span class="rs-small rs-muted">
+          JPG, PNG or WEBP, up to 2 MB
+        </span>
+      </span>
+    </label>
+
+    <input
+      type="file"
+      id="tkPh"
+      accept="image/*"
+      class="rs-sr"
+      #file
+      (change)="choosePhoto(file)"
+    />
+
+    <form class="row g-3 mt-1" [formGroup]="form">
+      <div class="col-md-6">
+        <label class="form-label" for="tkPl">Plate number *</label>
+        <input
+          class="form-control rs-mono"
+          id="tkPl"
+          formControlName="plateNumber"
+          maxlength="20"
+          placeholder="JO-1009"
+          [class.is-invalid]="checked() && form.controls.plateNumber.invalid"
+        />
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label" for="tkCap">Capacity (tonnes) *</label>
+        <input
+          class="form-control"
+          id="tkCap"
+          type="number"
+          min="1"
+          max="100"
+          step="0.5"
+          formControlName="capacityTons"
+          [class.is-invalid]="checked() && form.controls.capacityTons.invalid"
+        />
+      </div>
+
+      <div class="col-12">
+        <label class="form-label" for="tkMo">Model *</label>
+        <input
+          class="form-control"
+          id="tkMo"
+          formControlName="model"
+          maxlength="100"
+          placeholder="e.g. Volvo FH 460"
+          [class.is-invalid]="checked() && form.controls.model.invalid"
+        />
+      </div>
+
+      <div class="col-12">
+        <label class="form-label" for="tkSt">Status</label>
+        <select class="form-select" id="tkSt" formControlName="status">
+          <option value="Available">Available</option>
+          <option value="Maintenance">Maintenance</option>
+          <option value="OnTrip" disabled>On trip (set by the system)</option>
+        </select>
+
+        <div class="form-text">
+          "On trip" is set automatically when a driver starts a trip.
+        </div>
+      </div>
+    </form>
+
+    <div class="mt-2">
+      @for (e of errors(); track e) {
+        <div class="rs-err" role="alert">
+          <rs-icon name="circle-alert" />
+          {{ e }}
+        </div>
+      }
+    </div>
+
+    <div footer class="d-flex justify-content-end gap-2 w-100">
+      @if (editing()) {
+        <button
+          type="button"
+          class="btn btn-outline-danger me-auto"
+          (click)="remove()"
+        >
+          <rs-icon name="trash-2" />
+          Delete
+        </button>
+      }
+
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        (click)="open.set(false)"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="saving() || editing()?.status === 'OnTrip'"
+        (click)="save()"
+      >
+        <rs-icon name="check" />
+        {{ editing() ? 'Save changes' : 'Add truck' }}
+      </button>
+    </div>
+  </rs-modal>
+}
