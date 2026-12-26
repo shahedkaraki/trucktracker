@@ -12,7 +12,7 @@ import {
   viewChild
 } from '@angular/core';
 import * as L from 'leaflet';
-import { Observable } from 'rxjs';
+import { Observable, finalize } from 'rxjs';
 import { apiErrors } from '../../../Core/api';
 import { ZONE_COLOR, createMap } from '../../../Core/map';
 import { ToastService } from '../../../Core/Services/toast-service';
@@ -47,6 +47,7 @@ export class ZoneForm implements OnInit, OnDestroy {
   readonly customerId = signal(0);
   readonly radius = signal(200);
   readonly centre = signal<L.LatLngTuple>([31.9539, 35.9106]);
+  readonly saving = signal(false);
 
   readonly centreText = computed(
     () => `${this.centre()[0].toFixed(5)}, ${this.centre()[1].toFixed(5)}`
@@ -78,9 +79,10 @@ export class ZoneForm implements OnInit, OnDestroy {
         fillOpacity: 0.15
       }).addTo(this.map);
 
-      this.pin = L.marker(this.centre()).addTo(this.map);
+      this.pin = L.marker(this.centre());
 
       this.paint();
+      this.pin.addTo(this.map);
 
       this.map.on('click', (e: L.LeafletMouseEvent) => {
         this.centre.set([e.latlng.lat, e.latlng.lng]);
@@ -114,6 +116,8 @@ export class ZoneForm implements OnInit, OnDestroy {
   }
 
   save(): void {
+    if (this.saving()) return;
+
     const name = this.name().trim();
     this.nameMissing.set(!name);
 
@@ -147,7 +151,11 @@ export class ZoneForm implements OnInit, OnDestroy {
       ? this.service.update(current.id, body)
       : this.service.create(this.type(), customerId, body);
 
-    request.subscribe({
+    this.saving.set(true);
+
+    request.pipe(
+      finalize(() => this.saving.set(false))
+    ).subscribe({
       next: () => this.done(
         current ? 'Zone updated' : 'Zone added',
         name
