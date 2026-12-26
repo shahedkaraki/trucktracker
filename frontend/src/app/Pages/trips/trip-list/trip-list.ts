@@ -1,13 +1,13 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Subscription, forkJoin, map } from 'rxjs';
 import { EMPTY_QUERY, TripQuery, TripService } from '../../../Core/Services/trip-service';
 import { PagedResult } from '../../../Models/common-dto';
 import { TripListItem } from '../../../Models/trip-dto';
 import { EmptyState } from '../../../Shared/Components/empty-state/empty-state';
 import { Icon } from '../../../Shared/Components/icon/icon';
 import { Pager } from '../../../Shared/Components/pager/pager';
-import { StatusBadge } from '../../../Shared/Components/status-badge/status-badge';
+import { STATUS, StatusBadge } from '../../../Shared/Components/status-badge/status-badge';
 import { TripDatePipe } from '../trip-date-pipe';
 
 @Component({
@@ -21,6 +21,9 @@ export class TripList implements OnInit {
   private request?: Subscription;
   readonly router = inject(Router);
 
+  readonly status = input<string>(); // filled from ?status= in the address
+  readonly statuses = ['Planned', 'Dispatched', 'InTransit', 'Delivered', 'Completed', 'Cancelled'];
+  readonly labels = STATUS;
   readonly columns: { key: TripQuery['sortBy'] | null; label: string }[] = [
     { key: 'reference', label: 'Reference' },
     { key: 'customer', label: 'Customer' },
@@ -31,9 +34,17 @@ export class TripList implements OnInit {
   ];
   readonly query = signal<TripQuery>({ ...EMPTY_QUERY });
   readonly result = signal<PagedResult<TripListItem> | null>(null);
+  readonly counts = signal<Record<string, number>>({});
+  readonly total = computed(() => Object.values(this.counts()).reduce((sum, n) => sum + n, 0));
 
   ngOnInit(): void {
-    this.load();
+    this.change({ status: this.status() ?? '' });
+    const requests = this.statuses.map((status) =>
+      this.trips
+        .list({ ...EMPTY_QUERY, status, pageSize: 1 })
+        .pipe(map((r) => [status, r.totalCount] as const)),
+    );
+    forkJoin(requests).subscribe((pairs) => this.counts.set(Object.fromEntries(pairs)));
   }
 
   change(part: Partial<TripQuery>): void {

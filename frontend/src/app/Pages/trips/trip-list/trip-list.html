@@ -2,10 +2,22 @@
   <div class="rs-t">
     <div class="rs-eyebrow">Dispatch</div>
     <h1>Trips</h1>
+    <p><span>{{ total() }} trips · {{ counts()['InTransit'] ?? 0 }} in transit, {{ counts()['Planned'] ?? 0 }} planned</span></p>
   </div>
   <div class="rs-actions">
     <a class="btn btn-primary" routerLink="/trips/new"><rs-icon name="plus" />New trip</a>
   </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3" id="stChips">
+  <button class="rs-chip" [class.active]="!query().status" (click)="change({ status: '' })">
+    All <span class="rs-n">{{ total() }}</span>
+  </button>
+  @for (s of statuses; track s) {
+    <button class="rs-chip" [class.active]="query().status === s" (click)="change({ status: s })">
+      <span class="rs-dot status-{{ s.toLowerCase() }}"></span>{{ labels[s].label }} <span class="rs-n">{{ counts()[s] ?? 0 }}</span>
+    </button>
+  }
 </div>
 
 <div class="card">
