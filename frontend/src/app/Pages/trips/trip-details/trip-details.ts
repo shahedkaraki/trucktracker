@@ -1,11 +1,13 @@
 import { DatePipe } from '@angular/common';
 import { Component, ElementRef, OnChanges, OnDestroy, computed, inject, input, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import * as L from 'leaflet';
-import { Observable, finalize } from 'rxjs';
+import { Observable, filter, finalize } from 'rxjs';
 import { apiErrors, mediaUrl } from '../../../Core/api';
 import { createMap, zoneCircle } from '../../../Core/map';
 import { AlertService } from '../../../Core/Services/alert-service';
+import { LiveService } from '../../../Core/Services/live-service';
 import { LookupService } from '../../../Core/Services/lookup-service';
 import { ToastService } from '../../../Core/Services/toast-service';
 import { TripDetailsService } from '../../../Core/Services/trip-details-service';
@@ -18,6 +20,8 @@ import { STATUS, StatusBadge } from '../../../Shared/Components/status-badge/sta
 import { TripDatePipe } from '../trip-date-pipe';
 import { AssignDialog } from './assign-dialog/assign-dialog';
 import { TripReplayPlayer } from './trip-replay/trip-replay';
+
+const TRUCK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>';
 const ALERT_DOT = { Speeding: '#E0601C', RestrictedZone: '#C0266A' };
 
 @Component({
@@ -34,6 +38,10 @@ export class TripDetailsPage implements OnChanges, OnDestroy {
   private alertService = inject(AlertService);
   private mapBox = viewChild<ElementRef<HTMLElement>>('map');
   private map?: L.Map;
+  private line?: L.Polyline;
+  private truckMarker?: L.Marker;
+
+  readonly live = inject(LiveService);
 
   readonly mediaUrl = mediaUrl;
   readonly labels = STATUS;
@@ -85,6 +93,16 @@ export class TripDetailsPage implements OnChanges, OnDestroy {
     for (const c of this.details()?.driverName ?? '') hue = (hue * 31 + c.charCodeAt(0)) % 360;
     return `hsl(${hue} 32% 38%)`;
   });
+
+  constructor() {
+    this.live.start();
+    this.live.pings
+      .pipe(filter((p) => p.tripId === Number(this.id())), takeUntilDestroyed())
+      .subscribe((p) => this.moveTruck([p.latitude, p.longitude]));
+    this.live.alerts
+      .pipe(filter((a) => a.tripId === Number(this.id())), takeUntilDestroyed())
+      .subscribe(() => this.load());
+  }
 
   // runs on the first id and again when a link opens another trip on the same page
   ngOnChanges(): void {
@@ -165,17 +183,39 @@ export class TripDetailsPage implements OnChanges, OnDestroy {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   }
 
+  private moveTruck(position: L.LatLngTuple): void {
+    const d = this.details();
+    if (!this.map || d?.trip.status !== 'InTransit') return;
+    this.line ??= L.polyline([], { color: this.css('--rs-primary'), weight: 4.5, opacity: 0.9, lineCap: 'round' }).addTo(this.map);
+    this.line.addLatLng(position);
+    if (this.truckMarker) {
+      this.truckMarker.setLatLng(position);
+      return;
+    }
+    const plate = (d.truckPlate ?? '').replace(/[<>&]/g, '');
+    const alert = d.alerts.some((a) => a.status === 'Open');
+    const icon = L.divIcon({
+      className: '',
+      iconSize: [40, 40],
+      iconAnchor: [20, 20],
+      html: `<div class="rs-tk ${alert ? 'rs-alert' : ''}"><span class="rs-tk-pulse"></span><div class="rs-tk-body">${TRUCK_SVG}</div><div class="rs-tk-label">${plate}</div></div>`,
+    });
+    this.truckMarker = L.marker(position, { icon }).addTo(this.map);
+  }
+
   private draw(d: TripDetails): void {
     const box = this.mapBox();
     if (!box) return;
     this.map?.remove();
+    this.line = this.truckMarker = undefined;
     const map = (this.map = createMap(box.nativeElement, 12));
     map.scrollWheelZoom.disable();
 
     const route = d.route.map((p) => [p.latitude, p.longitude] as L.LatLngTuple);
     if (route.length) {
-      L.polyline(route, { color: this.css('--rs-primary'), weight: 4.5, opacity: 0.9, lineCap: 'round' }).addTo(map);
+      this.line = L.polyline(route, { color: this.css('--rs-primary'), weight: 4.5, opacity: 0.9, lineCap: 'round' }).addTo(map);
       map.fitBounds(L.latLngBounds(route).pad(0.2));
+      this.moveTruck(route[route.length - 1]);
     }
 
     // the trip has zone ids; their positions come from the zones list

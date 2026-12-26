@@ -62,6 +62,9 @@
       <div class="card">
         <div class="rs-card-h">
           <h3><rs-icon name="route" />Route travelled</h3>
+          @if (d.trip.status === 'InTransit') {
+            <span><span class="rs-live" [class.rs-re]="!live.connected()" role="status" title="Real-time connection (SignalR)"><i></i>{{ live.connected() ? 'LIVE' : 'RECONNECTING…' }}</span></span>
+          }
         </div>
         <div class="card-body"><div class="rs-map" #map style="height:340px"></div></div>
       </div>
