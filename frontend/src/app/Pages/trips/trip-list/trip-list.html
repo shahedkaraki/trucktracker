@@ -1,1 +1,57 @@
-<p>trip-list works!</p>
+<div class="rs-page-head">
+  <div class="rs-t">
+    <div class="rs-eyebrow">Dispatch</div>
+    <h1>Trips</h1>
+  </div>
+  <div class="rs-actions">
+    <a class="btn btn-primary" routerLink="/trips/new"><rs-icon name="plus" />New trip</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table rs-table table-hover table-stack" id="tripTable" [hidden]="result()?.totalCount === 0">
+      <thead>
+        <tr>
+          @for (col of columns; track col.label) {
+            <th scope="col">{{ col.label }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of result()?.items; track t.id) {
+          <tr class="rs-click" tabindex="0" (click)="open(t.id)" (keydown.enter)="open(t.id)">
+            <td class="rs-lead" data-label="Reference">
+              <div class="d-flex justify-content-between align-items-center">
+                <b class="rs-mono">{{ t.reference }}</b>
+                <span class="rs-m-only-inline"><rs-status [value]="t.status" /></span>
+              </div>
+            </td>
+            <td data-label="Customer"><b>{{ t.customerName }}</b></td>
+            <td data-label="Truck · Driver">
+              @if (t.truckPlate) {
+                <div class="d-flex align-items-center gap-2">
+                  <span class="rs-plate rs-sm">{{ t.truckPlate.replace('JO-', '') }}</span>
+                  <span class="rs-small">{{ t.driverName }}</span>
+                </div>
+              } @else {
+                <span class="rs-faint rs-small">Not assigned</span>
+              }
+            </td>
+            <td data-label="Planned start" class="rs-num">{{ t.plannedStart | tripDate }}</td>
+            <td data-label="Expected arrival" class="rs-num">{{ t.expectedArrival | tripDate }}</td>
+            <td data-label="Status" class="rs-d-only"><rs-status [value]="t.status" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (result(); as r) {
+    @if (!r.totalCount) {
+      <rs-empty icon="search-x" title="No trips match these filters">
+        <p class="rs-small mb-0">Try clearing the search or the date range.</p>
+      </rs-empty>
+    }
+    <rs-pager [result]="r" (pageChange)="change({ page: $event })" />
+  }
+</div>
