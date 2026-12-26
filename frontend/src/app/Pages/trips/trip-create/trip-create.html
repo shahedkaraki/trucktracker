@@ -1,1 +1,61 @@
-<p>trip-create works!</p>
+<a class="rs-back" routerLink="/trips"><rs-icon name="arrow-left" />All trips</a>
+<div class="rs-page-head">
+  <div class="rs-t">
+    <div class="rs-eyebrow">Dispatch · Trips</div>
+    <h1>Plan a new trip</h1>
+    <p>New trips start as Planned. Assign a truck and driver after saving.</p>
+  </div>
+  <div class="rs-actions">
+    <a class="btn btn-outline-secondary" routerLink="/trips">Cancel</a>
+  </div>
+</div>
+
+<div class="rs-g-main">
+  <form class="vstack gap-3" [formGroup]="form">
+    <div class="card">
+      <div class="rs-card-h"><h3><rs-icon name="building-2" />Customer</h3></div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label" for="ntCust">Customer *</label>
+            <select class="form-select" id="ntCust" formControlName="customerId" (change)="customerChanged()">
+              <option value="">Choose a customer…</option>
+              @for (c of customers(); track c.id) {
+                <option [value]="c.id">{{ c.name }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="ntPhone">Phone *</label>
+            <input class="form-control" id="ntPhone" type="tel" placeholder="+962 6 …" formControlName="customerPhone">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="ntEmail">Email *</label>
+            <input class="form-control" id="ntEmail" type="email" placeholder="orders@company.jo" formControlName="customerEmail">
+            <div class="form-text">The tracking link is emailed here when the trip starts.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="rs-card-h"><h3><rs-icon name="calendar-clock" />Schedule</h3></div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label" for="ntRef">Reference *</label>
+            <input class="form-control rs-mono" id="ntRef" maxlength="30" formControlName="reference">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="ntStart">Planned start *</label>
+            <input class="form-control" id="ntStart" type="datetime-local" formControlName="plannedStart">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="ntEta">Expected arrival *</label>
+            <input class="form-control" id="ntEta" type="datetime-local" formControlName="expectedArrival">
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+
+</div>
