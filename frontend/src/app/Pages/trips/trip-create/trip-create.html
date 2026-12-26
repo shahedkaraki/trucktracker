@@ -7,6 +7,7 @@
   </div>
   <div class="rs-actions">
     <a class="btn btn-outline-secondary" routerLink="/trips">Cancel</a>
+    <button class="btn btn-primary" (click)="save()" [disabled]="saving()"><rs-icon name="check" />Create trip</button>
   </div>
 </div>
 
@@ -18,7 +19,7 @@
         <div class="row g-3">
           <div class="col-12">
             <label class="form-label" for="ntCust">Customer *</label>
-            <select class="form-select" id="ntCust" formControlName="customerId" (change)="customerChanged()">
+            <select class="form-select" id="ntCust" formControlName="customerId" [class.is-invalid]="bad('customerId')" (change)="customerChanged()">
               <option value="">Choose a customer…</option>
               @for (c of customers(); track c.id) {
                 <option [value]="c.id">{{ c.name }}</option>
@@ -27,11 +28,11 @@
           </div>
           <div class="col-md-6">
             <label class="form-label" for="ntPhone">Phone *</label>
-            <input class="form-control" id="ntPhone" type="tel" placeholder="+962 6 …" formControlName="customerPhone">
+            <input class="form-control" id="ntPhone" type="tel" placeholder="+962 6 …" formControlName="customerPhone" [class.is-invalid]="bad('customerPhone')">
           </div>
           <div class="col-md-6">
             <label class="form-label" for="ntEmail">Email *</label>
-            <input class="form-control" id="ntEmail" type="email" placeholder="orders@company.jo" formControlName="customerEmail">
+            <input class="form-control" id="ntEmail" type="email" placeholder="orders@company.jo" formControlName="customerEmail" [class.is-invalid]="bad('customerEmail')">
             <div class="form-text">The tracking link is emailed here when the trip starts.</div>
           </div>
         </div>
@@ -43,16 +44,21 @@
         <div class="row g-3">
           <div class="col-12">
             <label class="form-label" for="ntRef">Reference *</label>
-            <input class="form-control rs-mono" id="ntRef" maxlength="30" formControlName="reference">
+            <input class="form-control rs-mono" id="ntRef" maxlength="30" formControlName="reference" [class.is-invalid]="bad('reference')">
           </div>
           <div class="col-md-6">
             <label class="form-label" for="ntStart">Planned start *</label>
-            <input class="form-control" id="ntStart" type="datetime-local" formControlName="plannedStart">
+            <input class="form-control" id="ntStart" type="datetime-local" formControlName="plannedStart" [class.is-invalid]="bad('plannedStart')">
           </div>
           <div class="col-md-6">
             <label class="form-label" for="ntEta">Expected arrival *</label>
-            <input class="form-control" id="ntEta" type="datetime-local" formControlName="expectedArrival">
+            <input class="form-control" id="ntEta" type="datetime-local" formControlName="expectedArrival" [class.is-invalid]="bad('expectedArrival') || lateArrival()">
           </div>
+        </div>
+        <div class="mt-2">
+          @for (e of errors(); track $index) {
+            <div class="rs-err" role="alert"><rs-icon name="circle-alert" />{{ e }}</div>
+          }
         </div>
       </div>
     </div>

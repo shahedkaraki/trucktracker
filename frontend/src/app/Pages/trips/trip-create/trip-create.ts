@@ -1,9 +1,10 @@
 import { Component, ElementRef, OnDestroy, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import * as L from 'leaflet';
-import { Subscription } from 'rxjs';
+import { Subscription, finalize } from 'rxjs';
+import { apiErrors } from '../../../Core/api';
 import { createMap } from '../../../Core/map';
 import { LookupService } from '../../../Core/Services/lookup-service';
 import { ToastService } from '../../../Core/Services/toast-service';
@@ -30,6 +31,7 @@ export class TripCreate implements OnDestroy {
   private lookup = inject(LookupService);
   private trips = inject(TripService);
   private toast = inject(ToastService);
+  private router = inject(Router);
   private mapBox = viewChild.required<ElementRef<HTMLElement>>('map');
   private map?: L.Map;
   private layer = L.layerGroup();
@@ -40,6 +42,10 @@ export class TripCreate implements OnDestroy {
   readonly warehouses = toSignal(this.lookup.warehouses(), { initialValue: [] });
   readonly deliveryZones = signal<Zone[]>([]);
   readonly stops = signal<Zone[]>([]);
+  readonly errors = signal<string[]>([]);
+  readonly submitted = signal(false);
+  readonly lateArrival = signal(false);
+  readonly saving = signal(false);
   readonly dragging = signal<number | null>(null);
   readonly over = signal<number | null>(null);
   readonly form = inject(FormBuilder).nonNullable.group({
@@ -75,6 +81,10 @@ export class TripCreate implements OnDestroy {
 
   ngOnDestroy(): void {
     this.map?.remove();
+  }
+
+  bad(name: keyof typeof this.form.controls): boolean {
+    return this.submitted() && this.form.controls[name].invalid;
   }
 
   customerChanged(): void {
@@ -139,6 +149,41 @@ export class TripCreate implements OnDestroy {
   dragEnd(): void {
     this.dragging.set(null);
     this.over.set(null);
+  }
+
+  save(): void {
+    if (this.saving()) return; // a double click must not send the trip twice
+    this.submitted.set(true);
+    const v = this.form.getRawValue();
+    const late = !!v.plannedStart && !!v.expectedArrival && v.expectedArrival <= v.plannedStart;
+    this.lateArrival.set(late);
+
+    const errors: string[] = [];
+    if (this.form.invalid) errors.push('Fill in the highlighted fields.');
+    if (late) errors.push('Expected arrival must be after the planned start.');
+    if (!this.stops().some((z) => z.type === 'Delivery')) errors.push('A trip needs at least one Delivery stop.');
+    this.errors.set(errors);
+    if (errors.length) return;
+
+    this.saving.set(true);
+    this.trips
+      .create({
+        customerId: Number(v.customerId),
+        reference: v.reference.trim(),
+        customerPhone: v.customerPhone,
+        customerEmail: v.customerEmail,
+        plannedStart: new Date(v.plannedStart).toISOString(),
+        expectedArrival: new Date(v.expectedArrival).toISOString(),
+        stops: this.stops().map((z, i) => ({ zoneId: z.id, sequence: i + 1 })),
+      })
+      .pipe(finalize(() => this.saving.set(false)))
+      .subscribe({
+        next: (trip) => {
+          this.toast.show('Trip created', `${trip.reference} is Planned. Assign a truck and driver next.`);
+          this.router.navigate(['/trips', trip.id]);
+        },
+        error: (e) => this.errors.set(apiErrors(e)),
+      });
   }
 
   private draw(): void {
