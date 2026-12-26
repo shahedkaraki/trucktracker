@@ -1,1 +1,126 @@
-<p>profile works!</p>
+
+@if (!phone) {
+  <div class="rs-page-head">
+    <div class="rs-t">
+      <div class="rs-eyebrow">Account</div>
+      <h1>My profile</h1>
+    </div>
+  </div>
+}
+
+<div [style.max-width]="phone ? null : '760px'">
+  <div class="card">
+    <div class="card-body">
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <label for="pfPh" class="position-relative" style="cursor:pointer" title="Change photo">
+          <span>
+            @if (user(); as u) {
+              <rs-avatar [name]="u.fullName" [photoUrl]="u.photoUrl" size="rs-xl" />
+            }
+          </span>
+          <span class="rs-icon-btn position-absolute"
+            style="right:-2px;bottom:-2px;background:var(--rs-surface);border-color:var(--rs-border);width:36px;height:36px">
+            <rs-icon name="camera" />
+          </span>
+        </label>
+
+        <input type="file" id="pfPh" accept="image/*" class="rs-sr" #photo
+          (change)="changePhoto(photo)">
+
+        <div>
+          <h2 style="font-size:22px">{{ user()?.fullName }}</h2>
+          @if (user(); as u) {
+            <span class="rs-status rs-neutral mt-2">
+              <rs-icon [name]="roleIcon()" />{{ u.role }}
+            </span>
+          }
+        </div>
+      </div>
+
+      <hr>
+
+      <div class="row g-3" [formGroup]="form">
+        <div class="col-12">
+          <label class="form-label" for="pfN">Full name</label>
+          <input class="form-control" id="pfN" formControlName="fullName">
+        </div>
+
+        <div [class]="half">
+          <label class="form-label" for="pfE">Email</label>
+          <input class="form-control" id="pfE" [value]="user()?.email ?? ''" disabled>
+          <div class="form-text">Only an admin can change your email.</div>
+        </div>
+
+        <div [class]="half">
+          <label class="form-label" for="pfP">Phone</label>
+          <input class="form-control" id="pfP" formControlName="phoneNumber">
+        </div>
+
+        @if (user()?.role === 'Driver') {
+          <div [class]="half">
+            <label class="form-label" for="pfL">Licence number</label>
+            <input class="form-control rs-mono" id="pfL" formControlName="licenceNumber">
+          </div>
+
+          <div [class]="half">
+            <label class="form-label" for="pfX">Licence expiry</label>
+            <input class="form-control" id="pfX" type="date" formControlName="licenceExpiry">
+
+            @if (licenceDays() <= 60) {
+              <div class="rs-err" style="color:var(--rs-warning)">
+                <rs-icon name="triangle-alert" />
+                Expires in
+                <span>{{ licenceDays() > 0 ? licenceDays() : 0 }}</span>
+                days — renew soon.
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="d-flex justify-content-end mt-3">
+        <button class="btn btn-primary" (click)="save()">
+          <rs-icon name="check" />Save profile
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt-3">
+    <div class="rs-card-h">
+      <h3><rs-icon name="lock" />Password</h3>
+    </div>
+
+    <div class="card-body">
+      <div class="row g-3" [formGroup]="password">
+        <div class="col-12">
+          <label class="form-label" for="pw0">Current password</label>
+          <input class="form-control" type="password" id="pw0" formControlName="current">
+        </div>
+
+        <div [class]="half">
+          <label class="form-label" for="pw1">New password</label>
+          <input class="form-control" type="password" id="pw1" formControlName="next">
+        </div>
+
+        <div [class]="half">
+          <label class="form-label" for="pw2">Confirm</label>
+          <input class="form-control" type="password" id="pw2" formControlName="confirm">
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-end mt-3">
+        <button class="btn btn-outline-secondary" (click)="changePassword()">
+          Update password
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (phone) {
+    <button type="button" class="btn btn-outline-secondary w-100 mt-3"
+      (click)="auth.logout()">
+      <rs-icon name="log-out" />Sign out
+    </button>
+  }
+</div>
