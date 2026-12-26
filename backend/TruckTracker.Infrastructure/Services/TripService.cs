@@ -135,7 +135,17 @@ public class TripService(
         if (trip.TruckId is null || trip.DriverId is null)
             throw new BadRequestException("Assign a truck and a driver first.");
 
-        await EnsureFreeAsync(trip.TruckId.Value, trip.DriverId.Value, trip.Id);
+        var truck = await trips.GetTruckAsync(trip.TruckId.Value)
+            ?? throw new NotFoundException($"Truck {trip.TruckId} was not found.");
+        if (truck.Status != TruckStatus.Available)
+            throw new BadRequestException($"Truck {truck.PlateNumber} is {truck.Status}, not Available.");
+
+        var driver = await trips.GetDriverAsync(trip.DriverId.Value)
+            ?? throw new NotFoundException($"User {trip.DriverId} was not found.");
+        if (!driver.IsActive)
+            throw new BadRequestException($"{driver.FullName}'s account is deactivated.");
+
+        await EnsureFreeAsync(truck.Id, driver.Id, trip.Id);
 
         trip.Status = TripStatus.Dispatched;
         await trips.UpdateAsync(trip);

@@ -1,1 +1,113 @@
-<p>trip-create works!</p>
+<a class="rs-back" routerLink="/trips"><rs-icon name="arrow-left" />All trips</a>
+<div class="rs-page-head">
+  <div class="rs-t">
+    <div class="rs-eyebrow">Dispatch · Trips</div>
+    <h1>Plan a new trip</h1>
+    <p>New trips start as Planned. Assign a truck and driver after saving.</p>
+  </div>
+  <div class="rs-actions">
+    <a class="btn btn-outline-secondary" routerLink="/trips">Cancel</a>
+    <button class="btn btn-primary" (click)="save()" [disabled]="saving()"><rs-icon name="check" />Create trip</button>
+  </div>
+</div>
+
+<div class="rs-g-main">
+  <form class="vstack gap-3" [formGroup]="form">
+    <div class="card">
+      <div class="rs-card-h"><h3><rs-icon name="building-2" />Customer</h3></div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label" for="ntCust">Customer *</label>
+            <select class="form-select" id="ntCust" formControlName="customerId" [class.is-invalid]="bad('customerId')" (change)="customerChanged()">
+              <option value="">Choose a customer…</option>
+              @for (c of customers(); track c.id) {
+                <option [value]="c.id">{{ c.name }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="ntPhone">Phone *</label>
+            <input class="form-control" id="ntPhone" type="tel" placeholder="+962 6 …" formControlName="customerPhone" [class.is-invalid]="bad('customerPhone')">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="ntEmail">Email *</label>
+            <input class="form-control" id="ntEmail" type="email" placeholder="orders@company.jo" formControlName="customerEmail" [class.is-invalid]="bad('customerEmail')">
+            <div class="form-text">The tracking link is emailed here when the trip starts.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="rs-card-h"><h3><rs-icon name="calendar-clock" />Schedule</h3></div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label" for="ntRef">Reference *</label>
+            <input class="form-control rs-mono" id="ntRef" maxlength="30" formControlName="reference" [class.is-invalid]="bad('reference')">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="ntStart">Planned start *</label>
+            <input class="form-control" id="ntStart" type="datetime-local" formControlName="plannedStart" [class.is-invalid]="bad('plannedStart')">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="ntEta">Expected arrival *</label>
+            <input class="form-control" id="ntEta" type="datetime-local" formControlName="expectedArrival" [class.is-invalid]="bad('expectedArrival') || lateArrival()">
+          </div>
+        </div>
+        <div class="mt-2">
+          @for (e of errors(); track $index) {
+            <div class="rs-err" role="alert"><rs-icon name="circle-alert" />{{ e }}</div>
+          }
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <div class="card">
+    <div class="rs-card-h">
+      <h3><rs-icon name="list-ordered" />Stops</h3>
+      <span class="rs-small rs-muted">@if (stops().length) { {{ stops().length }} stop{{ stops().length > 1 ? 's' : '' }} }</span>
+    </div>
+    <div class="card-body">
+      <p class="rs-small rs-muted">Add this customer's delivery zones and warehouses in the order the truck should visit them. Drag or use the arrows to reorder.</p>
+      <div class="d-flex gap-2 mb-3">
+        <select class="form-select" aria-label="Zone to add" #zone>
+          <option value="">Choose a zone…</option>
+          @if (deliveryZones().length) {
+            <optgroup label="Delivery (this customer)">
+              @for (z of deliveryZones(); track z.id) {
+                <option [value]="z.id">{{ z.name }}</option>
+              }
+            </optgroup>
+          }
+          @if (warehouses().length) {
+            <optgroup label="Warehouse">
+              @for (z of warehouses(); track z.id) {
+                <option [value]="z.id">{{ z.name }}</option>
+              }
+            </optgroup>
+          }
+        </select>
+        <button type="button" class="btn btn-outline-secondary" (click)="add(zone)"><rs-icon name="plus" />Add</button>
+      </div>
+      <div id="ntStops">
+        @for (z of stops(); track $index) {
+          <div class="rs-stop-row" draggable="true" [class.rs-drag]="dragging() === $index" [class.rs-over]="over() === $index"
+               (dragstart)="dragStart($index)" (dragend)="dragEnd()" (dragover)="dragOver($event, $index)"
+               (dragleave)="over.set(null)" (drop)="drop($event, $index)">
+            <span class="rs-grip" aria-hidden="true"><rs-icon name="grip-vertical" /></span>
+            <span class="rs-n">{{ $index + 1 }}</span>
+            <div class="rs-nm"><b style="font-size:14px">{{ z.name }}</b><div><rs-status [value]="z.type" /></div></div>
+            <button type="button" class="rs-icon-btn rs-sm" [disabled]="$first" (click)="move($index, $index - 1)" aria-label="Move up"><rs-icon name="chevron-up" /></button>
+            <button type="button" class="rs-icon-btn rs-sm" [disabled]="$last" (click)="move($index, $index + 1)" aria-label="Move down"><rs-icon name="chevron-down" /></button>
+            <button type="button" class="rs-icon-btn rs-sm" style="color:var(--rs-danger)" (click)="remove($index)" aria-label="Remove stop"><rs-icon name="trash-2" /></button>
+          </div>
+        } @empty {
+          <rs-empty icon="map-pin-plus" title="No stops yet"><p class="rs-small mb-0">A trip needs at least one Delivery stop.</p></rs-empty>
+        }
+      </div>
+      <div class="rs-map mt-3" #map style="height:260px"></div>
+    </div>
+  </div>
+</div>
