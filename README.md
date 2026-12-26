@@ -674,7 +674,7 @@ The seeder runs when the database is created (step 5 above) and loads: **1 Admin
 | --- | --- | --- |
 | Admin | `admin@trucktrack.local` | `Admin@123` |
 | Dispatcher | `sara.dispatcher@trucktrack.local`, `omar.dispatcher@trucktrack.local` | `Demo@123` |
-| Driver | `ahmad.driver@`, `yazan.driver@`, `khaled.driver@`, `mahmoud.driver@`, `fadi.driver@`, `rami.driver@` + `trucktrack.local` | `Demo@123` |
+| Driver | `ahmad.driver@trucktrack.local`, `yazan.driver@trucktrack.local`, `khaled.driver@trucktrack.local`, `mahmoud.driver@trucktrack.local`, `fadi.driver@trucktrack.local`, `rami.driver@trucktrack.local` | `Demo@123` |
 
 > These are demo accounts for local development only.
 
