@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Observable, Subject, debounceTime } from 'rxjs';
+import { Observable, Subject, debounceTime, finalize } from 'rxjs';
 import { apiErrors } from '../../Core/api';
 import { CustomerQuery, CustomerService } from '../../Core/Services/customer-service';
 import { LookupService } from '../../Core/Services/lookup-service';
@@ -39,6 +39,7 @@ export class Customers {
   readonly editing = signal<Customer | null>(null);
   readonly errors = signal<string[]>([]);
   readonly search$ = new Subject<string>();
+  readonly saving = signal(false);
 
   readonly form = inject(FormBuilder).nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(150)]],
@@ -72,6 +73,7 @@ export class Customers {
   }
 
   save(): void {
+    if (this.saving()) return;
     const c = this.form.controls;
     const errors: string[] = [];
 
@@ -90,7 +92,9 @@ export class Customers {
       ? this.service.update(current.id, value)
       : this.service.create(value);
 
-    request.subscribe({
+    this.saving.set(true);
+
+    request.pipe(finalize(() => this.saving.set(false))).subscribe({
       next: () => this.finish(current ? 'Customer updated' : 'Customer added', value.name),
       error: e => this.errors.set(apiErrors(e)),
     });
@@ -100,7 +104,15 @@ export class Customers {
     const current = this.editing()!;
 
     this.service.delete(current.id).subscribe({
-      next: () => this.finish('Customer deleted', current.name, 'warn'),
+      next: () => {
+        const result = this.result();
+
+        if (result?.items.length === 1 && this.query().page > 1) {
+          this.query.update(q => ({ ...q, page: q.page - 1 }));
+        }
+
+        this.finish('Customer deleted', current.name, 'warn');
+      },
       error: e => this.toast.show('Cannot delete', apiErrors(e)[0], 'err'),
     });
   }
