@@ -1,8 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import * as L from 'leaflet';
 import { Subscription } from 'rxjs';
+import { createMap } from '../../../Core/map';
 import { LookupService } from '../../../Core/Services/lookup-service';
 import { ToastService } from '../../../Core/Services/toast-service';
 import { EMPTY_QUERY, TripService } from '../../../Core/Services/trip-service';
@@ -24,10 +26,13 @@ function localInput(time: number): string {
   templateUrl: './trip-create.html',
   styleUrl: './trip-create.css',
 })
-export class TripCreate {
+export class TripCreate implements OnDestroy {
   private lookup = inject(LookupService);
   private trips = inject(TripService);
   private toast = inject(ToastService);
+  private mapBox = viewChild.required<ElementRef<HTMLElement>>('map');
+  private map?: L.Map;
+  private layer = L.layerGroup();
   private zonesRequest?: Subscription;
   private dragged: number | null = null;
 
@@ -59,6 +64,17 @@ export class TripCreate {
         this.form.controls.reference.setValue(last[1] + (Number(last[2]) + 1));
       }
     });
+
+    afterNextRender(() => {
+      this.map = createMap(this.mapBox().nativeElement);
+      this.map.scrollWheelZoom.disable();
+      this.layer.addTo(this.map);
+      this.draw();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.map?.remove();
   }
 
   customerChanged(): void {
@@ -73,6 +89,7 @@ export class TripCreate {
     if (customer) {
       this.zonesRequest = this.lookup.customerZones(id).subscribe((zones) => this.deliveryZones.set(zones));
     }
+    this.draw();
   }
 
   add(select: HTMLSelectElement): void {
@@ -85,10 +102,12 @@ export class TripCreate {
     }
     this.stops.update((list) => [...list, zone]);
     select.value = '';
+    this.draw();
   }
 
   remove(index: number): void {
     this.stops.update((list) => list.filter((_, i) => i !== index));
+    this.draw();
   }
 
   move(from: number, to: number): void {
@@ -97,6 +116,7 @@ export class TripCreate {
     const [zone] = list.splice(from, 1);
     list.splice(to, 0, zone);
     this.stops.set(list);
+    this.draw();
   }
 
   dragStart(index: number): void {
@@ -119,5 +139,26 @@ export class TripCreate {
   dragEnd(): void {
     this.dragging.set(null);
     this.over.set(null);
+  }
+
+  private draw(): void {
+    if (!this.map) return;
+    this.layer.clearLayers();
+    const points: L.LatLngTuple[] = [];
+    this.stops().forEach((z, i) => {
+      points.push([z.latitude, z.longitude]);
+      const icon = L.divIcon({
+        className: '',
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+        html: `<div class="rs-stop-mk status-${z.type.toLowerCase()}">${i + 1}</div>`,
+      });
+      L.marker([z.latitude, z.longitude], { icon }).bindTooltip(z.name.replace(/[<>&]/g, '')).addTo(this.layer);
+    });
+    if (points.length > 1) {
+      const color = getComputedStyle(document.documentElement).getPropertyValue('--rs-accent').trim();
+      L.polyline(points, { color, weight: 3, dashArray: '7 7' }).addTo(this.layer);
+    }
+    if (points.length) this.map.fitBounds(L.latLngBounds(points).pad(0.3), { maxZoom: 13 });
   }
 }
