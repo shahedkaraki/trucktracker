@@ -29,11 +29,14 @@ export class TripCreate {
   private trips = inject(TripService);
   private toast = inject(ToastService);
   private zonesRequest?: Subscription;
+  private dragged: number | null = null;
 
   readonly customers = toSignal(this.lookup.activeCustomers(), { initialValue: [] });
   readonly warehouses = toSignal(this.lookup.warehouses(), { initialValue: [] });
   readonly deliveryZones = signal<Zone[]>([]);
   readonly stops = signal<Zone[]>([]);
+  readonly dragging = signal<number | null>(null);
+  readonly over = signal<number | null>(null);
   readonly form = inject(FormBuilder).nonNullable.group({
     customerId: ['', Validators.required],
     customerPhone: ['', [Validators.required, Validators.pattern(/^\+?[0-9 -]{7,20}$/)]],
@@ -94,5 +97,27 @@ export class TripCreate {
     const [zone] = list.splice(from, 1);
     list.splice(to, 0, zone);
     this.stops.set(list);
+  }
+
+  dragStart(index: number): void {
+    this.dragged = index;
+    this.dragging.set(index);
+  }
+
+  dragOver(event: DragEvent, index: number): void {
+    event.preventDefault(); // without this the browser does not allow the drop
+    this.over.set(index);
+  }
+
+  drop(event: DragEvent, index: number): void {
+    event.preventDefault();
+    this.over.set(null);
+    if (this.dragged !== null) this.move(this.dragged, index);
+    this.dragged = null;
+  }
+
+  dragEnd(): void {
+    this.dragging.set(null);
+    this.over.set(null);
   }
 }

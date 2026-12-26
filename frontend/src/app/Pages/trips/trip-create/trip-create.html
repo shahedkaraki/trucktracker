@@ -64,7 +64,7 @@
       <span class="rs-small rs-muted">@if (stops().length) { {{ stops().length }} stop{{ stops().length > 1 ? 's' : '' }} }</span>
     </div>
     <div class="card-body">
-      <p class="rs-small rs-muted">Add this customer's delivery zones and warehouses in the order the truck should visit them. Use the arrows to reorder.</p>
+      <p class="rs-small rs-muted">Add this customer's delivery zones and warehouses in the order the truck should visit them. Drag or use the arrows to reorder.</p>
       <div class="d-flex gap-2 mb-3">
         <select class="form-select" aria-label="Zone to add" #zone>
           <option value="">Choose a zone…</option>
@@ -87,7 +87,10 @@
       </div>
       <div id="ntStops">
         @for (z of stops(); track $index) {
-          <div class="rs-stop-row">
+          <div class="rs-stop-row" draggable="true" [class.rs-drag]="dragging() === $index" [class.rs-over]="over() === $index"
+               (dragstart)="dragStart($index)" (dragend)="dragEnd()" (dragover)="dragOver($event, $index)"
+               (dragleave)="over.set(null)" (drop)="drop($event, $index)">
+            <span class="rs-grip" aria-hidden="true"><rs-icon name="grip-vertical" /></span>
             <span class="rs-n">{{ $index + 1 }}</span>
             <div class="rs-nm"><b style="font-size:14px">{{ z.name }}</b><div><rs-status [value]="z.type" /></div></div>
             <button type="button" class="rs-icon-btn rs-sm" [disabled]="$first" (click)="move($index, $index - 1)" aria-label="Move up"><rs-icon name="chevron-up" /></button>
