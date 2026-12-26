@@ -1,0 +1,6 @@
+:host ::ng-deep :where(rs-icon) > svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.9;
+  flex: none;
+}

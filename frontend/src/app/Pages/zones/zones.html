@@ -1,1 +1,125 @@
-<p>zones works!</p>
+<div class="rs-page-head">
+  <div class="rs-t">
+    <div class="rs-eyebrow">Places</div>
+    <h1>Zones</h1>
+    <p>
+      Customer delivery points, warehouses and restricted areas.
+      Stops and alerts are measured against these circles.
+    </p>
+  </div>
+
+  <div class="rs-actions">
+    <button class="btn btn-primary" (click)="edit(null)">
+      <rs-icon name="plus" />
+      Add zone
+    </button>
+  </div>
+</div>
+
+<div class="rs-g-split">
+  <div class="card overflow-hidden">
+    <div class="rs-toolbar">
+      <div class="rs-search flex-grow-1" style="max-width: none">
+        <rs-icon name="search" />
+        <input
+          class="form-control"
+          placeholder="Search zones"
+          aria-label="Search zones"
+          (input)="search$.next($any($event.target).value)"
+        >
+      </div>
+
+      <select
+        class="form-select"
+        aria-label="Filter by type"
+        (change)="change({ type: $any($event.target).value })"
+      >
+        <option value="">All types</option>
+        <option value="Delivery">Delivery ({{ counts().Delivery }})</option>
+        <option value="Warehouse">Warehouse ({{ counts().Warehouse }})</option>
+        <option value="Restricted">Restricted ({{ counts().Restricted }})</option>
+      </select>
+
+      <select
+        class="form-select"
+        aria-label="Filter by customer"
+        (change)="change({ customerId: $any($event.target).value })"
+      >
+        <option value="">All customers</option>
+
+        @for (c of customers(); track c.id) {
+          <option
+            [value]="c.id"
+            [selected]="'' + c.id === query().customerId"
+          >
+            {{ c.name }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div style="max-height: 560px; overflow: auto">
+      @for (z of zones(); track z.id) {
+        <div
+          class="rs-truck-row"
+          tabindex="0"
+          (click)="focus(z)"
+        >
+          <span
+            [class]="'rs-al-ic status-' + z.type.toLowerCase()"
+            style="width: 34px; height: 34px"
+          >
+            <rs-icon [name]="icons[z.type].icon" />
+          </span>
+
+          <div class="flex-grow-1" style="min-width: 0">
+            <b>{{ z.name }}</b>
+
+            <div class="rs-small rs-muted">
+              {{ z.customerName ? z.customerName + ' · ' : '' }}
+              {{ z.radiusMeters }} m
+            </div>
+          </div>
+
+          <rs-status [value]="z.type" />
+
+          <button
+            class="rs-icon-btn"
+            (click)="$event.stopPropagation(); edit(z)"
+            [attr.aria-label]="'Edit ' + z.name"
+          >
+            <rs-icon name="pencil" />
+          </button>
+        </div>
+      } @empty {
+        @if (zones()) {
+          <rs-empty
+            icon="map-pin-off"
+            title="No zones match"
+          />
+        }
+      }
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-body p-2">
+        <div
+          class="rs-map border-0"
+          #map
+          style="height: 560px"
+        ></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (formOpen()) {
+  <app-zone-form
+    [zone]="selected()"
+    [customers]="customers()"
+    (saved)="saved()"
+    (closed)="formOpen.set(false)"
+  />
+}

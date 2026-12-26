@@ -1,0 +1,13 @@
+:host ::ng-deep :where(rs-icon) > svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.9;
+  flex: none;
+}
+
+:host ::ng-deep .rs-search > rs-icon > svg {
+  position: absolute;
+  left: 13px;
+  top: 11px;
+  color: var(--rs-faint);
+}

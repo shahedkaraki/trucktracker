@@ -1,0 +1,122 @@
+<rs-modal
+  [drawer]="true"
+  [title]="zone() ? 'Edit zone' : 'Add zone'"
+  subtitle="Click the map to place the centre. The circle shows the radius."
+  (closed)="closed.emit()"
+>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label" for="zfN">Name *</label>
+      <input
+        class="form-control"
+        id="zfN"
+        maxlength="100"
+        placeholder="e.g. Sweifieh - AL-Wakalat St"
+        [class.is-invalid]="nameMissing()"
+        [value]="name()"
+        (input)="name.set($any($event.target).value)"
+      >
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label" for="zfT">Type *</label>
+      <select
+        class="form-select"
+        id="zfT"
+        [disabled]="!!zone()"
+        (change)="type.set($any($event.target).value); paint()"
+      >
+        <option value="Delivery" [selected]="type() === 'Delivery'">Delivery</option>
+        <option value="Warehouse" [selected]="type() === 'Warehouse'">Warehouse</option>
+        <option value="Restricted" [selected]="type() === 'Restricted'">Restricted</option>
+      </select>
+    </div>
+  </div>
+
+  @if (type() === 'Delivery') {
+    <div class="mt-3">
+      <label class="form-label" for="zfC1">Customer *</label>
+      <select
+        class="form-select"
+        id="zfC1"
+        [disabled]="!!zone()"
+        (change)="customerId.set(+$any($event.target).value)"
+      >
+        @for (c of customers(); track c.id) {
+          <option [value]="c.id" [selected]="c.id === customerId()">
+            {{ c.name }}
+          </option>
+        }
+      </select>
+    </div>
+  }
+
+  <div class="rs-map mt-3" #map style="height: 380px; cursor: crosshair"></div>
+
+  <div class="row g-3 mt-1">
+    <div class="col-md-6">
+      <div class="form-label">Centre</div>
+      <div
+        class="form-control rs-mono d-flex align-items-center gap-2"
+        style="background: var(--rs-surface-2)"
+      >
+        <rs-icon name="crosshair" />
+        <span>{{ centreText() }}</span>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label" for="zfR">
+        Radius • <b>{{ radius() }}</b> m
+      </label>
+      <input
+        type="range"
+        class="form-range"
+        id="zfR"
+        min="50"
+        max="3000"
+        step="25"
+        style="height: 42px"
+        [value]="radius()"
+        (input)="radius.set(+$any($event.target).value); paint()"
+      >
+    </div>
+  </div>
+
+  @for (e of errors(); track e) {
+    <div class="rs-err" role="alert">
+      <rs-icon name="circle-alert" />
+      {{ e }}
+    </div>
+  }
+
+  <div footer class="d-flex justify-content-end gap-2 w-100">
+    @if (zone()) {
+      <button
+        type="button"
+        class="btn btn-outline-danger me-auto"
+        (click)="remove()"
+      >
+        <rs-icon name="trash-2" />
+        Delete
+      </button>
+    }
+
+    <button
+      type="button"
+      class="btn btn-outline-secondary"
+      (click)="closed.emit()"
+    >
+      Cancel
+    </button>
+
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="save()"
+    >
+      <rs-icon name="check" />
+      {{ zone() ? 'Save changes' : 'Add zone' }}
+    </button>
+  </div>
+</rs-modal>
