@@ -1,4 +1,4 @@
-import { Service, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
 export interface Toast {
   id: number;
@@ -7,7 +7,9 @@ export interface Toast {
   kind: 'ok' | 'warn' | 'err';
 }
 
-@Service()
+@Injectable({
+  providedIn: 'root'
+})
 export class ToastService {
   readonly toasts = signal<Toast[]>([]);
   private nextId = 0;

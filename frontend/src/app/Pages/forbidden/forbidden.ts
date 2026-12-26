@@ -1,9 +1,14 @@
-import { Component } from "@angular/core";
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '../../Core/Services/auth-service';
+import { Icon } from '../../Shared/Components/icon/icon';
 
 @Component({
-  imports: [],
-  selector: "app-forbidden",
-  styleUrl: "./forbidden.css",
-  templateUrl: "./forbidden.html",
+  selector: 'app-forbidden',
+  imports: [RouterLink, Icon],
+  templateUrl: './forbidden.html',
+  styleUrl: './forbidden.css',
 })
-export class Forbidden {}
+export class Forbidden {
+  readonly auth = inject(AuthService);
+}
