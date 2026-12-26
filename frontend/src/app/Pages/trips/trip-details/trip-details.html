@@ -183,7 +183,7 @@
 
   @if (assigning()) { <app-assign-dialog [trip]="d.trip" (saved)="assigned($event)" (closed)="assigning.set(false)" /> }
   @if (cancelling()) {
-    <div class="modal d-block" tabindex="-1" aria-labelledby="cancelModalLabel" (click)="$event.target === $event.currentTarget && cancelling.set(false)">
+    <div class="modal d-block" tabindex="-1" aria-labelledby="cancelModalLabel" (click)="backdropClick($event)">
       <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">
           <div class="modal-header">

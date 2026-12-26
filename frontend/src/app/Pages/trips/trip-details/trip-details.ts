@@ -134,6 +134,11 @@ export class TripDetailsPage implements OnChanges, OnDestroy {
     this.cancelling.set(true);
   }
 
+  // returns nothing on purpose, so clicks inside the window are not cancelled
+  backdropClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) this.cancelling.set(false);
+  }
+
   cancel(reason: string): void {
     if (!reason.trim()) return this.error.set('A reason is required.');
     this.cancelling.set(false);

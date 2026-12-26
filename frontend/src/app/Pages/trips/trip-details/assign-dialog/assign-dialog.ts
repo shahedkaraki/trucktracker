@@ -65,6 +65,12 @@ export class AssignDialog implements OnInit {
     ]).subscribe(([a, b]) => this.active.set([...a.items, ...b.items]));
   }
 
+  // returns nothing on purpose: a template expression that gives false cancels the click,
+  // and then the radio buttons inside the window cannot be selected
+  backdropClick(event: MouseEvent): void {
+    if (event.target === event.currentTarget) this.closed.emit();
+  }
+
   save(): void {
     if (this.saving()) return;
     if (!this.truckId() || !this.driverId()) {
