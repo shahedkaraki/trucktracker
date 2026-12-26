@@ -15,12 +15,13 @@ import { EmptyState } from '../../../Shared/Components/empty-state/empty-state';
 import { Icon } from '../../../Shared/Components/icon/icon';
 import { STATUS, StatusBadge } from '../../../Shared/Components/status-badge/status-badge';
 import { TripDatePipe } from '../trip-date-pipe';
+import { AssignDialog } from './assign-dialog/assign-dialog';
 import { TripReplayPlayer } from './trip-replay/trip-replay';
 const ALERT_DOT = { Speeding: '#E0601C', RestrictedZone: '#C0266A' };
 
 @Component({
   selector: 'app-trip-details',
-  imports: [DatePipe, RouterLink, Icon, StatusBadge, EmptyState, TripDatePipe, TripReplayPlayer],
+  imports: [DatePipe, RouterLink, Icon, StatusBadge, EmptyState, TripDatePipe, TripReplayPlayer, AssignDialog],
   templateUrl: './trip-details.html',
   styleUrl: './trip-details.css',
 })
@@ -40,6 +41,7 @@ export class TripDetailsPage implements OnChanges, OnDestroy {
   readonly notFound = signal(false);
   readonly truck = signal<Truck | null>(null);
   private alertInfo = signal<Alert[]>([]);
+  readonly assigning = signal(false);
 
   readonly trip = computed(() => this.details()?.trip ?? null);
   readonly step = computed(() => this.flow.indexOf(this.trip()?.status ?? ''));
@@ -84,11 +86,18 @@ export class TripDetailsPage implements OnChanges, OnDestroy {
     this.details.set(null);
     this.notFound.set(false);
     this.truck.set(null);
+    this.assigning.set(false);
     this.load();
   }
 
   ngOnDestroy(): void {
     this.map?.remove();
+  }
+
+  assigned(summary: string): void {
+    this.assigning.set(false);
+    this.toast.show('Assignment saved', summary);
+    this.load();
   }
 
   copy(): void {

@@ -1,0 +1,51 @@
+<div class="modal d-block" tabindex="-1" aria-labelledby="assignModalLabel" (click)="$event.target === $event.currentTarget && closed.emit()">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="flex-grow-1"><h2 class="modal-title" id="assignModalLabel">Assign truck and driver</h2><p class="modal-sub">{{ trip().reference }} · {{ trip().plannedStart | tripDate }} → {{ trip().expectedArrival | tripDate }}</p></div>
+        <button type="button" class="rs-icon-btn" (click)="closed.emit()" aria-label="Close"><rs-icon name="x" /></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="form-label">Truck</div>
+            <div>
+              @for (row of truckRows(); track row.truck.id) {
+                <label class="rs-pick" [class.rs-dis]="row.why" [class.active]="truckId() === row.truck.id">
+                  <input type="radio" name="pt" [disabled]="!!row.why" [checked]="truckId() === row.truck.id" (change)="truckId.set(row.truck.id)">
+                  <span class="rs-thumb"><img class="rs-truck-photo" [src]="row.truck.photoUrl ? mediaUrl(row.truck.photoUrl) : 'assets/img/trucks/truck-1.svg'" alt=""></span>
+                  <div class="flex-grow-1" style="min-width:0"><span class="rs-plate rs-sm">{{ row.truck.plateNumber.replace('JO-', '') }}</span><div class="rs-small rs-muted">{{ row.truck.model }} · {{ row.truck.capacityTons }} t</div></div>
+                  @if (row.why) { <span class="rs-small rs-faint text-end">{{ row.why }}</span> } @else { <rs-status [value]="row.truck.status" /> }
+                </label>
+              }
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-label">Driver</div>
+            <div>
+              @for (row of driverRows(); track row.driver.id) {
+                <label class="rs-pick" [class.rs-dis]="row.why" [class.active]="driverId() === row.driver.id">
+                  <input type="radio" name="pd" [disabled]="!!row.why" [checked]="driverId() === row.driver.id" (change)="driverId.set(row.driver.id)">
+                  <span class="rs-avatar rs-sm" [style.background]="row.color">{{ row.initials }}</span>
+                  <div class="flex-grow-1" style="min-width:0"><b style="font-size:14px">{{ row.driver.fullName }}</b></div>
+                  @if (row.why) {
+                    <span class="rs-small rs-faint text-end">{{ row.why }}</span>
+                  } @else {
+                    <span class="rs-status status-available"><rs-icon name="circle-check" />Free</span>
+                  }
+                </label>
+              }
+            </div>
+          </div>
+        </div>
+        <p class="form-text mt-2 mb-0">A truck or driver cannot be on two trips that are Dispatched or In Transit at the same time (the API returns 409).</p>
+        @if (error()) { <div class="rs-err mt-2" role="alert"><rs-icon name="circle-alert" />{{ error() }}</div> }
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="closed.emit()">Cancel</button>
+        <button type="button" class="btn btn-primary" (click)="save()" [disabled]="saving()"><rs-icon name="check" />Save assignment</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade show"></div>

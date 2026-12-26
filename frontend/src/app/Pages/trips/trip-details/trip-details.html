@@ -12,6 +12,17 @@
       </h1>
       <p>{{ d.trip.customerName }} · {{ d.trip.stops.length }} stops</p>
     </div>
+    <div class="rs-actions">
+      @switch (d.trip.status) {
+        @case ('Planned') {
+          <button class="btn btn-outline-secondary" (click)="assigning.set(true)"><rs-icon name="user-cog" />{{ d.trip.truckId ? 'Reassign' : 'Assign truck & driver' }}</button>
+        }
+        @case ('InTransit') {
+          <a class="btn btn-outline-secondary" [href]="'/track/' + d.trip.trackingToken" target="_blank"><rs-icon name="external-link" />Customer view</a>
+          <a class="btn btn-primary" routerLink="/live-map"><rs-icon name="map" />Follow on live map</a>
+        }
+      }
+    </div>
   </div>
 
   <div class="card mb-3">
@@ -123,6 +134,7 @@
           } @else {
             <rs-empty class="d-block" icon="user-plus" title="Not assigned yet">
               <p class="rs-small">Pick an available truck and an active driver.</p>
+              @if (d.trip.status === 'Planned') { <button class="btn btn-sm btn-primary" (click)="assigning.set(true)">Assign now</button> }
             </rs-empty>
           }
         </div>
@@ -157,4 +169,6 @@
       </div>
     </div>
   </div>
+
+  @if (assigning()) { <app-assign-dialog [trip]="d.trip" (saved)="assigned($event)" (closed)="assigning.set(false)" /> }
 }
