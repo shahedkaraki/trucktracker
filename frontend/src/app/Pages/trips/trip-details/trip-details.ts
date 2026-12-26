@@ -2,7 +2,8 @@ import { DatePipe } from '@angular/common';
 import { Component, ElementRef, OnChanges, OnDestroy, computed, inject, input, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import * as L from 'leaflet';
-import { mediaUrl } from '../../../Core/api';
+import { Observable, finalize } from 'rxjs';
+import { apiErrors, mediaUrl } from '../../../Core/api';
 import { createMap, zoneCircle } from '../../../Core/map';
 import { AlertService } from '../../../Core/Services/alert-service';
 import { LookupService } from '../../../Core/Services/lookup-service';
@@ -24,6 +25,7 @@ const ALERT_DOT = { Speeding: '#E0601C', RestrictedZone: '#C0266A' };
   imports: [DatePipe, RouterLink, Icon, StatusBadge, EmptyState, TripDatePipe, TripReplayPlayer, AssignDialog],
   templateUrl: './trip-details.html',
   styleUrl: './trip-details.css',
+  host: { '(document:keydown.escape)': 'cancelling.set(false)' },
 })
 export class TripDetailsPage implements OnChanges, OnDestroy {
   private service = inject(TripDetailsService);
@@ -42,6 +44,9 @@ export class TripDetailsPage implements OnChanges, OnDestroy {
   readonly truck = signal<Truck | null>(null);
   private alertInfo = signal<Alert[]>([]);
   readonly assigning = signal(false);
+  readonly cancelling = signal(false);
+  readonly busy = signal(false);
+  readonly error = signal('');
 
   readonly trip = computed(() => this.details()?.trip ?? null);
   readonly step = computed(() => this.flow.indexOf(this.trip()?.status ?? ''));
@@ -87,11 +92,35 @@ export class TripDetailsPage implements OnChanges, OnDestroy {
     this.notFound.set(false);
     this.truck.set(null);
     this.assigning.set(false);
+    this.cancelling.set(false);
     this.load();
   }
 
   ngOnDestroy(): void {
     this.map?.remove();
+  }
+
+  dispatch(): void {
+    const driver = this.details()?.driverName;
+    this.run(this.service.dispatch(Number(this.id())), () => this.toast.show('Trip dispatched', `${driver} has been notified.`));
+  }
+
+  close(): void {
+    const plate = this.details()?.truckPlate ?? '';
+    this.run(this.service.close(Number(this.id())), () =>
+      this.toast.show('Trip closed', `${plate} is Available again. Tracking link expires in 24 h.`));
+  }
+
+  askCancel(): void {
+    this.error.set('');
+    this.cancelling.set(true);
+  }
+
+  cancel(reason: string): void {
+    if (!reason.trim()) return this.error.set('A reason is required.');
+    this.cancelling.set(false);
+    const reference = this.trip()?.reference ?? '';
+    this.run(this.service.cancel(Number(this.id()), reason.trim()), () => this.toast.show('Trip cancelled', reference, 'warn'));
   }
 
   assigned(summary: string): void {
@@ -102,6 +131,21 @@ export class TripDetailsPage implements OnChanges, OnDestroy {
 
   copy(): void {
     navigator.clipboard.writeText(this.trackingLink()).then(() => this.toast.show('Copied to clipboard'));
+  }
+
+  private run(request: Observable<unknown>, done: () => void): void {
+    if (this.busy()) return; // a double click must not send the action twice
+    this.busy.set(true);
+    request.pipe(finalize(() => this.busy.set(false))).subscribe({
+      next: () => {
+        done();
+        this.load();
+      },
+      error: (e) => {
+        this.toast.show('Not done', apiErrors(e)[0], 'err');
+        this.load(); // the trip may have changed in the meantime
+      },
+    });
   }
 
   private load(): void {

@@ -16,10 +16,18 @@
       @switch (d.trip.status) {
         @case ('Planned') {
           <button class="btn btn-outline-secondary" (click)="assigning.set(true)"><rs-icon name="user-cog" />{{ d.trip.truckId ? 'Reassign' : 'Assign truck & driver' }}</button>
+          <button class="btn btn-outline-danger" (click)="askCancel()" [disabled]="busy()"><rs-icon name="circle-x" />Cancel trip</button>
+          <button class="btn btn-primary" [disabled]="busy() || !d.trip.truckId || !d.trip.driverId" [title]="d.trip.truckId && d.trip.driverId ? '' : 'Assign a truck and driver first'" (click)="dispatch()"><rs-icon name="send" />Dispatch</button>
+        }
+        @case ('Dispatched') {
+          <button class="btn btn-outline-danger" (click)="askCancel()" [disabled]="busy()"><rs-icon name="circle-x" />Cancel trip</button>
         }
         @case ('InTransit') {
           <a class="btn btn-outline-secondary" [href]="'/track/' + d.trip.trackingToken" target="_blank"><rs-icon name="external-link" />Customer view</a>
           <a class="btn btn-primary" routerLink="/live-map"><rs-icon name="map" />Follow on live map</a>
+        }
+        @case ('Delivered') {
+          <button class="btn btn-primary" (click)="close()" [disabled]="busy()"><rs-icon name="flag" />Close trip</button>
         }
       }
     </div>
@@ -171,4 +179,26 @@
   </div>
 
   @if (assigning()) { <app-assign-dialog [trip]="d.trip" (saved)="assigned($event)" (closed)="assigning.set(false)" /> }
+  @if (cancelling()) {
+    <div class="modal d-block" tabindex="-1" aria-labelledby="cancelModalLabel" (click)="$event.target === $event.currentTarget && cancelling.set(false)">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div class="flex-grow-1"><h2 class="modal-title" id="cancelModalLabel"><span>Cancel {{ d.trip.reference }}?</span></h2><p class="modal-sub">Cancelled is final. The driver will be notified.</p></div>
+            <button type="button" class="rs-icon-btn" (click)="cancelling.set(false)" aria-label="Close"><rs-icon name="x" /></button>
+          </div>
+          <div class="modal-body">
+            <label class="form-label" for="cnR">Reason <span class="text-danger">*</span></label>
+            <textarea class="form-control" id="cnR" placeholder="Why is this trip cancelled?" maxlength="500" [class.is-invalid]="error()" #reason></textarea>
+            <div>@if (error()) { <div class="rs-err" role="alert"><rs-icon name="circle-alert" />{{ error() }}</div> }</div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="cancelling.set(false)">Keep trip</button>
+            <button type="button" class="btn btn-danger" (click)="cancel(reason.value)"><rs-icon name="circle-x" />Cancel trip</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+  }
 }
