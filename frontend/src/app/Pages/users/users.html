@@ -5,8 +5,8 @@
         <p>Every account is created by an admin. There is no public sign-up.</p>
     </div>
     <div class="rs-actions">
-        <button footer type="button" class="btn btn-primary" [disabled]="saving()" (click)="save()">
-            <rs-icon name="user-plus" />{{ saving() ? 'Creating...' : 'Create account' }}
+        <button type="button" class="btn btn-primary" (click)="create()">
+            <rs-icon name="user-plus" />Create account
         </button>
     </div>
 </div>
@@ -61,7 +61,7 @@
                             [title]="u.id === me ? 'You cannot change your own role' : ''" [value]="u.role"
                             (change)="changeRole(u, $any($event.target).value)">
                             @for (r of roles; track r) {
-                            <option [value]="r">{{ r }}</option>
+                            <option [selected]="r === u.role">{{ r }}</option>
                             }
                         </select>
                     </td>
@@ -198,8 +198,9 @@
         Cancel
     </button>
 
-    <button footer type="button" class="btn btn-primary" (click)="save()">
-        <rs-icon name="user-plus" />Create account
+    <button footer type="button" class="btn btn-primary" [disabled]="saving()" (click)="save()">
+        <rs-icon name="user-plus" />
+        {{ saving() ? 'Creating...' : 'Create account' }}
     </button>
 </rs-modal>
 }

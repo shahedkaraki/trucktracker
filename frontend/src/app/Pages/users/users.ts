@@ -63,8 +63,8 @@ export class Users {
   }
 
   expired(date: string | null): boolean {
-  return !!date && date < new Date().toLocaleDateString('en-CA');
-}
+    return !!date && date < new Date().toLocaleDateString('en-CA');
+  }
 
   create(): void {
     this.errors.set([]);
@@ -83,44 +83,44 @@ export class Users {
   }
 
   save(): void {
-  if (this.saving()) return;
+    if (this.saving()) return;
 
-  const c = this.form.controls;
-  const errors: string[] = [];
+    const c = this.form.controls;
+    const errors: string[] = [];
 
-  if (c.fullName.invalid) errors.push('Full name is required.');
-  if (c.email.invalid) errors.push('Enter a valid email.');
-  if (c.phoneNumber.invalid) errors.push('Phone number must contain 7 to 20 digits.');
+    if (c.fullName.invalid) errors.push('Full name is required.');
+    if (c.email.invalid) errors.push('Enter a valid email.');
+    if (c.phoneNumber.invalid) errors.push('Phone number must contain 7 to 20 digits.');
 
-  this.errors.set(errors);
-  if (errors.length) return;
+    this.errors.set(errors);
+    if (errors.length) return;
 
-  const v = this.form.getRawValue();
-  const role = this.role();
-  const driver = role === 'Driver';
+    const v = this.form.getRawValue();
+    const role = this.role();
+    const driver = role === 'Driver';
 
-  this.saving.set(true);
+    this.saving.set(true);
 
-  this.service
-    .create({
-      ...v,
-      role,
-      licenceNumber: driver ? v.licenceNumber || null : null,
-      licenceExpiry: driver ? v.licenceExpiry || null : null,
-    })
-    .pipe(finalize(() => this.saving.set(false)))
-    .subscribe({
-      next: () => {
-        this.open.set(false);
-        this.toast.show(
-          'Account created',
-          `${v.fullName} · ${role}. Share the temporary password securely.`,
-        );
-        this.load();
-      },
-      error: (e) => this.errors.set(apiErrors(e)),
-    });
-}
+    this.service
+      .create({
+        ...v,
+        role,
+        licenceNumber: driver ? v.licenceNumber || null : null,
+        licenceExpiry: driver ? v.licenceExpiry || null : null,
+      })
+      .pipe(finalize(() => this.saving.set(false)))
+      .subscribe({
+        next: () => {
+          this.open.set(false);
+          this.toast.show(
+            'Account created',
+            `${v.fullName} · ${role}. Share the temporary password securely.`,
+          );
+          this.load();
+        },
+        error: (e) => this.errors.set(apiErrors(e)),
+      });
+  }
   changeRole(user: User, role: string): void {
     this.after(
       this.service.changeRole(user.id, role as Role),
@@ -156,6 +156,7 @@ export class Users {
       },
       error: (e) => {
         this.toast.show('Not changed', apiErrors(e)[0], 'err');
+        this.result.set(null);
         this.load();
       },
     });
