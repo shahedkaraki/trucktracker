@@ -1,1 +1,51 @@
-<p>driver-dashboard works!</p>
+<div class="row g-2">
+  <div class="col-6">
+    <div class="card rs-kpi" style="padding: 14px">
+      <div class="rs-k-top">
+        <span class="rs-k-ic" style="width: 30px; height: 30px">
+          <rs-icon name="route" />
+        </span>
+        Trips this month
+      </div>
+      <div class="rs-k-val" style="font-size: 32px; margin-top: 10px">
+        {{ data()?.tripsThisMonth ?? '-' }}
+      </div>
+      <div class="rs-k-foot">{{ today | date: 'MMMM' }}</div>
+    </div>
+  </div>
+
+  <div class="col-6">
+    <div class="card rs-kpi" style="padding: 14px">
+      <div class="rs-k-top">
+        <span class="rs-k-ic" style="width: 30px; height: 30px">
+          <rs-icon name="timer" />
+        </span>
+        On-time rate
+      </div>
+      <div class="rs-k-val" style="font-size: 32px; margin-top: 10px">
+        @if (data(); as d) {
+          {{ d.onTimeRatePercent | number: '1.0-0' }}<small>%</small>
+        } @else {
+          -
+        }
+      </div>
+      <div class="rs-k-foot">&nbsp;</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-2 mt-1">
+  <div class="col-12">
+    <div class="card rs-kpi" style="padding: 14px">
+      <div class="rs-k-top">
+        <span class="rs-k-ic" style="width: 30px; height: 30px">
+          <rs-icon name="siren" />
+        </span>
+        My alerts this month
+      </div>
+      <div class="rs-k-val" style="font-size: 32px; margin-top: 10px">
+        {{ data()?.alerts ?? '-' }}
+      </div>
+    </div>
+  </div>
+</div>
