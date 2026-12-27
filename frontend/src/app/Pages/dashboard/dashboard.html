@@ -1,1 +1,265 @@
-<p>dashboard works!</p>
+<div class="rs-page-head">
+  <div class="rs-t">
+    <div class="rs-eyebrow">Operations • {{ today }}</div>
+    <h1>{{ greeting }}, {{ name }}</h1>
+
+    <p>
+      @if (kpis(); as k) {
+        {{ k.trucksOnTheRoad }} trucks on the road and
+        {{ k.openAlerts }} open alert{{ k.openAlerts === 1 ? '' : 's' }}
+        need{{ k.openAlerts === 1 ? 's' : '' }} attention.
+      }
+    </p>
+  </div>
+
+  <div class="rs-actions">
+    <a class="btn btn-outline-secondary" routerLink="/live-map">
+      <rs-icon name="map" /> Open Live map
+    </a>
+
+    <a class="btn btn-primary" routerLink="/trips/new">
+      <rs-icon name="plus" /> New trip
+    </a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-6 col-xl-3">
+    <div class="card rs-kpi">
+      <div class="rs-k-top">
+        <span class="rs-k-ic">
+          <rs-icon name="truck" />
+        </span>
+        Trucks on the road
+      </div>
+
+      <div class="rs-k-val">
+        {{ kpis()?.trucksOnTheRoad ?? '-' }}
+        @if (fleet() !== undefined) {
+          <small>/ {{ fleet() }}</small>
+        }
+      </div>
+
+      <div class="rs-k-foot">
+        <rs-icon name="activity" /> Trips in Transit right now
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-3">
+    <div class="card rs-kpi">
+      <div class="rs-k-top">
+        <span class="rs-k-ic">
+          <rs-icon name="calendar-clock" />
+        </span>
+        Trips today
+      </div>
+
+      <div class="rs-k-val">
+        {{ kpis()?.tripsToday ?? '-' }}
+      </div>
+
+      <div class="rs-k-foot">
+        By planned start date
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-3">
+    <div class="card rs-kpi">
+      <div class="rs-k-top">
+        <span class="rs-k-ic">
+          <rs-icon name="timer" />
+        </span>
+        On-time rate
+      </div>
+
+      <div class="rs-k-val">
+        {{ kpis()?.onTimeRatePercent ?? '-' }}<small>%</small>
+      </div>
+
+      <div class="rs-k-foot">
+        <span>Delivered trips • last 30 days</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-3">
+    <div class="card rs-kpi">
+      <div class="rs-k-top">
+        <span class="rs-k-ic">
+          <rs-icon name="siren" />
+        </span>
+        Open alerts
+      </div>
+
+      <div
+        class="rs-k-val"
+        [style.color]="kpis()?.openAlerts ? 'var(--rs-danger)' : null">
+        {{ kpis()?.openAlerts ?? '-' }}
+      </div>
+
+      <div class="rs-k-foot">
+        <a routerLink="/alerts">Review open alerts →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rs-g-main mt-3">
+  <div class="card">
+    <div class="rs-card-h">
+      <h3>
+        <rs-icon name="chart-line" />
+        Trips completed per day
+      </h3>
+
+      <span class="rs-small rs-muted">Last 14 days</span>
+    </div>
+
+    <div class="card-body">
+      <div class="rs-chart-box">
+        <canvas
+          #line
+          aria-label="Line chart of trips completed per day for the last 14 days">
+        </canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="rs-card-h">
+      <h3>
+        <rs-icon name="triangle-alert" />
+        Alerts by type
+      </h3>
+
+      <span class="rs-small rs-muted">Last 30 days</span>
+    </div>
+
+    <div class="card-body">
+      <div class="rs-chart-box">
+        <canvas
+          #bar
+          aria-label="Bar chart of alerts by type for the last 30 days">
+        </canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rs-g-main mt-3">
+  <div class="card">
+    <div class="rs-card-h">
+      <h3>
+        <rs-icon name="route" />
+        On the road now
+      </h3>
+
+      <a
+        class="btn btn-sm btn-ghost"
+        routerLink="/trips"
+        [queryParams]="{ status: 'InTransit' }">
+        ALL trips <rs-icon name="arrow-right" />
+      </a>
+    </div>
+
+    <div class="card-body pt-2">
+      @for (t of trucks(); track t.tripId) {
+        <a
+          [routerLink]="['/trips', t.tripId]"
+          class="d-flex align-items-center gap-3 py-3 border-bottom text-reset text-decoration-none">
+
+          <span class="rs-plate rs-sm">
+            {{ plate(t.truckPlate) }}
+          </span>
+
+          <div class="flex-grow-1" style="min-width: 0">
+            <div class="d-flex align-items-center gap-2">
+              <b class="rs-mono">{{ t.reference }}</b>
+
+              <span class="rs-muted rs-small text-truncate">
+                {{ t.customerName }} • {{ t.driverName }}
+              </span>
+
+              @if (t.hasOpenAlert) {
+                <span class="rs-status status-open">
+                  <rs-icon name="circle-alert" /> Alert
+                </span>
+              }
+            </div>
+
+            <div class="rs-small rs-muted mt-1">
+              @if (t.lastUpdate) {
+                {{ t.speedKmh }} km/h • updated {{ t.lastUpdate | ago }}
+              } @else {
+                Waiting for the first ping
+              }
+            </div>
+          </div>
+
+          <div class="text-end" style="min-width: 88px">
+            <div class="rs-small rs-muted">ETA</div>
+            <b class="rs-num">
+              {{ t.expectedArrival | date:"HH:mm" }}
+            </b>
+          </div>
+        </a>
+      } @empty {
+        <rs-empty
+          icon="truck"
+          title="No trucks on the road right now" />
+      }
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="rs-card-h">
+      <h3>
+        <rs-icon name="siren" />
+        Needs attention
+      </h3>
+
+      <a class="btn btn-sm btn-ghost" routerLink="/alerts">
+        Alerts <rs-icon name="arrow-right" />
+      </a>
+    </div>
+
+    <div class="card-body pt-2">
+      @for (a of alerts() ?? []; track a.id) {
+        <div class="d-flex gap-3 py-2 border-bottom align-items-start">
+          <span class="rs-al-ic status-{{ a.type.toLowerCase() }}">
+            <rs-icon [name]="icons[a.type].icon" />
+          </span>
+
+          <div class="flex-grow-1" style="min-width: 0">
+            <b style="font-size: 13.5px">
+              {{ a.message }}
+            </b>
+
+            <div class="rs-small rs-muted">
+              {{ plateOf(a.tripId) }}
+              @if (plateOf(a.tripId)) {
+                •
+              }
+
+              <a [routerLink]="['/trips', a.tripId]">
+                {{ a.tripReference }}
+              </a>
+
+              • {{ a.createdAt | ago }}
+            </div>
+          </div>
+
+          <rs-status [value]="a.status" />
+        </div>
+      } @empty {
+        @if (alerts() !== null) {
+          <rs-empty
+            icon="shield-check"
+            title="No open alerts" />
+        }
+      }
+    </div>
+  </div>
+</div>
