@@ -3,7 +3,7 @@ import { Component, ElementRef, OnDestroy, afterNextRender, inject, signal, view
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Chart, registerables } from 'chart.js';
-import { forkJoin, map } from 'rxjs';
+import { catchError, forkJoin, map, of } from 'rxjs';
 import { AlertService } from '../../Core/Services/alert-service';
 import { AuthService } from '../../Core/Services/auth-service';
 import { DashboardService } from '../../Core/Services/dashboard-service';
@@ -56,7 +56,9 @@ export class Dashboard implements OnDestroy {
   readonly kpis = signal<Kpis | null>(null);
   readonly alerts = signal<Alert[] | null>(null);
 
-  readonly fleet = toSignal(this.service.fleetSize());
+  readonly fleet = toSignal(
+    this.service.fleetSize().pipe(catchError(() => of(undefined))),
+  );
 
   readonly trucks = toSignal(
     forkJoin([
@@ -69,6 +71,7 @@ export class Dashboard implements OnDestroy {
           customerName: trips.find((x) => x.id === t.tripId)?.customerName ?? '',
         })),
       ),
+      catchError(() => of(undefined)),
     ),
   );
 
