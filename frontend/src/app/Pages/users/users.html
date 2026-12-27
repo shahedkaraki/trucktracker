@@ -1,296 +1,221 @@
-
 <div class="rs-page-head">
-  <div class="rs-t">
-    <div class="rs-eyebrow">Admin</div>
-    <h1>Users</h1>
-    <p>Every account is created by an admin. There is no public sign-up.</p>
-  </div>
-  <div class="rs-actions">
-    <button class="btn btn-primary" (click)="create()">
-      <rs-icon name="user-plus" />Create account
-    </button>
-  </div>
+    <div class="rs-t">
+        <div class="rs-eyebrow">Admin</div>
+        <h1>Users</h1>
+        <p>Every account is created by an admin. There is no public sign-up.</p>
+    </div>
+    <div class="rs-actions">
+        <button footer type="button" class="btn btn-primary" [disabled]="saving()" (click)="save()">
+            <rs-icon name="user-plus" />{{ saving() ? 'Creating...' : 'Create account' }}
+        </button>
+    </div>
 </div>
 
 <div class="card">
-  <div class="rs-toolbar">
-    <div class="rs-search">
-      <rs-icon name="search" />
-      <input
-        class="form-control"
-        placeholder="Search name or email"
-        aria-label="Search users"
-        (input)="change({ search: $any($event.target).value })"
-      >
+    <div class="rs-toolbar">
+        <div class="rs-search">
+            <rs-icon name="search" />
+            <input class="form-control" placeholder="Search name or email" aria-label="Search users"
+                (input)="change({ search: $any($event.target).value })">
+        </div>
+
+        <select class="form-select" aria-label="Filter by role" (change)="change({ role: $any($event.target).value })">
+            <option value="">All roles</option>
+            @for (r of roles; track r) {
+            <option>{{ r }}</option>
+            }
+        </select>
     </div>
 
-    <select
-      class="form-select"
-      aria-label="Filter by role"
-      (change)="change({ role: $any($event.target).value })"
-    >
-      <option value="">All roles</option>
-      @for (r of roles; track r) {
-        <option>{{ r }}</option>
-      }
-    </select>
-  </div>
+    <div class="table-responsive">
+        <table class="table rs-table table-stack">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Phone</th>
+                    <th>Licence</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
 
-  <div class="table-responsive">
-    <table class="table rs-table table-stack">
-      <thead>
-        <tr>
-          <th>User</th>
-          <th>Role</th>
-          <th>Phone</th>
-          <th>Licence</th>
-          <th>Status</th>
-          <th></th>
-        </tr>
-      </thead>
+            <tbody>
+                @for (u of result()?.items; track u.id) {
+                <tr>
+                    <td class="rs-lead" data-label="User">
+                        <div class="d-flex align-items-center gap-2">
+                            <rs-avatar [name]="u.fullName" [photoUrl]="u.photoUrl" />
+                            <div class="rs-cell-2" style="min-width:0">
+                                <b>{{ u.fullName }}</b>
+                                <span>
+                                    {{ u.email.split('@')[0] }}<wbr>&#64;{{ u.email.split('@')[1] }}
+                                </span>
+                            </div>
+                        </div>
+                    </td>
 
-      <tbody>
-        @for (u of result()?.items; track u.id) {
-          <tr>
-            <td class="rs-lead" data-label="User">
-              <div class="d-flex align-items-center gap-2">
-                <rs-avatar [name]="u.fullName" [photoUrl]="u.photoUrl" />
-                <div class="rs-cell-2" style="min-width:0">
-                  <b>{{ u.fullName }}</b>
-                  <span>
-                    {{ u.email.split('@')[0] }}<wbr>&#64;{{ u.email.split('@')[1] }}
-                  </span>
-                </div>
-              </div>
-            </td>
+                    <td data-label="Role">
+                        <select class="form-select form-select-sm" style="height:34px;width:auto"
+                            [attr.aria-label]="'Role for ' + u.fullName" [disabled]="u.id === me"
+                            [title]="u.id === me ? 'You cannot change your own role' : ''" [value]="u.role"
+                            (change)="changeRole(u, $any($event.target).value)">
+                            @for (r of roles; track r) {
+                            <option [value]="r">{{ r }}</option>
+                            }
+                        </select>
+                    </td>
 
-            <td data-label="Role">
-              <select
-                class="form-select form-select-sm"
-                style="height:34px;width:auto"
-                [attr.aria-label]="'Role for ' + u.fullName"
-                [disabled]="u.id === me"
-                [title]="u.id === me ? 'You cannot change your own role' : ''"
-                (change)="changeRole(u, $any($event.target).value)"
-              >
-                @for (r of roles; track r) {
-                  <option [selected]="r === u.role">{{ r }}</option>
+                    <td data-label="Phone" class="rs-num rs-small">
+                        {{ u.phoneNumber }}
+                    </td>
+
+                    <td data-label="Licence" class="rs-small">
+                        @if (u.licenceNumber) {
+                        <span class="rs-mono">{{ u.licenceNumber }}</span>
+                        <div [class.rs-muted]="!expired(u.licenceExpiry)"
+                            [style.color]="expired(u.licenceExpiry) ? 'var(--rs-danger)' : null"
+                            [style.font-weight]="expired(u.licenceExpiry) ? '600' : null">
+                            {{ expired(u.licenceExpiry) ? 'Expired' : 'Exp.' }}
+                            {{ (u.licenceExpiry | date:'dd MMM yyyy') ?? '—' }}
+                        </div>
+                        } @else {
+                        <span class="rs-faint">—</span>
+                        }
+                    </td>
+
+                    <td data-label="Status">
+                        @if (u.isActive) {
+                        <span class="rs-status status-available">
+                            <rs-icon name="user-check" />Active
+                        </span>
+                        } @else {
+                        <span class="rs-status rs-neutral">
+                            <rs-icon name="user-x" />Deactivated
+                        </span>
+                        }
+
+                        @if (u.mustChangePassword) {
+                        <div class="rs-small rs-muted mt-1 d-flex align-items-center gap-1">
+                            <rs-icon name="key-round" /> Must change password
+                        </div>
+                        }
+                    </td>
+
+                    <td data-label="" class="text-end">
+                        @if (u.id === me) {
+                        <span class="rs-small rs-faint">You</span>
+                        } @else if (u.isActive) {
+                        <button class="btn btn-sm btn-outline-danger" (click)="toDeactivate.set(u)">
+                            <rs-icon name="user-x" />Deactivate
+                        </button>
+                        } @else {
+                        <button class="btn btn-sm btn-outline-secondary" (click)="reactivate(u)">
+                            <rs-icon name="user-check" />Reactivate
+                        </button>
+                        }
+                    </td>
+                </tr>
                 }
-              </select>
-            </td>
+            </tbody>
+        </table>
+    </div>
 
-            <td data-label="Phone" class="rs-num rs-small">
-              {{ u.phoneNumber }}
-            </td>
-
-            <td data-label="Licence" class="rs-small">
-              @if (u.licenceNumber) {
-                <span class="rs-mono">{{ u.licenceNumber }}</span>
-                <div
-                  [class.rs-muted]="!expired(u.licenceExpiry)"
-                  [style.color]="expired(u.licenceExpiry) ? 'var(--rs-danger)' : null"
-                  [style.font-weight]="expired(u.licenceExpiry) ? '600' : null"
-                >
-                  {{ expired(u.licenceExpiry) ? 'Expired' : 'Exp.' }}
-                  {{ (u.licenceExpiry | date:'dd MMM yyyy') ?? '—' }}
-                </div>
-              } @else {
-                <span class="rs-faint">—</span>
-              }
-            </td>
-
-            <td data-label="Status">
-              @if (u.isActive) {
-                <span class="rs-status status-available">
-                  <rs-icon name="user-check" />Active
-                </span>
-              } @else {
-                <span class="rs-status rs-neutral">
-                  <rs-icon name="user-x" />Deactivated
-                </span>
-              }
-
-              @if (u.mustChangePassword) {
-                <div class="rs-small rs-muted mt-1 d-flex align-items-center gap-1">
-                  <rs-icon name="key-round" /> Must change password
-                </div>
-              }
-            </td>
-
-            <td data-label="" class="text-end">
-              @if (u.id === me) {
-                <span class="rs-small rs-faint">You</span>
-              } @else if (u.isActive) {
-                <button
-                  class="btn btn-sm btn-outline-danger"
-                  (click)="toDeactivate.set(u)"
-                >
-                  <rs-icon name="user-x" />Deactivate
-                </button>
-              } @else {
-                <button
-                  class="btn btn-sm btn-outline-secondary"
-                  (click)="reactivate(u)"
-                >
-                  <rs-icon name="user-check" />Reactivate
-                </button>
-              }
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-
-  @if (result(); as r) {
+    @if (result(); as r) {
     <rs-pager [result]="r" (pageChange)="change({ page: $event })" />
-  }
+    }
 </div>
 
 @if (open()) {
-  <rs-modal
-    title="Create account"
-    subtitle="The user must change this temporary password at first login."
-    (closed)="open.set(false)"
-  >
+<rs-modal title="Create account" subtitle="The user must change this temporary password at first login."
+    (closed)="open.set(false)">
     <div class="row g-3" [formGroup]="form">
-      <div class="col-12">
-        <label class="form-label" for="ncN">Full name *</label>
-        <input class="form-control" id="ncN" formControlName="fullName">
-      </div>
-
-      <div class="col-md-6">
-        <label class="form-label" for="ncE">Email *</label>
-        <input class="form-control" id="ncE" type="email" formControlName="email">
-      </div>
-
-      <div class="col-md-6">
-        <label class="form-label" for="ncP">Phone *</label>
-        <input
-          class="form-control"
-          id="ncP"
-          type="tel"
-          placeholder="+962 7…"
-          formControlName="phoneNumber"
-        >
-      </div>
-
-      <div class="col-12">
-        <div class="form-label">Role *</div>
-        <div class="rs-seg">
-          @for (b of roleButtons; track b.role) {
-            <button
-              type="button"
-              [class.active]="role() === b.role"
-              (click)="role.set(b.role)"
-            >
-              <rs-icon [name]="b.icon" />{{ b.role }}
-            </button>
-          }
-        </div>
-      </div>
-
-      @if (role() === 'Driver') {
-        <div class="col-md-6">
-          <label class="form-label" for="ncL">Licence number</label>
-          <input
-            class="form-control rs-mono"
-            id="ncL"
-            placeholder="JO-DL-…"
-            formControlName="licenceNumber"
-          >
+        <div class="col-12">
+            <label class="form-label" for="ncN">Full name *</label>
+            <input class="form-control" id="ncN" formControlName="fullName">
         </div>
 
         <div class="col-md-6">
-          <label class="form-label" for="ncX">Licence expiry</label>
-          <input
-            class="form-control"
-            id="ncX"
-            type="date"
-            formControlName="licenceExpiry"
-          >
+            <label class="form-label" for="ncE">Email *</label>
+            <input class="form-control" id="ncE" type="email" formControlName="email">
         </div>
-      }
 
-      <div class="col-12">
-        <div class="form-label">Temporary password</div>
-        <div class="rs-link-box">
-          <code style="color:var(--rs-text);font-size:14px">
+        <div class="col-md-6">
+            <label class="form-label" for="ncP">Phone *</label>
+            <input class="form-control" id="ncP" type="tel" placeholder="+962 7…" formControlName="phoneNumber">
+        </div>
+
+        <div class="col-12">
+            <div class="form-label">Role *</div>
+            <div class="rs-seg">
+                @for (b of roleButtons; track b.role) {
+                <button type="button" [class.active]="role() === b.role" (click)="role.set(b.role)">
+                    <rs-icon [name]="b.icon" />{{ b.role }}
+                </button>
+                }
+            </div>
+        </div>
+
+        @if (role() === 'Driver') {
+        <div class="col-md-6">
+            <label class="form-label" for="ncL">Licence number</label>
+            <input class="form-control rs-mono" id="ncL" placeholder="JO-DL-…" formControlName="licenceNumber">
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label" for="ncX">Licence expiry</label>
+            <input class="form-control" id="ncX" type="date" formControlName="licenceExpiry">
+        </div>
+        }
+
+        <div class="col-12">
+            <div class="form-label">Temporary password</div>
+            <div class="rs-link-box">
+                <code style="color:var(--rs-text);font-size:14px">
             {{ form.controls.temporaryPassword.value }}
           </code>
 
-          <button
-            class="btn btn-sm btn-outline-secondary"
-            type="button"
-            (click)="newPassword()"
-          >
-            <rs-icon name="refresh-cw" />New
-          </button>
+                <button class="btn btn-sm btn-outline-secondary" type="button" (click)="newPassword()">
+                    <rs-icon name="refresh-cw" />New
+                </button>
 
-          <button
-            class="btn btn-sm btn-outline-secondary"
-            type="button"
-            (click)="copyPassword()"
-          >
-            <rs-icon name="copy" />Copy
-          </button>
+                <button class="btn btn-sm btn-outline-secondary" type="button" (click)="copyPassword()">
+                    <rs-icon name="copy" />Copy
+                </button>
+            </div>
         </div>
-      </div>
     </div>
 
     <div class="mt-2">
-      @for (e of errors(); track e) {
+        @for (e of errors(); track e) {
         <div class="rs-err" role="alert">
-          <rs-icon name="circle-alert" />{{ e }}
+            <rs-icon name="circle-alert" />{{ e }}
         </div>
-      }
+        }
     </div>
 
-    <button
-      footer
-      type="button"
-      class="btn btn-outline-secondary"
-      (click)="open.set(false)"
-    >
-      Cancel
+    <button footer type="button" class="btn btn-outline-secondary" (click)="open.set(false)">
+        Cancel
     </button>
 
-    <button
-      footer
-      type="button"
-      class="btn btn-primary"
-      (click)="save()"
-    >
-      <rs-icon name="user-plus" />Create account
+    <button footer type="button" class="btn btn-primary" (click)="save()">
+        <rs-icon name="user-plus" />Create account
     </button>
-  </rs-modal>
+</rs-modal>
 }
 
 @if (toDeactivate(); as u) {
-  <rs-modal
-    [title]="'Deactivate ' + u.fullName + '?'"
-    (closed)="toDeactivate.set(null)"
-  >
+<rs-modal [title]="'Deactivate ' + u.fullName + '?'" (closed)="toDeactivate.set(null)">
     <p class="mb-0 rs-muted">
-      They will not be able to log in. Their trips and history are kept.
+        They will not be able to log in. Their trips and history are kept.
     </p>
 
-    <button
-      footer
-      type="button"
-      class="btn btn-outline-secondary"
-      (click)="toDeactivate.set(null)"
-    >
-      Cancel
+    <button footer type="button" class="btn btn-outline-secondary" (click)="toDeactivate.set(null)">
+        Cancel
     </button>
 
-    <button
-      footer
-      type="button"
-      class="btn btn-danger"
-      (click)="deactivate(u)"
-    >
-      <rs-icon name="user-x" />Deactivate
+    <button footer type="button" class="btn btn-danger" (click)="deactivate(u)">
+        <rs-icon name="user-x" />Deactivate
     </button>
-  </rs-modal>
+</rs-modal>
 }

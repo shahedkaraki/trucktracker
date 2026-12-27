@@ -2,7 +2,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, Subscription, finalize } from 'rxjs';
 import { apiErrors } from '../../Core/api';
 import { AuthService } from '../../Core/Services/auth-service';
 import { ToastService } from '../../Core/Services/toast-service';
@@ -42,6 +42,7 @@ export class Users {
   readonly role = signal<Role>('Driver');
   readonly toDeactivate = signal<User | null>(null);
   readonly errors = signal<string[]>([]);
+  readonly saving = signal(false);
 
   readonly form = inject(FormBuilder).nonNullable.group({
     fullName: ['', [Validators.required, Validators.maxLength(100)]],
@@ -62,8 +63,8 @@ export class Users {
   }
 
   expired(date: string | null): boolean {
-    return !!date && new Date(date).getTime() < Date.now();
-  }
+  return !!date && date < new Date().toLocaleDateString('en-CA');
+}
 
   create(): void {
     this.errors.set([]);
@@ -82,40 +83,44 @@ export class Users {
   }
 
   save(): void {
-    const c = this.form.controls;
-    const errors: string[] = [];
+  if (this.saving()) return;
 
-    if (c.fullName.invalid) errors.push('Full name is required.');
-    if (c.email.invalid) errors.push('Enter a valid email.');
-    if (c.phoneNumber.invalid) errors.push('Phone number must contain 7 to 20 digits.');
+  const c = this.form.controls;
+  const errors: string[] = [];
 
-    this.errors.set(errors);
-    if (errors.length) return;
+  if (c.fullName.invalid) errors.push('Full name is required.');
+  if (c.email.invalid) errors.push('Enter a valid email.');
+  if (c.phoneNumber.invalid) errors.push('Phone number must contain 7 to 20 digits.');
 
-    const v = this.form.getRawValue();
-    const role = this.role();
-    const driver = role === 'Driver';
+  this.errors.set(errors);
+  if (errors.length) return;
 
-    this.service
-      .create({
-        ...v,
-        role,
-        licenceNumber: driver ? v.licenceNumber || null : null,
-        licenceExpiry: driver ? v.licenceExpiry || null : null,
-      })
-      .subscribe({
-        next: () => {
-          this.open.set(false);
-          this.toast.show(
-            'Account created',
-            `${v.fullName} · ${role}. Share the temporary password securely.`,
-          );
-          this.load();
-        },
-        error: (e) => this.errors.set(apiErrors(e)),
-      });
-  }
+  const v = this.form.getRawValue();
+  const role = this.role();
+  const driver = role === 'Driver';
 
+  this.saving.set(true);
+
+  this.service
+    .create({
+      ...v,
+      role,
+      licenceNumber: driver ? v.licenceNumber || null : null,
+      licenceExpiry: driver ? v.licenceExpiry || null : null,
+    })
+    .pipe(finalize(() => this.saving.set(false)))
+    .subscribe({
+      next: () => {
+        this.open.set(false);
+        this.toast.show(
+          'Account created',
+          `${v.fullName} · ${role}. Share the temporary password securely.`,
+        );
+        this.load();
+      },
+      error: (e) => this.errors.set(apiErrors(e)),
+    });
+}
   changeRole(user: User, role: string): void {
     this.after(
       this.service.changeRole(user.id, role as Role),
