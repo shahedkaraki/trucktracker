@@ -129,8 +129,15 @@ export class Users {
     );
   }
 
+  private reactivating = new Set<number>();
+
   reactivate(user: User): void {
-    this.after(this.service.setActive(user.id, true), 'Account reactivated', user.fullName);
+    if (this.reactivating.has(user.id)) return;
+    this.reactivating.add(user.id);
+    const request = this.service
+      .setActive(user.id, true)
+      .pipe(finalize(() => this.reactivating.delete(user.id)));
+    this.after(request, 'Account reactivated', user.fullName);
   }
 
   deactivate(user: User): void {
