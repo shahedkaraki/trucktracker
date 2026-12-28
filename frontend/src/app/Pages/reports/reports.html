@@ -1,1 +1,129 @@
-<p>reports works!</p>
+<div class="rs-page-head">
+    <div class="rs-t">
+        <div class="rs-eyebrow">Reports</div>
+        <h1>Trip report</h1>
+        <p>For each trip in the range: truck, driver, planned and actual times, distance travelled, alerts and status.</p>
+    </div>
+    <div class="rs-actions">
+        <button class="btn btn-outline-secondary" [disabled]="busy() === 'pdf'" (click)="export('pdf')">
+            @if (busy() === 'pdf') {
+            <span class="rs-spin d-inline-flex"><rs-icon name="loader-circle" /></span>Generating...
+            } @else {
+            <rs-icon name="file-text" />Export PDF
+            }
+        </button>
+        <button class="btn btn-primary" [disabled]="busy() === 'excel'" (click)="export('excel')">
+            @if (busy() === 'excel') {
+            <span class="rs-spin d-inline-flex"><rs-icon name="loader-circle" /></span>Generating...
+            } @else {
+            <rs-icon name="file-spreadsheet" />Export Excel
+            }
+        </button>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body d-flex flex-wrap gap-3 align-items-end">
+        <div>
+            <label class="form-label" for="rpF">From</label>
+            <input class="form-control" type="date" id="rpF" [value]="from()" (change)="from.set($any($event.target).value); load()">
+        </div>
+        <div>
+            <label class="form-label" for="rpT">To</label>
+            <input class="form-control" type="date" id="rpT" [value]="to()" (change)="to.set($any($event.target).value); load()">
+        </div>
+        <div class="d-flex flex-wrap gap-2 pb-1">
+            <button class="rs-chip" [class.active]="preset() === '7'" (click)="usePreset('7')">Last 7 days</button>
+            <button class="rs-chip" [class.active]="preset() === '30'" (click)="usePreset('30')">Last 30 days</button>
+            <button class="rs-chip" [class.active]="preset() === 'm'" (click)="usePreset('m')">This month</button>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-xl-3">
+        <div class="card rs-kpi">
+            <div class="rs-k-top">Trips</div>
+            <div class="rs-k-val" style="font-size:30px">{{ totals()?.trips ?? '-' }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card rs-kpi">
+            <div class="rs-k-top">Distance travelled</div>
+            <div class="rs-k-val" style="font-size:30px">
+                @if (totals(); as k) { {{ k.km }}<small>km</small> } @else { - }
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card rs-kpi">
+            <div class="rs-k-top">On-time rate</div>
+            <div class="rs-k-val" style="font-size:30px">
+                @if (totals(); as k) { {{ k.onTime }}<small>%</small> } @else { - }
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card rs-kpi">
+            <div class="rs-k-top">Alerts</div>
+            <div class="rs-k-val" style="font-size:30px">{{ totals()?.alerts ?? '-' }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="rs-card-h">
+        <h3><rs-icon name="table" />Preview</h3>
+        <span class="rs-small rs-muted">
+            @if (result(); as r) { {{ r.rows.length }} rows · {{ fmtD(from()) }} - {{ fmtD(to()) }} }
+        </span>
+    </div>
+    <div class="card-body px-0 pb-0 pt-2">
+        <div class="table-responsive">
+            <table class="table rs-table table-stack">
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Customer</th>
+                        <th>Truck</th>
+                        <th>Driver</th>
+                        <th>Planned start</th>
+                        <th>Actual start</th>
+                        <th>Expected</th>
+                        <th>Delivered</th>
+                        <th class="text-end">Distance</th>
+                        <th class="text-end">Alerts</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (t of result()?.rows; track t.id) {
+                    <tr>
+                        <td class="rs-lead" data-label="Reference">
+                            <div class="d-flex justify-content-between">
+                                <b class="rs-mono">{{ t.reference }}</b>
+                                <span class="rs-m-only-inline"><rs-status [value]="t.status" /></span>
+                            </div>
+                        </td>
+                        <td data-label="Customer">{{ t.customerName }}</td>
+                        <td data-label="Truck">{{ t.truckPlate || '-' }}</td>
+                        <td data-label="Driver">{{ t.driverName || '-' }}</td>
+                        <td data-label="Planned start" class="rs-num">{{ fmtDT(t.plannedStart) }}</td>
+                        <td data-label="Actual start" class="rs-num">{{ fmtDT(t.startedAt) }}</td>
+                        <td data-label="Expected" class="rs-num">{{ fmtDT(t.expectedArrival) }}</td>
+                        <td data-label="Delivered"
+                            class="rs-num"
+                            [style.color]="late(t) ? 'var(--rs-danger)' : null"
+                            [style.font-weight]="late(t) ? 600 : null">
+                            {{ fmtDT(t.deliveredAt) }}
+                        </td>
+                        <td data-label="Distance" class="rs-num text-end">{{ t.startedAt ? t.distanceKm + ' km' : '-' }}</td>
+                        <td data-label="Alerts" class="rs-num text-end">{{ t.alertCount }}</td>
+                        <td data-label="Status" class="rs-d-only"><rs-status [value]="t.status" /></td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
