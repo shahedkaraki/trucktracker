@@ -1,1 +1,18 @@
-<p>trip-replay works!</p>
+<div class="card">
+    <div class="rs-card-h"><h3><rs-icon name="route" />Route travelled</h3></div>
+    <div class="card-body">
+        <div class="rs-map" #map style="height:340px"></div>
+        @if (points().length > 1) {
+            <div class="d-flex align-items-center gap-3 mt-3">
+                <button class="btn btn-sm btn-outline-secondary" (click)="toggle()">
+                    <rs-icon [name]="playing() ? 'pause' : 'play'" />{{ playing() ? 'Pause' : 'Play' }}
+                </button>
+                <input type="range" class="form-range flex-grow-1" min="0" [max]="points().length - 1"
+                    [value]="frame()" #slider (input)="drag(slider.value)" aria-label="Replay time">
+                <span class="rs-small rs-mono rs-muted text-nowrap">{{ point()?.recordedAt | date: 'HH:mm'}} ·
+                    {{ point()?.speedKmh | number: '1.0-0' }} km/h
+                </span>
+            </div>
+        }
+    </div>
+</div>
