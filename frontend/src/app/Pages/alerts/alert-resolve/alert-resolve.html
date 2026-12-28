@@ -22,5 +22,5 @@
     <div class="rs-err mt-2" role="alert"><rs-icon name="circle-alert" />{{ error() }}</div>
     }
     <button footer type="button" class="btn btn-outline-secondary" (click)="closed.emit()">Cancel</button>
-    <button footer type="button" class="btn btn-primary" (click)="save(note.value)"><rs-icon name="check" />Resolve alert</button>
+    <button footer type="button" class="btn btn-primary" [disabled]="saving()" (click)="save(note.value)"><rs-icon name="check" />Resolve alert</button>
 </rs-modal>

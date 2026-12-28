@@ -1,11 +1,11 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Service, inject } from '@angular/core';
 import { Observable, map, shareReplay } from 'rxjs';
 import { PagedResult } from '../../Models/common-dto';
 import { TripListItem } from '../../Models/trip-dto';
 import { api, toParams } from '../api';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class AlertTripService {
     private http = inject(HttpClient);
     private cache = new Map<string, Observable<TripListItem | undefined>>();

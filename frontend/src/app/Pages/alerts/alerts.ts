@@ -2,10 +2,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { forkJoin, map } from 'rxjs';
+import { finalize, forkJoin, map } from 'rxjs';
 import { apiErrors } from '../../Core/api';
 import { AlertService } from '../../Core/Services/alert-service';
-import { AlertTripService } from '../../Core/Services/alert-trip';
+import { AlertTripService } from '../../Core/Services/alert-trip-service';
 import { AuthService } from '../../Core/Services/auth-service';
 import { LiveService } from '../../Core/Services/live-service';
 import { ToastService } from '../../Core/Services/toast-service';
@@ -52,6 +52,7 @@ export class Alerts {
     readonly counts = signal<Record<string, number>>({});
     readonly trips = signal<Record<string, TripListItem | undefined>>({});
     readonly resolving = signal<Alert | null>(null);
+    readonly saving = signal(false);
 
     constructor() {
         this.load();
@@ -68,7 +69,11 @@ export class Alerts {
     }
 
     acknowledge(alert: Alert): void {
-        this.service.acknowledge(alert.id).subscribe({
+        if (this.saving()) return;
+        this.saving.set(true);
+        this.service.acknowledge(alert.id).pipe(
+            finalize(() => this.saving.set(false))
+        ).subscribe({
             next: () => {
                 this.toast.show('Alert acknowledged', `Handled by ${this.auth.session()?.fullName ?? ''}`);
                 this.load();

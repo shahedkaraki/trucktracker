@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, input, output, signal } from '@angular/core';
+import { finalize } from 'rxjs';
 import { apiErrors } from '../../../Core/api';
 import { AlertService } from '../../../Core/Services/alert-service';
 import { ToastService } from '../../../Core/Services/toast-service';
@@ -24,6 +25,7 @@ export class AlertResolve {
     readonly done = output<void>();
     readonly closed = output<void>();
     readonly error = signal('');
+    readonly saving = signal(false);
     readonly types = STATUS;
     readonly fmtDT = fmtDT;
     readonly quick = ['Called driver, slowed down.', 'Wrong turn, driver rerouted.', 'GPS drift, no action needed.'];
@@ -34,12 +36,16 @@ export class AlertResolve {
     }
 
     save(note: string): void {
+        if (this.saving()) return;
         if (!note.trim()) {
             this.error.set('A resolution note is required.');
             return;
         }
         this.error.set('');
-        this.alerts.resolve(this.alert().id, note.trim()).subscribe({
+        this.saving.set(true);
+        this.alerts.resolve(this.alert().id, note.trim()).pipe(
+            finalize(() => this.saving.set(false))
+        ).subscribe({
             next: () => {
                 this.toast.show('Alert resolved');
                 this.done.emit();

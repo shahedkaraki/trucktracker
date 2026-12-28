@@ -41,19 +41,19 @@
             <div class="d-flex flex-wrap gap-2 align-items-center">
                 <rs-status [value]="a.type" />
                 <rs-status [value]="a.status" />
-                <span class="rs-small rs-muted">{{ fmtDT(a.createdAt) }} {{ a.createdAt | ago }}</span>
+                <span class="rs-small rs-muted">{{ fmtDT(a.createdAt) }} · {{ a.createdAt | ago }}</span>
             </div>
             <b class="d-block mt-2">{{ a.message }}</b>
             <div class="rs-small rs-muted mt-1">
-                {{ trips()[a.tripReference]?.truckPlate }} {{ trips()[a.tripReference]?.driverName }}
-                <a [routerLink]="['/trips', a.tripId]">{{ a.tripReference }}</a>
+                {{ trips()[a.tripReference]?.truckPlate }} · {{ trips()[a.tripReference]?.driverName }} ·
+                <a [routerLink]="['/trips', a.tripId]">{{ a.tripReference }}</a> ·
                 <span class="rs-mono">{{ a.latitude.toFixed(4) }}, {{ a.longitude.toFixed(4) }}</span>
             </div>
             @if (a.handledBy) {
             <div class="rs-small mt-2">
                 {{ a.status === 'Resolved' ? 'Resolved' : 'Acknowledged' }} by <b>{{ a.handledBy }}</b>
-                @if (a.handledAt) { {{ fmtDT(a.handledAt) }} }
-                @if (a.resolutionNote) { - "{{ a.resolutionNote }}" }
+                @if (a.handledAt) { · {{ fmtDT(a.handledAt) }} }
+                @if (a.resolutionNote) { – “{{ a.resolutionNote }}” }
             </div>
             }
         </div>
