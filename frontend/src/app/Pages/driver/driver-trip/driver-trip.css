@@ -1,0 +1,5 @@
+:host { display: block; }
+/* lucide icons at the template's size (.btn-sm, .rs-status and .rs-k-ic keep their own) */
+:host ::ng-deep :where(rs-icon > svg) { width: 18px; height: 18px; stroke-width: 1.9; flex: none; }
+.rs-sheet.show { animation: sheet-up .3s ease; }
+@keyframes sheet-up { from { translate: 0 100%; } to { translate: 0 0; } }
