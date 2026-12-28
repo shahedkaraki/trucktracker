@@ -164,10 +164,15 @@ export class ZoneForm implements OnInit, OnDestroy {
     });
   }
 
+  private removing = false;
+
   remove(): void {
+    if (this.removing) return;
+    this.removing = true;
+
     const current = this.zone()!;
 
-    this.service.delete(current.id).subscribe({
+    this.service.delete(current.id).pipe(finalize(() => (this.removing = false))).subscribe({
       next: () => this.done('Zone deleted', current.name, 'warn'),
       error: e => this.toast.show(
         'Cannot delete',

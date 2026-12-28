@@ -100,10 +100,15 @@ export class Customers {
     });
   }
 
+  private removing = false;
+
   remove(): void {
+    if (this.removing) return;
+    this.removing = true;
+
     const current = this.editing()!;
 
-    this.service.delete(current.id).subscribe({
+    this.service.delete(current.id).pipe(finalize(() => (this.removing = false))).subscribe({
       next: () => {
         const result = this.result();
 
