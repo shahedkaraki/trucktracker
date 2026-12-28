@@ -75,10 +75,16 @@ export class AuditLog {
   }
 
   private load(): void {
-    const q = this.query();
-    const from = q.from ? `${q.from}T00:00:00Z` : '';
-    const to = q.to ? `${q.to}T23:59:59Z` : '';
+  const q = this.query();
 
-    this.service.list({ ...q, from, to }).subscribe((r) => this.result.set(r));
-  }
+  const from = q.from
+    ? new Date(`${q.from}T00:00:00`).toISOString()
+    : '';
+
+  const to = q.to
+    ? new Date(`${q.to}T23:59:59.999`).toISOString()
+    : '';
+
+  this.service.list({ ...q, from, to }).subscribe((r) => this.result.set(r));
+}
 }
