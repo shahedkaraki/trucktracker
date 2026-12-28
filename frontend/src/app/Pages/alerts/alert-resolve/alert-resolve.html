@@ -1,0 +1,26 @@
+<rs-modal title="Resolve alert" [subtitle]="subtitle()" (closed)="closed.emit()">
+    <div class="rs-pod mt-0 mb-3">
+        <span class="rs-al-ic status-{{ alert().type.toLowerCase() }}"><rs-icon [name]="types[alert().type]?.icon ?? 'circle-alert'" /></span>
+        <div>
+            <b>{{ alert().message }}</b>
+            <div class="rs-small rs-muted">{{ fmtDT(alert().createdAt) }}</div>
+        </div>
+    </div>
+    <label class="form-label" for="resNote">Resolution note <span class="text-danger">*</span></label>
+    <textarea class="form-control"
+              id="resNote"
+              #note
+              maxlength="500"
+              [class.is-invalid]="error()"
+              placeholder="What happened and what did you do?"></textarea>
+    <div class="d-flex flex-wrap gap-2 mt-2">
+        @for (q of quick; track q) {
+        <button type="button" class="rs-chip rs-chip-sm" (click)="note.value = q">{{ q }}</button>
+        }
+    </div>
+    @if (error()) {
+    <div class="rs-err mt-2" role="alert"><rs-icon name="circle-alert" />{{ error() }}</div>
+    }
+    <button footer type="button" class="btn btn-outline-secondary" (click)="closed.emit()">Cancel</button>
+    <button footer type="button" class="btn btn-primary" (click)="save(note.value)"><rs-icon name="check" />Resolve alert</button>
+</rs-modal>
