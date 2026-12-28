@@ -1,1 +1,222 @@
-<p>driver-trip works!</p>
+@if (trip(); as t) {
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <span
+    ><span class="rs-status rs-lg status-{{ t.status.toLowerCase() }}"
+      ><rs-icon [name]="statuses[t.status].icon" />{{ statuses[t.status].label
+      }}</span
+    ></span
+  >
+  <span class="rs-small rs-muted rs-mono">{{ t.truckPlate }}</span>
+</div>
+<div class="card p-3 mb-3">
+  <div class="d-flex justify-content-between align-items-center gap-2">
+    <div style="min-width: 0">
+      <div class="rs-small rs-muted">
+        Customer · <span class="rs-mono">{{ t.reference }}</span>
+      </div>
+      <b style="font-size: 17px">{{ t.customerName }}</b>
+    </div>
+    <a
+      class="btn btn-outline-secondary"
+      [href]="'tel:' + t.customerPhone"
+      aria-label="Call
+customer"
+      ><rs-icon name="phone" />Call</a
+    >
+  </div>
+  <hr class="my-3" />
+  <div class="d-flex justify-content-between rs-small">
+    <div>
+      <div class="rs-muted">Planned start</div>
+      <b class="rs-num">{{ t.plannedStart | dayTime }}</b>
+    </div>
+    <div class="text-end">
+      <div class="rs-muted">Expected arrival</div>
+      <b class="rs-num">{{ t.expectedArrival | dayTime }}</b>
+    </div>
+  </div>
+</div>
+@if (t.status === 'Dispatched') {
+<div>
+  <button class="btn btn-primary btn-lg w-100" (click)="confirmStart.set(true)">
+    <rs-icon name="play" />Start trip
+  </button>
+  <p class="form-text text-center mt-2">
+    Starting shares your truck's location and emails the customer a tracking
+    link.
+  </p>
+</div>
+} @if (inTransit()) {
+<div class="rs-sharing">
+  <i></i>Sharing location · every 2 s<span class="ms-auto rs-mono rs small"
+    >@if (speed() !== null) { {{ speed() }} km/h }</span
+  >
+</div>
+} @if (t.status === 'Delivered') {
+<div
+  class="card p-3 text-center"
+  style="
+    background: color-mix(in srgb, var(--rs-success) 10%, var(--rs-surface));
+  "
+>
+  <div style="font-size: 34px; color: var(--rs-success)">
+    <rs-icon name="circle-check-big" />
+  </div>
+  <b>All deliveries complete </b>
+  <p class="rs-small rs-muted mb-0 mt-1">The dispatcher will close the trip.</p>
+</div>
+}
+<h3 class="mt-4 mb-2">Stops</h3>
+<div>
+  @for (s of t.stops; track s.stopId) {
+  <div
+    class="rs-d-stop"
+    [class.rs-done]="isDone(s)"
+    [class.rs-next]="inTransit() && s.stopId
+=== nextStopId()"
+  >
+    <span class="rs-tl-n" [class.rs-done]="isDone(s)">
+      @if (isDone(s)) { <rs-icon name="check" /> } @else { {{ s.sequence }} }
+    </span>
+    <div class="flex-grow-1" style="min-width: 0">
+      <b>{{ s.zoneName }}</b>
+      <div class="d-flex align-items-center gap-2 mt-1">
+        <rs-status [value]="s.zoneType" />
+        <span class="rs-small rs-muted"
+          >{{ s.arrivedAt ? 'Arrived ' + (s.arrivedAt | date: 'HH:mm') :
+          'Pending' }}</span
+        >
+      </div>
+      @if (s.hasProofOfDelivery) {
+      <div class="rs-small d-flex align-items-center gap-1 mt-2">
+        <rs-icon
+          name="package
+check"
+        />Proof of delivery recorded
+      </div>
+      } @if (inTransit() && s.zoneType === 'Delivery' && !s.hasProofOfDelivery)
+      {
+      <button
+        class="btn w-100 mt-2"
+        [class.btn-primary]="s.stopId === nextStopId()"
+        [class.btn-outline-secondary]="s.stopId !== nextStopId()"
+        (click)="openProof(s)"
+      >
+        <rs-icon name="camera" />Record proof of delivery
+      </button>
+      }
+      <a
+        class="rs-small d-inline-flex gap-1 align-items-center mt-2"
+        [href]="mapUrl(s)"
+        target="_blank"
+        rel="noopener"
+        ><rs-icon name="navigation" />Directions</a
+      >
+    </div>
+  </div>
+  }
+</div>
+<!-- Bottom sheet: start trip -->
+@if (confirmStart()) {
+<div
+  class="offcanvas offcanvas-bottom rs-sheet show"
+  tabindex="-1"
+  role="dialog"
+  aria
+  modal="true"
+  aria-labelledby="stTitle"
+>
+  <div class="rs-grab"></div>
+  <div class="offcanvas-body">
+    <h2 id="stTitle">Start {{ t.reference }}?</h2>
+    <p class="rs-muted">
+      Make sure you've loaded the goods at <b>{{ t.stops[0]?.zoneName }}</b>.
+    </p>
+    <dl class="rs-kv my-3">
+      <dt>Truck</dt>
+      <dd>{{ t.truckPlate }}</dd>
+      <dt>Stops</dt>
+      <dd>{{ t.stops.length }}</dd>
+      <dt>Expected arrival</dt>
+      <dd>{{ t.expectedArrival | date: 'HH:mm' }}</dd>
+    </dl>
+    <button
+      class="btn btn-primary btn-lg w-100"
+      [disabled]="busy()"
+      (click)="start()"
+    >
+      <rs-icon name="play" />Start now
+    </button>
+    <button class="btn btn-ghost w-100 mt-2" (click)="closeSheets()">
+      Not yet
+    </button>
+  </div>
+</div>
+<div class="offcanvas-backdrop fade show" (click)="closeSheets()"></div>
+}
+<!-- Bottom sheet: proof of delivery (receiver name + photo) -->
+@if (proofStop(); as s) {
+<div
+  class="offcanvas offcanvas-bottom rs-sheet show"
+  tabindex="-1"
+  role="dialog"
+  aria
+  modal="true"
+  aria-labelledby="podZone"
+>
+  <div class="rs-grab"></div>
+  <div class="offcanvas-body">
+    <div class="rs-eyebrow">Stop {{ s.sequence }} · Proof of delivery</div>
+    <h2 id="podZone">{{ s.zoneName }}</h2>
+    <p class="rs-small rs-muted mb-3">{{ t.customerName }}</p>
+    <label class="form-label" for="podN">Receiver name *</label>
+    <input
+      class="form-control"
+      id="podN"
+      #name
+      maxlength="100"
+      placeholder="Who received the
+goods?"
+      autocomplete="off"
+      style="height: 48px"
+      (input)="receiver.set(name.value)"
+    />
+    <div class="form-label mt-3">Photo *</div>
+    <label
+      class="rs-photo-pick"
+      for="podF"
+      [style.background-image]="preview() ? 'url(' +preview() + ')' : null"
+    >
+      @if (!preview()) {
+      <span
+        ><rs-icon name="camera" /><br /><b>Take or upload a photo</b><br /><span
+          class="rs small"
+          >of the delivered goods or signed note</span
+        ></span
+      >
+      }
+    </label>
+    <input
+      type="file"
+      id="podF"
+      #file
+      accept="image#*"
+      capture="environment"
+      class="rs-sr"
+      (change)="pickPhoto(file)"
+    />
+    <button
+      class="btn btn-primary btn-lg w-100 mt-3"
+      [disabled]="busy() || !receiver().trim()
+|| !photo()"
+      (click)="sendProof()"
+    >
+      <rs-icon name="package-check" />Confirm delivery
+    </button>
+    <button class="btn btn-ghost w-100 mt-2" (click)="closeSheets()">
+      Cancel
+    </button>
+  </div>
+</div>
+<div class="offcanvas-backdrop fade show" (click)="closeSheets()"></div>
+} }
