@@ -1,1 +1,100 @@
-<p>live-map works!</p>
+<div class="rs-live-layout">
+    <div class="rs-live-map">
+        <div id="liveMap" #map aria-label="Live map of trucks in transit"></div>
+        <div class="rs-map-overlay" style="left: 14px; top: 14px">
+            <span class="rs-live"
+                  role="status"
+                  title="Real-time connection (SignalR)"
+                  [class.rs-re]="!live.connected()"><i></i>{{ live.connected() ? 'LIVE' : 'RECONNECTING...' }}</span>
+            <span class="rs-legend" style="padding: 5px 10px"><b class="rs-num">{{ trucks().length }}</b>  in transit</span>
+        </div>
+        <div class="rs-map-overlay rs-d-only" style="left: 14px; bottom: 14px">
+            <div class="rs-legend">
+                <span><span class="rs-sw" style="background: #0e8a93"></span>In transit</span>
+                <span><span class="rs-sw" style="background: #d2402f"></span>Open alert</span>
+                <span>
+                    <span class="rs-sw"
+                          style="background: #2f74c6; opacity: 0.6; border-radius: 50%"></span>Delivery
+                </span>
+                <span>
+                    <span class="rs-sw"
+                          style="background: #7357d1; opacity: 0.6; border-radius: 50%"></span>Warehouse
+                </span>
+                <span>
+                    <span class="rs-sw"
+                          style="border: 2px dashed #d2402f; border-radius: 50%"></span>Restricted
+                </span>
+            </div>
+        </div>
+    </div>
+    <aside class="rs-live-side">
+        <div class="rs-sec">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2>Live alerts</h2>
+                <span class="rs-status status-open"><rs-icon name="circle-alert" />{{ openCount() }} open</span>
+            </div>
+            <p class="rs-small rs-muted mb-0 mt-1">Pushed in real time. Click to locate the truck.</p>
+        </div>
+        <div class="rs-scroll">
+            <div>
+                @for (a of alerts(); track a.id) {
+                <div class="rs-alert-item"
+                     tabindex="0"
+                     [class.rs-alert-new]="a.id === newAlertId()"
+                     (click)="focus(a.tripId)">
+                    <span class="rs-al-ic status-{{ a.type.toLowerCase() }}">
+                        <rs-icon [name]="types[a.type].icon" />
+                    </span>
+                    <div class="flex-grow-1" style="min-width: 0">
+                        <div class="d-flex gap-2 justify-content-between align-items-center">
+                            <b style="font-size: 13.5px">{{ types[a.type].label }}</b><rs-status [value]="a.status" />
+                        </div>
+                        <div class="rs-small mt-1">{{ a.message }}</div>
+                        <div class="rs-small rs-muted mt-2">
+                            {{ trips()[a.tripReference]?.truckPlate }} · {{ a.tripReference }} ·
+                            {{ since(a.createdAt) }}
+                        </div>
+                        @if (a.status === 'Open') {
+                        <button class="btn btn-sm btn-outline-secondary mt-2"
+                                (click)="$event.stopPropagation(); acknowledge(a)">
+                            <rs-icon name="eye" />Acknowledge
+                        </button>
+                        } @else {
+                        <button class="btn btn-sm btn-outline-secondary mt-2"
+                                (click)="$event.stopPropagation(); resolving.set(a)">
+                            <rs-icon name="check" />Resolve
+                        </button>
+                        }
+                    </div>
+                </div>
+                } @empty {
+                <rs-empty icon="shield-check" title="No active alerts" />
+                }
+            </div>
+            <div class="rs-sec border-top"><h3>Trucks in transit</h3></div>
+            <div>
+                @for (t of trucks(); track t.tripId) {
+                <div class="rs-truck-row" tabindex="0" (click)="focus(t.tripId)">
+                    <span class="rs-dot status-{{ t.hasOpenAlert ? 'open' : 'intransit' }}"></span>
+                    <div class="flex-grow-1" style="min-width: 0">
+                        <b>{{ t.truckPlate }}</b>
+                        <span class="rs-muted rs-small"> · {{ t.driverName }}</span>
+                        <div class="rs-small rs-faint">
+                            {{ t.reference }} · updated {{ since(t.lastUpdate) }}
+                        </div>
+                    </div>
+                    <span class="rs-spd" [class.rs-hot]="(t.speedKmh ?? 0) > 90">
+                        {{ t.speedKmh ?? '-' }}<span class="rs-small rs-muted"> km/h</span>
+                    </span>
+                </div>
+                }
+            </div>
+        </div>
+    </aside>
+</div>
+@if (resolving(); as a) {
+<app-alert-resolve [alert]="a"
+                   [plate]="trips()[a.tripReference]?.truckPlate"
+                   (done)="resolved()"
+                   (closed)="resolving.set(null)" />
+}
