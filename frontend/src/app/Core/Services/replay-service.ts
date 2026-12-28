@@ -19,7 +19,7 @@ return this.http.get<TripReplay>(api(`trips/${tripId}/replay`));
 }
 stops(tripId: number): Observable<ReplayStop[]> {
 return forkJoin({
-details: this.http.get<TripDetails>(api(`trips/${tripId}`)),
+details: this.http.get<TripDetails>(api(`trips/${tripId}/details`)),
 zones: this.lookup.zones(),
 }).pipe(
 map(({ details, zones }) => details.trip.stops.flatMap((s) => {
