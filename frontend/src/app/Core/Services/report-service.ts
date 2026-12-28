@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Service, inject } from '@angular/core';
 import { Observable, forkJoin, from as fromList, map, mergeMap, of, switchMap, toArray } from 'rxjs';
 import { PagedResult } from '../../Models/common-dto';
 import { RoutePoint, TripDetails, TripListItem } from '../../Models/trip-dto';
@@ -14,7 +14,7 @@ export interface ReportRow extends TripListItem {
 
 const MAX_PAGES = 4; // the preview shows up to 200 trips; the exported file has them all
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class ReportService {
     private http = inject(HttpClient);
 
@@ -55,7 +55,7 @@ export class ReportService {
     }
 
     private row(trip: TripListItem): Observable<ReportRow> {
-        return this.http.get<TripDetails>(api(`trips/${trip.id}`)).pipe(
+        return this.http.get<TripDetails>(api(`trips/${trip.id}/details`)).pipe(
             map((d) => ({
                 ...trip,
                 startedAt: d.startedAt,

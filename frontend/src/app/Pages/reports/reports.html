@@ -75,7 +75,7 @@
     <div class="rs-card-h">
         <h3><rs-icon name="table" />Preview</h3>
         <span class="rs-small rs-muted">
-            @if (result(); as r) { {{ r.rows.length }} rows {{ fmtD(from()) }} {{ fmtD(to()) }} }
+            @if (result(); as r) { {{ r.rows.length }} rows · {{ fmtD(from()) }} - {{ fmtD(to()) }} }
         </span>
     </div>
     <div class="card-body px-0 pb-0 pt-2">
