@@ -1,0 +1,4 @@
+@media (max-width: 575.98px) {
+  .rs-stepper .rs-step { gap: 5px; font-size: 11.5px; }
+  .rs-stepper .rs-step-line { min-width: 8px; margin: 0 4px; }
+}

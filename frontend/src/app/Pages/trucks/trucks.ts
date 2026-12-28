@@ -220,10 +220,15 @@ export class Trucks {
       });
   }
 
+  private removing = false;
+
   remove(): void {
+    if (this.removing) return;
+    this.removing = true;
+
     const current = this.editing()!;
 
-    this.service.delete(current.id).subscribe({
+    this.service.delete(current.id).pipe(finalize(() => (this.removing = false))).subscribe({
       next: () => this.finish('Truck deleted', current.plateNumber, 'warn'),
       error: e => this.toast.show('Cannot delete', apiErrors(e)[0], 'err'),
     });

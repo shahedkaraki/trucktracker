@@ -39,6 +39,8 @@ export class ZoneForm implements OnInit, OnDestroy {
 
   readonly zone = input<Zone | null>(null);
   readonly customers = input<Customer[]>([]);
+  // the customer the list is filtered by, preselected for a new zone
+  readonly filterCustomer = input(0);
   readonly saved = output<void>();
   readonly closed = output<void>();
 
@@ -59,7 +61,10 @@ export class ZoneForm implements OnInit, OnDestroy {
   ngOnInit(): void {
     const z = this.zone();
 
-    if (!z) return;
+    if (!z) {
+      this.customerId.set(this.filterCustomer());
+      return;
+    }
 
     this.name.set(z.name);
     this.type.set(z.type);
@@ -164,10 +169,15 @@ export class ZoneForm implements OnInit, OnDestroy {
     });
   }
 
+  private removing = false;
+
   remove(): void {
+    if (this.removing) return;
+    this.removing = true;
+
     const current = this.zone()!;
 
-    this.service.delete(current.id).subscribe({
+    this.service.delete(current.id).pipe(finalize(() => (this.removing = false))).subscribe({
       next: () => this.done('Zone deleted', current.name, 'warn'),
       error: e => this.toast.show(
         'Cannot delete',

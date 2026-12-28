@@ -46,7 +46,7 @@ public class ReportService : IReportService
                 page.Margin(25);
                 page.DefaultTextStyle(text => text.FontSize(8));
 
-                page.Header().Text($"Trip report {from:yyyy-MM-dd} to {to:yyyy-MM-dd}")
+                page.Header().Text($"Trip report {JordanTime.From(from):yyyy-MM-dd} to {JordanTime.From(to):yyyy-MM-dd} (Jordan time)")
                     .FontSize(16).Bold();
 
                 page.Content().PaddingTop(10).Table(table =>
@@ -84,5 +84,6 @@ public class ReportService : IReportService
         r.DistanceKm.ToString("0.0"), r.AlertCount.ToString(), r.Status
     ];
 
-    private static string Format(DateTime? date) => date?.ToString("yyyy-MM-dd HH:mm") ?? "-";
+    private static string Format(DateTime? date) =>
+        date is null ? "-" : JordanTime.From(date.Value).ToString("yyyy-MM-dd HH:mm");
 }

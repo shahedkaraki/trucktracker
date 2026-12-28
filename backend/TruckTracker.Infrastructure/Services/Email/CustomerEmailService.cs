@@ -14,11 +14,12 @@ public class CustomerEmailService(
 {
     public Task TripStartedAsync(Trip trip)
     {
+        var expected = JordanTime.From(trip.ExpectedArrival);
         var link = $"{frontend.Value.BaseUrl.TrimEnd('/')}/track/{trip.TrackingToken}";
         var body = $"""
             <p>Hello {Html(trip.CustomerName)},</p>
             <p>Your delivery <b>{Html(trip.Reference)}</b> is on the way.
-               Expected arrival: {trip.ExpectedArrival:dd MMM yyyy, HH:mm} (UTC).</p>
+               Expected arrival: {expected:dd MMM yyyy, HH:mm} (Jordan time).</p>
             <p><a href="{link}">Track your delivery</a></p>
             <p>TruckTrack</p>
             """;
@@ -27,10 +28,11 @@ public class CustomerEmailService(
 
     public Task TripDeliveredAsync(Trip trip)
     {
+        var delivered = JordanTime.From(trip.DeliveredAt ?? DateTime.UtcNow);
         var body = $"""
             <p>Hello {Html(trip.CustomerName)},</p>
             <p>Your delivery <b>{Html(trip.Reference)}</b> was delivered
-               on {trip.DeliveredAt:dd MMM yyyy, HH:mm} (UTC). Thank you.</p>
+               on {delivered:dd MMM yyyy, HH:mm} (Jordan time). Thank you.</p>
             <p>TruckTrack</p>
             """;
         return SendSafelyAsync(trip, $"Your delivery {trip.Reference} was delivered", body);

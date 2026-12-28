@@ -210,9 +210,10 @@ export class TripDetailsPage implements OnChanges, OnDestroy {
 
   private draw(d: TripDetails): void {
     const box = this.mapBox();
-    if (!box) return;
     this.map?.remove();
-    this.line = this.truckMarker = undefined;
+    this.map = this.line = this.truckMarker = undefined;
+    // finished trips show the replay card, which draws its own map
+    if (!box) return this.loadAlertInfo(d);
     const map = (this.map = createMap(box.nativeElement, 12));
     map.scrollWheelZoom.disable();
 
@@ -246,10 +247,14 @@ export class TripDetailsPage implements OnChanges, OnDestroy {
       if (points.length) map.fitBounds(L.latLngBounds([...points, ...route]).pad(0.2), { animate: false });
     });
 
+    this.loadAlertInfo(d, map);
+  }
+
+  private loadAlertInfo(d: TripDetails, map?: L.Map): void {
     if (!d.alerts.length) return;
     this.alertService.list({ pageSize: 50 }).subscribe((r) => {
       this.alertInfo.set(r.items);
-      if (map !== this.map) return;
+      if (!map || map !== this.map) return;
       for (const a of r.items.filter((x) => x.tripId === d.trip.id)) {
         L.circleMarker([a.latitude, a.longitude], { radius: 7, color: '#fff', weight: 2, fillColor: ALERT_DOT[a.type], fillOpacity: 1 })
           .bindTooltip(STATUS[a.type].label)

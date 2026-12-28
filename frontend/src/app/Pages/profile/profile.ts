@@ -22,6 +22,7 @@ export class Profile {
   private fb = inject(FormBuilder).nonNullable;
   readonly auth = inject(AuthService);
   readonly changing = signal(false);
+  private saving = false;
 
   // Drivers get the phone layout of driver-profile.html.
   readonly phone = this.auth.session()?.role === 'Driver';
@@ -57,18 +58,21 @@ export class Profile {
   }
 
   save(): void {
+    if (this.saving) return;
     if (this.form.controls.phoneNumber.invalid) {
       return this.toast.show('Check the phone number', 'Phone number must contain 7 to 20 digits.', 'err');
     }
 
     const v = this.form.getRawValue();
 
+    this.saving = true;
     this.account
       .updateProfile({
         ...v,
         licenceNumber: v.licenceNumber || null,
         licenceExpiry: v.licenceExpiry || null,
       })
+      .pipe(finalize(() => (this.saving = false)))
       .subscribe({
         next: (u) => {
           this.user.set(u);

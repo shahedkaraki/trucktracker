@@ -70,6 +70,7 @@ export class DriverTrip implements OnChanges, OnDestroy {
     return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`;
   }
   start(): void {
+    if (this.busy()) return;
     this.busy.set(true);
     this.service.start(Number(this.id())).subscribe({
       next: () => {
@@ -114,7 +115,7 @@ export class DriverTrip implements OnChanges, OnDestroy {
     const stop = this.proofStop();
     const photo = this.photo();
     const name = this.receiver().trim();
-    if (!stop || !photo || !name) return;
+    if (this.busy() || !stop || !photo || !name) return;
     this.busy.set(true);
     this.service.proof(Number(this.id()), stop.stopId, name, photo).subscribe({
       next: (result) => {

@@ -119,6 +119,7 @@
   <app-zone-form
     [zone]="selected()"
     [customers]="customers()"
+    [filterCustomer]="+(query().customerId || 0)"
     (saved)="saved()"
     (closed)="formOpen.set(false)"
   />
