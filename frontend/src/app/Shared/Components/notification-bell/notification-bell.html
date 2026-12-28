@@ -1,1 +1,61 @@
-<p>notification-bell works!</p>
+<div class="dropdown">
+    <button
+        type="button"
+        class="rs-icon-btn"
+        (click)="toggle()"
+        [attr.aria-expanded]="open()"
+        aria-label="Notifications"
+    >
+        <rs-icon name="bell" />
+        @if (unread()) {
+            <span class="rs-bell-count">{{ unread() }}</span>
+        }
+    </button>
+
+    <div
+        class="dropdown-menu dropdown-menu-end rs-notif-menu"
+        data-bs-popper="static"
+        [class.show]="open()"
+    >
+        <div class="rs-dd-h">
+            <b>Notifications</b>
+            <button
+                type="button"
+                class="btn btn-sm btn-ghost"
+                (click)="readAll()"
+            >
+                <rs-icon name="check-check" />
+                Mark all read
+            </button>
+        </div>
+
+        <div style="max-height:420px;overflow:auto">
+            @for (n of items(); track n.id) {
+                <div
+                    class="rs-notif"
+                    [class.rs-unread]="!n.isRead"
+                    tabindex="0"
+                    (click)="select(n)"
+                    (keydown.enter)="select(n)"
+                >
+                    <span class="rs-ni status-{{ look(n).tone }}">
+                        <rs-icon [name]="look(n).icon" />
+                    </span>
+
+                    <div style="min-width:0">
+                        <b>{{ n.title }}</b>
+                        <p>{{ n.message }}</p>
+                        <p class="rs-faint rs-small">
+                            {{ n.createdAt | ago }}
+                        </p>
+                    </div>
+                </div>
+            } @empty {
+                <rs-empty
+                    icon="bell-off"
+                    title="You are all caught up"
+                />
+            }
+        </div>
+    </div>
+</div>
