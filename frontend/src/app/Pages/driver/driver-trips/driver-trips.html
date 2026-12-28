@@ -1,1 +1,61 @@
-<p>driver-trips works!</p>
+<p class="rs-muted mb-3">{{ greeting }}</p>
+@if (active(); as t) {
+  <div class="rs-hero-trip">
+    <svg class="rs-deco" width="200" height="140" viewBox="0 0 200 140" aria-hidden="true">
+      <path d="M10 130 C 60 60, 120 120, 190 10" stroke="#FF5CAD" stroke-width="4" fill="none"
+        stroke-dasharray="8 8"/>
+    </svg>
+    <div class="d-flex justify-content-between position-relative">
+      <span class="rs-lbl">{{ t.status === 'InTransit' ? 'IN PROGRESS' : 'READY TO START' }}</span>
+      <b class="rs-mono">{{ t.reference }}</b>
+    </div>
+    <div class="rs-display position-relative mt-2" style="font-size:24px">{{ t.customerName }}</div>
+    <div class="rs-small position-relative" style="opacity:.8">
+      @if (t.truckPlate) { {{ t.truckPlate }} · }
+      {{ t.stops.length }} stops · ETA {{ t.expectedArrival | date: 'HH:mm' }}
+    </div>
+    @if (nextStop(); as next) {
+      <div class="rs-next">
+        <div class="rs-small" style="opacity:.75">
+          {{ t.status === 'InTransit' ? 'Next stop' : 'First delivery' }}
+        </div>
+        <b>{{ next.zoneName }}</b>
+      </div>
+    }
+    <a class="btn btn-rs-accent btn-lg w-100 mt-3 position-relative"
+      [routerLink]="['/driver/trips', t.id]">
+      @if (t.status === 'Dispatched') {
+        <rs-icon name="play"></rs-icon> Open &amp; start trip
+      } @else {
+        <rs-icon name="navigation"></rs-icon> Continue trip
+      }
+    </a>
+  </div>
+} @else {
+  <div class="card rs-empty">
+    <div class="rs-ic"><rs-icon name="coffee"></rs-icon></div>
+    <b>No active trip</b>
+    <p class="rs-small mb-0">You'll be notified when a trip is dispatched to you.</p>
+  </div>
+}
+
+@for (group of groups(); track group.title) {
+  <h3 class="mt-4 mb-2">{{ group.title }}</h3>
+  <div>
+    @for (t of group.trips; track t.id) {
+      <a class="card rs-d-card" [routerLink]="['/driver/trips', t.id]">
+        <div class="d-flex justify-content-between align-items-center">
+          <b class="rs-mono">{{ t.reference }}</b>
+          <rs-status [value]="t.status"></rs-status>
+        </div>
+        <div class="fw-semibold mt-2">{{ t.customerName }}</div>
+        <div class="rs-small rs-muted">
+          {{ t.plannedStart | dayTime }} · {{ t.stops.length }} stops{{ t.truckPlate ? ' · ' + t.truckPlate : '' }}
+        </div>
+        <div class="rs-small rs-faint text-truncate mt-1">{{ route(t) }}</div>
+      </a>
+    } @empty {
+      @if (group.empty) { <p class="rs-small rs-muted">{{ group.empty }}</p> }
+    }
+  </div>
+}
