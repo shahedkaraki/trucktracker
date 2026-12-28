@@ -2,10 +2,12 @@
 
 # 🚚 TruckTrack
 
-### Truck Tracking & Dispatch System — Backend API
+### Truck Tracking & Dispatch System — Angular web app (*Roadsight*) and ASP.NET Core API
 
 *Dalil Academy final project · Software Beyond Borders*
 
+![Angular](https://img.shields.io/badge/Angular-22-DD0031?style=for-the-badge&logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
 ![C#](https://img.shields.io/badge/C%23-14-239120?style=for-the-badge&logo=csharp&logoColor=white)
 ![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-Web%20API-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
@@ -32,7 +34,7 @@
 ## 📑 Table of contents
 
 1. [Overview](#-overview)
-2. [Features](#-features)
+2. [Features](#-features) · [Web app screens](#-web-app-screens)
 3. [Tech stack](#-tech-stack)
 4. [Architecture](#-architecture)
 5. [Data model](#-data-model)
@@ -57,7 +59,7 @@
 
 Small transport companies often dispatch trucks by phone and WhatsApp. Dispatchers do not know where a truck is, customers keep calling to ask when their goods will arrive, and nobody notices speeding until something goes wrong. **TruckTrack** solves this.
 
-This repository is the **backend** of the system: an ASP.NET Core Web API (.NET 10) with PostgreSQL, JWT authentication, SignalR live updates, automatic alerts, a public tracking link for customers, customer e-mails, reports and an audit log.
+This repository holds the whole system: the **web app** in `frontend/` (Angular 22, shown in the browser as *Roadsight*) and the **API** in `backend/` (ASP.NET Core, .NET 10) with PostgreSQL, JWT authentication, SignalR live updates, automatic alerts, a public tracking link for customers, customer e-mails, reports and an audit log.
 
 What the finished system does:
 
@@ -97,10 +99,32 @@ What the finished system does:
 
 ---
 
+## 🖥️ Web app screens
+
+| Screen | Route | Who |
+| --- | --- | --- |
+| Home and sign in; forced password change on first login | `/` · `/login` · `/change-password` | everyone |
+| Dashboard: KPI cards and charts | `/dashboard` | Dispatcher, Admin |
+| Live map with moving trucks and alerts | `/live-map` | Dispatcher, Admin |
+| Trips: list, plan a trip, details with route replay | `/trips` · `/trips/new` · `/trips/{id}` | Dispatcher, Admin |
+| Alerts: acknowledge and resolve | `/alerts` | Dispatcher, Admin |
+| Trucks, zones and customers | `/trucks` · `/zones` · `/customers` | Dispatcher, Admin |
+| Trip report with Excel and PDF export | `/reports` | Dispatcher, Admin |
+| User management and audit log | `/users` · `/audit-log` | Admin |
+| Driver app (phone layout): dashboard, my trips, location sharing, proof of delivery | `/driver/…` | Driver |
+| Public tracking page | `/track/{token}` | anyone with the link |
+| My profile | `/profile` · `/driver/profile` | signed-in users |
+
+The app has a notification bell with live updates, a light and a dark theme, and works on phone screens.
+
+---
+
 ## 🧰 Tech stack
 
 | Layer | Technology |
 | --- | --- |
+| Web app | **Angular 22** (standalone components, signals), TypeScript |
+| UI libraries | Bootstrap 5, Leaflet (maps), Chart.js, Lucide icons, `@microsoft/signalr` |
 | Runtime | .NET 10, C# |
 | Web framework | ASP.NET Core Web API (controllers, attribute routing) |
 | Database | PostgreSQL with **EF Core 10 Code First** and migrations (`Npgsql.EntityFrameworkCore.PostgreSQL` 10.0) |
@@ -117,7 +141,7 @@ What the finished system does:
 ```mermaid
 flowchart LR
     subgraph Client["Clients"]
-        A[Angular app]
+        A[Angular web app]
         S[GPS simulator]
         C[Customer browser]
     end
@@ -457,7 +481,7 @@ There are three roles. An Admin creates every account; there is no public regist
 
 ## 📡 API reference
 
-Swagger UI is at `http://localhost:5231/swagger` (Development). All list endpoints return the same paged shape:
+Swagger UI is at `https://localhost:7074/swagger` (Development). All list endpoints return the same paged shape:
 
 ```json
 { "items": [], "page": 1, "pageSize": 10, "totalCount": 0, "totalPages": 0 }
@@ -607,7 +631,9 @@ A `SaveChanges` interceptor records who did what and when: `TripCreated`, `TripA
 
 ## 🚀 Getting started
 
-**Requirements:** [.NET 10 SDK](https://dotnet.microsoft.com/download) and PostgreSQL running locally. (Optional: [Mailtrap](https://mailtrap.io) or [smtp4dev](https://github.com/rnwood/smtp4dev) to see the customer e-mails.)
+**Requirements:** [.NET 10 SDK](https://dotnet.microsoft.com/download), [Node.js](https://nodejs.org) (22.22.3+, 24.15+ or 26) and PostgreSQL running locally. (Optional: [Mailtrap](https://mailtrap.io) or [smtp4dev](https://github.com/rnwood/smtp4dev) to see the customer e-mails.)
+
+### API
 
 1. **Clone** the repository and open a terminal in `backend/TruckTracker.API`.
 
@@ -639,13 +665,35 @@ A `SaveChanges` interceptor records who did what and when: `TripCreated`, `TripA
 
    In Visual Studio you can run `Update-Database` in the Package Manager Console instead (default project `TruckTracker.Infrastructure`, startup project `TruckTracker.API`).
 
-6. **Run the API:**
+6. **Run the API** with HTTPS, which the web app expects at `https://localhost:7074` (trust the development certificate once):
 
    ```powershell
-   dotnet run --launch-profile http
+   dotnet dev-certs https --trust
    ```
 
-7. **Open Swagger** at <http://localhost:5231/swagger>, log in with `POST /api/auth/login`, click **Authorize** and paste the token.
+   ```powershell
+   dotnet run --launch-profile https
+   ```
+
+7. **Open Swagger** at <https://localhost:7074/swagger>, log in with `POST /api/auth/login`, click **Authorize** and paste the token.
+
+### Web app
+
+With the API running, open a second terminal in the repository root:
+
+```powershell
+cd frontend
+```
+
+```powershell
+npm install
+```
+
+```powershell
+npm start
+```
+
+Then open <http://localhost:4200> and sign in with one of the [demo logins](#-demo-data-and-logins). The API address is set in `frontend/src/environments/`. `npm run build` makes a production build.
 
 ---
 
@@ -701,13 +749,15 @@ The trip must be **Dispatched** and assigned to `Simulator:DriverEmail`. In a fr
 
 ## 🧪 Try the full journey
 
-1. Log in as the **dispatcher**, create a trip with a Warehouse stop and a Delivery stop, assign an Available truck and a free driver, and dispatch it.
-2. Log in as that **driver** (`GET /api/driver/trips`) and start the trip, or let the **simulator** do it.
-3. Watch `GET /api/live-map` and the `ping` events, and the **speeding alert** in `GET /api/alerts`.
+In the web app, with the API and `npm start` running:
+
+1. Sign in as a **dispatcher**, plan a trip with a Warehouse stop and a Delivery stop, assign an available truck and a free driver, and dispatch it.
+2. Sign in as that **driver** in another browser and start the trip, or let the **simulator** do it.
+3. As the dispatcher, watch the truck move on the **Live map** and the **speeding alert** appear.
 4. Acknowledge the alert, then resolve it with a note.
-5. Open `GET /api/track/{trackingToken}` **without a token** as the customer.
-6. As the driver, record the **proof of delivery**. The trip becomes `Delivered`.
-7. As the dispatcher, **close** the trip, then open `GET /api/trips/{id}/replay` and the **trip report**.
+5. On the trip page, open the **public tracking link** as the customer.
+6. As the driver, record the **proof of delivery** at each Delivery stop. The trip becomes `Delivered`.
+7. As the dispatcher, **close** the trip, play the **route replay** and export the **trip report**.
 
 ---
 
@@ -717,6 +767,16 @@ The trip must be **Dispatched** and assigned to `Simulator:DriverEmail`. In a fr
 trucktracker-02
 ├── Docs/                          erd.png, simulator.md, setup guide
 ├── README.md
+├── frontend/
+│   ├── public/                    images and other static files
+│   └── src/
+│       ├── app/
+│       │   ├── Core/              services, guards, interceptors, map helpers
+│       │   ├── Models/            DTO interfaces that match the API
+│       │   ├── Pages/             one folder per screen
+│       │   └── Shared/            layouts, reusable components, pipes
+│       ├── environments/          API address
+│       └── styles/                Roadsight design styles
 └── backend/
     ├── TruckTracker.slnx
     ├── TruckTracker.Core/
@@ -760,13 +820,13 @@ trucktracker-02
 
 ## 👥 Contributors
 
-| Member | Responsible for |
-| --- | --- |
-| **Lina** — Team leader · [@Lena-2003-Kh](https://github.com/Lena-2003-Kh) | Solution setup and Onion architecture, error handling and Swagger, **trips** (create, list, details, assign, dispatch, close, cancel), **SignalR hub** and live push of pings and alerts, **live map**, in-app **notifications**, **rate limiting**, alert notifications, final backend review, pull request reviews |
-| **Shahed Alkaraki** · [@shahedkaraki](https://github.com/shahedkaraki) | **Trucks**, **customers** and **zones** CRUD with pagination, search, filters and sorting, truck photo upload, **dashboard** (KPIs, charts, driver dashboard), **GPS simulator** and its routes, **audit log** (entity, interceptor, migration, admin endpoint with filters) |
-| **Aya** · [@ayakaraf28](https://github.com/ayakaraf28) | **Driver trips** (my trips, start trip), **location pings** (entity, migration, saving, In Transit rule), **stop arrival** with the Haversine distance, **proof of delivery**, **trip replay**, driver notifications |
-| **Rooa Abu Arqoup** · [@RoaaAbuArqoup](https://github.com/RoaaAbuArqoup) | **Alerts** (entity, automatic Speeding and Restricted-zone alerts, 5-minute duplicate rule, acknowledge and resolve), **Haversine geo service**, **public tracking link**, **reports** (Excel and PDF export), **seed data**, rate-limit and alert-notification track, **ERD image** |
-| **Hourieh Jebawi** · [@Hourieh2001](https://github.com/Hourieh2001)| **Accounts and security**: users, roles and notifications entities, **JWT login** and seeded admin, Swagger JWT support, admin **user management**, change password, **profile and photo upload**, **e-mail service** (MailKit) and the **customer trip e-mails** |
+| Member | API (backend) | Web app (frontend) |
+| --- | --- | --- |
+| **Lina** — Team leader · [@Lena-2003-Kh](https://github.com/Lena-2003-Kh) | Solution setup and Onion architecture, error handling and Swagger, **trips** (create, list, details, assign, dispatch, close, cancel), **SignalR hub** and live push of pings and alerts, **live map**, in-app **notifications**, **rate limiting**, alert notifications, final backend review, pull request reviews | Angular setup, layouts and shared code, **trips** (list, create, details) |
+| **Shahed Alkaraki** · [@shahedkaraki](https://github.com/shahedkaraki) | **Trucks**, **customers** and **zones** CRUD with pagination, search, filters and sorting, truck photo upload, **dashboard** (KPIs, charts, driver dashboard), **GPS simulator** and its routes, **audit log** (entity, interceptor, migration, admin endpoint with filters) | **dashboard**, **trucks**, **customers**, **zones**, driver dashboard |
+| **Aya** · [@ayakaraf28](https://github.com/ayakaraf28) | **Driver trips** (my trips, start trip), **location pings** (entity, migration, saving, In Transit rule), **stop arrival** with the Haversine distance, **proof of delivery**, **trip replay**, driver notifications | **driver trips** and trip page with location sharing and proof of delivery, **route replay** |
+| **Rooa Abu Arqoup** · [@RoaaAbuArqoup](https://github.com/RoaaAbuArqoup) | **Alerts** (entity, automatic Speeding and Restricted-zone alerts, 5-minute duplicate rule, acknowledge and resolve), **Haversine geo service**, **public tracking link**, **reports** (Excel and PDF export), **seed data**, rate-limit and alert-notification track, **ERD image** | **alerts**, **live map**, **public tracking page**, **trip report** |
+| **Hourieh Jebawi** · [@Hourieh2001](https://github.com/Hourieh2001)| **Accounts and security**: users, roles and notifications entities, **JWT login** and seeded admin, Swagger JWT support, admin **user management**, change password, **profile and photo upload**, **e-mail service** (MailKit) and the **customer trip e-mails** | sign in and password, **users**, **profile**, **audit log**, **notification bell** |
 
 ---
 
@@ -776,5 +836,5 @@ trucktracker-02
 - **Delivery zones belong to a customer.** A trip can only use the Delivery zones of its own customer, never a Restricted zone, and needs at least one Delivery stop. Only Delivery stops need a proof of delivery.
 - **First login (FR-01):** an account created by an Admin has `mustChangePassword = true`. The user can log in, but every endpoint except `POST /api/auth/change-password` and `GET /api/auth/me` answers `403` ("You must change your temporary password…") until the password is changed. The login response carries the flag so the client can redirect to the change-password page. The seeded demo users do not have the flag.
 - Uploaded images are saved under `TruckTracker.API/wwwroot/images/{profiles,trucks,pod}`; the folder is created on start.
-- This repository contains the **backend only**. The Angular client is a separate project.
+- The date range of the trip report uses **UTC days**, so a trip planned between midnight and 3 a.m. Jordan time counts under the previous day.
 - Swagger is enabled in the Development environment.
