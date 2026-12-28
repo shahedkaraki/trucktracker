@@ -1,12 +1,10 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Service, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { UpdateProfile, User } from '../../Models/user-dto';
 import { api } from '../api';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class AccountService {
   private http = inject(HttpClient);
 
