@@ -43,7 +43,10 @@ export class NotificationBell {
     inject(LiveService)
       .notifications.pipe(takeUntilDestroyed())
       .subscribe((n) => {
-        this.toast.show(n.title, n.message);
+        // the live map shows its own message for a new alert
+        if (n.title !== 'New alert' || !this.router.url.startsWith('/live-map')) {
+          this.toast.show(n.title, n.message);
+        }
         this.refresh();
       });
   }
