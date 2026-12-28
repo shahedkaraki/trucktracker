@@ -1,1 +1,83 @@
-<p>audit-log works!</p>
+
+<div class="rs-page-head">
+    <div class="rs-t">
+        <div class="rs-eyebrow">Admin</div>
+        <h1>Audit log</h1>
+        <p>Who did what, and when. Entries are recorded automatically.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="rs-toolbar">
+        <select class="form-select" aria-label="Filter by user"
+            (change)="change({ userId: $any($event.target).value })">
+            <option value="">All users</option>
+            @for (u of users(); track u.id) {
+                <option [value]="u.id">{{ u.fullName }}</option>
+            }
+        </select>
+
+        <select class="form-select" aria-label="Filter by action"
+            (change)="change({ action: $any($event.target).value })">
+            <option value="">All actions</option>
+            @for (a of actions; track a) {
+                <option [value]="a">{{ a }}</option>
+            }
+        </select>
+
+        <div class="d-flex align-items-center gap-2 rs-dates">
+            <input class="form-control" type="date" aria-label="From date"
+                (change)="change({ from: $any($event.target).value })">
+            <span class="rs-muted">–</span>
+            <input class="form-control" type="date" aria-label="To date"
+                (change)="change({ to: $any($event.target).value })">
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table rs-table table-stack">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Record</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @for (a of result()?.items ?? []; track a.id) {
+                    <tr>
+                        <td class="rs-lead rs-num" data-label="Time">
+                            {{ when(a.timestamp) }}
+                        </td>
+                        <td data-label="User">{{ a.userName || '—' }}</td>
+                        <td data-label="Action">
+                            <span class="rs-mono rs-small">{{ a.action }}</span>
+                        </td>
+                        <td data-label="Record">
+                            {{ a.entityName }}
+                            <span class="rs-mono rs-muted">#{{ a.entityId }}</span>
+                        </td>
+                        <td data-label="Details" class="rs-small">
+                            {{ a.details }}
+                        </td>
+                    </tr>
+                } @empty {
+                    @if (result()) {
+                        <tr>
+                            <td colspan="5">
+                                <rs-empty icon="history" title="No entries match" />
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (result(); as r) {
+        <rs-pager [result]="r" (pageChange)="change({ page: $event })" />
+    }
+</div>
