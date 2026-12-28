@@ -1,5 +1,6 @@
 import {
   Component,
+  OnChanges,
   OnDestroy,
   OnInit,
   computed,
@@ -25,7 +26,7 @@ import { DayTimePipe } from "../day-time-pipe";
   styleUrl: "./driver-trip.css",
   host: { "(document:keydown.escape)": "closeSheets()" },
 })
-export class DriverTrip implements OnInit, OnDestroy {
+export class DriverTrip implements OnChanges, OnDestroy {
   private service = inject(DriverService);
   private toast = inject(ToastService);
   private watchId: number | null = null;
@@ -47,12 +48,17 @@ export class DriverTrip implements OnInit, OnDestroy {
         (s) => s.zoneType === "Delivery" && !s.hasProofOfDelivery,
       )?.stopId,
   );
-  ngOnInit(): void {
+  ngOnChanges(): void {
+    this.stopSharing();
+    this.closeSheets();
+    this.trip.set(null);
+    this.speed.set(null);
     this.load();
   }
   ngOnDestroy(): void {
     this.stopSharing();
     this.setPhoto(null);
+    
   }
   isDone(stop: MyTripStop): boolean {
     return stop.zoneType === "Delivery"
@@ -61,7 +67,7 @@ export class DriverTrip implements OnInit, OnDestroy {
   }
   mapUrl(stop: MyTripStop): string {
     const { latitude: lat, longitude: lng } = stop;
-    return `https:#/www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`;
+    return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`;
   }
   start(): void {
     this.busy.set(true);

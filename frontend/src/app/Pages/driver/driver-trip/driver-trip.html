@@ -19,8 +19,7 @@
     <a
       class="btn btn-outline-secondary"
       [href]="'tel:' + t.customerPhone"
-      aria-label="Call
-customer"
+      aria-label="Call customer"
       ><rs-icon name="phone" />Call</a
     >
   </div>
@@ -48,9 +47,8 @@ customer"
 </div>
 } @if (inTransit()) {
 <div class="rs-sharing">
-  <i></i>Sharing location · every 2 s<span class="ms-auto rs-mono rs small"
-    >@if (speed() !== null) { {{ speed() }} km/h }</span
-  >
+  <i></i>Sharing location · every 2 s<span class="ms-auto rs-mono rs small">
+    @if (speed() !== null) { {{ speed() }} km/h }</span >
 </div>
 } @if (t.status === 'Delivered') {
 <div
@@ -72,8 +70,7 @@ customer"
   <div
     class="rs-d-stop"
     [class.rs-done]="isDone(s)"
-    [class.rs-next]="inTransit() && s.stopId
-=== nextStopId()"
+    [class.rs-next]="inTransit() && s.stopId === nextStopId()"
   >
     <span class="rs-tl-n" [class.rs-done]="isDone(s)">
       @if (isDone(s)) { <rs-icon name="check" /> } @else { {{ s.sequence }} }
@@ -90,8 +87,7 @@ customer"
       @if (s.hasProofOfDelivery) {
       <div class="rs-small d-flex align-items-center gap-1 mt-2">
         <rs-icon
-          name="package
-check"
+          name="package-check"
         />Proof of delivery recorded
       </div>
       } @if (inTransit() && s.zoneType === 'Delivery' && !s.hasProofOfDelivery)
@@ -122,8 +118,7 @@ check"
   class="offcanvas offcanvas-bottom rs-sheet show"
   tabindex="-1"
   role="dialog"
-  aria
-  modal="true"
+  aria-modal="true"
   aria-labelledby="stTitle"
 >
   <div class="rs-grab"></div>
@@ -160,8 +155,7 @@ check"
   class="offcanvas offcanvas-bottom rs-sheet show"
   tabindex="-1"
   role="dialog"
-  aria
-  modal="true"
+  aria-modal="true"
   aria-labelledby="podZone"
 >
   <div class="rs-grab"></div>
@@ -175,8 +169,7 @@ check"
       id="podN"
       #name
       maxlength="100"
-      placeholder="Who received the
-goods?"
+      placeholder="Who received the goods?"
       autocomplete="off"
       style="height: 48px"
       (input)="receiver.set(name.value)"
@@ -190,7 +183,7 @@ goods?"
       @if (!preview()) {
       <span
         ><rs-icon name="camera" /><br /><b>Take or upload a photo</b><br /><span
-          class="rs small"
+          class="rs-small"
           >of the delivered goods or signed note</span
         ></span
       >
@@ -200,7 +193,7 @@ goods?"
       type="file"
       id="podF"
       #file
-      accept="image#*"
+      accept="image/*"
       capture="environment"
       class="rs-sr"
       (change)="pickPhoto(file)"
