@@ -1,1 +1,83 @@
-<p>alerts works!</p>
+<div class="rs-page-head">
+    <div class="rs-t">
+        <div class="rs-eyebrow">Operations</div>
+        <h1>Alerts</h1>
+        <p>Raised automatically: speeding above 90 km/h, or a ping inside a restricted zone.</p>
+    </div>
+    <div class="rs-actions">
+        <span class="rs-live" role="status" title="Real-time connection (SignalR)" [class.rs-re]="!live.connected()">
+            <i></i>{{ live.connected() ? 'LIVE' : 'RECONNECTING...' }}
+        </span>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+    <div class="rs-seg" role="tablist">
+        @for (t of tabs; track t.label) {
+        <button role="tab"
+                [class.active]="query().status === t.value"
+                (click)="change({ status: t.value })">
+            @if (t.value) {
+            <span class="rs-dot status-{{ t.value.toLowerCase() }}"></span>
+            }
+            {{ t.label }}
+            <span class="rs-mono rs-small rs-n">{{ counts()[t.label] ?? 0 }}</span>
+        </button>
+        }
+    </div>
+
+    <select class="form-select" style="width:auto" aria-label="Filter by type" (change)="change({ type: $any($event.target).value })">
+        <option value="">All types</option>
+        <option value="Speeding">Speeding</option>
+        <option value="RestrictedZone">Restricted zone</option>
+    </select>
+</div>
+
+<div class="card overflow-hidden">
+    @for (a of result()?.items; track a.id) {
+    <div class="rs-alert-item" style="cursor: default; align-items:flex-start">
+        <span class="rs-al-ic status-{{ a.type.toLowerCase() }}"><rs-icon [name]="types[a.type]?.icon ?? 'circle-alert'" /></span>
+        <div class="flex-grow-1" style="min-width:0">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <rs-status [value]="a.type" />
+                <rs-status [value]="a.status" />
+                <span class="rs-small rs-muted">{{ fmtDT(a.createdAt) }} · {{ a.createdAt | ago }}</span>
+            </div>
+            <b class="d-block mt-2">{{ a.message }}</b>
+            <div class="rs-small rs-muted mt-1">
+                {{ trips()[a.tripReference]?.truckPlate }} · {{ trips()[a.tripReference]?.driverName }} ·
+                <a [routerLink]="['/trips', a.tripId]">{{ a.tripReference }}</a> ·
+                <span class="rs-mono">{{ a.latitude.toFixed(4) }}, {{ a.longitude.toFixed(4) }}</span>
+            </div>
+            @if (a.handledBy) {
+            <div class="rs-small mt-2">
+                {{ a.status === 'Resolved' ? 'Resolved' : 'Acknowledged' }} by <b>{{ a.handledBy }}</b>
+                @if (a.handledAt) { · {{ fmtDT(a.handledAt) }} }
+                @if (a.resolutionNote) { – “{{ a.resolutionNote }}” }
+            </div>
+            }
+        </div>
+        <div class="flex-shrink-0">
+            @if (a.status === 'Open') {
+            <button class="btn btn-sm btn-outline-secondary" (click)="acknowledge(a)"><rs-icon name="eye" />Acknowledge</button>
+            }
+            @if (a.status === 'Acknowledged') {
+            <button class="btn btn-sm btn-primary" (click)="resolving.set(a)"><rs-icon name="check" />Resolve</button>
+            }
+        </div>
+    </div>
+    }
+
+    @if (result(); as r) {
+    @if (!r.totalCount) {
+    <rs-empty icon="shield-check" title="Nothing here">
+        <p class="rs-small mb-0">No {{ query().status.toLowerCase() }} alerts.</p>
+    </rs-empty>
+    }
+    <rs-pager [result]="r" (pageChange)="change({ page: $event })" />
+    }
+</div>
+
+@if (resolving(); as a) {
+<app-alert-resolve [alert]="a" [plate]="trips()[a.tripReference]?.truckPlate" (done)="resolved()" (closed)="resolving.set(null)" />
+}
