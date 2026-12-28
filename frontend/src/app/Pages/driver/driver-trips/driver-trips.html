@@ -31,7 +31,7 @@
       }
     </a>
   </div>
-} @else {
+} @else  if (loaded()){
   <div class="card rs-empty">
     <div class="rs-ic"><rs-icon name="coffee"></rs-icon></div>
     <b>No active trip</b>
@@ -39,7 +39,7 @@
   </div>
 }
 
-@for (group of groups(); track group.title) {
+@for (group of loaded() ? groups() : []; track group.title) {
   <h3 class="mt-4 mb-2">{{ group.title }}</h3>
   <div>
     @for (t of group.trips; track t.id) {

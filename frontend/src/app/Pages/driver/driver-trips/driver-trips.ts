@@ -17,39 +17,51 @@ import { StatusBadge } from "../../../Shared/Components/status-badge/status-badg
   templateUrl: "./driver-trips.html",
 })
 export class DriverTrips {
-private trips = toSignal(inject(DriverService).myTrips().pipe(catchError(() => of([] as
-MyTrip[]))), {
-initialValue: [] as MyTrip[],
-});
-private firstName = inject(AuthService).session()?.fullName.split(' ')[0] ?? '';
-readonly greeting = (() => {
-const hour = new Date().getHours();
-return `${hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'},
+  private result = toSignal(
+    inject(DriverService)
+      .myTrips()
+      .pipe(catchError(() => of(undefined))),
+  );
+  private trips = computed(() => this.result() ?? []);
+  readonly loaded = computed(() => this.result() !== undefined);
+  private firstName =
+    inject(AuthService).session()?.fullName.split(" ")[0] ?? "";
+    
+  readonly greeting = (() => {
+    const hour = new Date().getHours();
+    return `${hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"},
 ${this.firstName}`;
-})();
-readonly active = computed(() =>
-this.trips().find((t) => t.status === 'InTransit') ?? this.trips().find((t) => t.status === 
-'Dispatched'));
-readonly nextStop = computed(() =>
-this.active()?.stops.find((s) => s.zoneType === 'Delivery' && !s.hasProofOfDelivery));
-readonly groups = computed(() => [
-{
-title: 'Upcoming',
-empty: 'Nothing scheduled.',
-trips: this.trips().filter((t) => t.status === 'Planned')
-.sort((a, b) => a.plannedStart.localeCompare(b.plannedStart)),
-},
-{
-title: 'Recent',
-empty: '',
-trips: this.trips().filter((t)=> ['Delivered', 'Completed', 'Cancelled'].includes(t.status))
-.sort((a, b) => b.plannedStart.localeCompare(a.plannedStart))
-.slice(0, 5),
-},
-]);
-route(trip: MyTrip): string {
-return trip.stops.map((s) => s.zoneName.split(' · ')[0]).join(' → ');
-}
-
-
+  })();
+  readonly active = computed(
+    () =>
+      this.trips().find((t) => t.status === "InTransit") ??
+      this.trips().find((t) => t.status === "Dispatched"),
+  );
+  readonly nextStop = computed(() =>
+    this.active()?.stops.find(
+      (s) => s.zoneType === "Delivery" && !s.hasProofOfDelivery,
+    ),
+  );
+  readonly groups = computed(() => [
+    {
+      title: "Upcoming",
+      empty: "Nothing scheduled.",
+      trips: this.trips()
+        .filter((t) => t.status === "Planned")
+        .sort((a, b) => a.plannedStart.localeCompare(b.plannedStart)),
+    },
+    {
+      title: "Recent",
+      empty: "",
+      trips: this.trips()
+        .filter((t) =>
+          ["Delivered", "Completed", "Cancelled"].includes(t.status),
+        )
+        .sort((a, b) => b.plannedStart.localeCompare(a.plannedStart))
+        .slice(0, 5),
+    },
+  ]);
+  route(trip: MyTrip): string {
+    return trip.stops.map((s) => s.zoneName.split(" · ")[0]).join(" → ");
+  }
 }
