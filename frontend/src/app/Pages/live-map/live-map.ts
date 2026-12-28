@@ -10,7 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import * as L from 'leaflet';
-import { forkJoin } from 'rxjs';
+import { finalize, forkJoin } from 'rxjs';
 import { apiErrors } from '../../Core/api';
 import { createMap, zoneCircle } from '../../Core/map';
 import { AlertService } from '../../Core/Services/alert-service';
@@ -50,6 +50,7 @@ export class LiveMap {
     private map?: L.Map;
     private markers = new Map<number, L.Marker>();
     private fitted = false;
+    private saving = false;
     private ago = new AgoPipe();
     private now = signal(Date.now());
 
@@ -84,7 +85,7 @@ export class LiveMap {
         afterNextRender(() => {
             const box = this.mapBox().nativeElement;
             this.map = createMap(box);
-            this.map.setView([31.96, 35.94], 12);
+            this.map.setView([31.96, 35.94], 12, { animate: false });
             this.map.zoomControl.setPosition('topright');
             this.map.on('popupopen', (e) => this.linkPopup(e.popup));
 
@@ -110,14 +111,19 @@ export class LiveMap {
     }
 
     acknowledge(alert: Alert): void {
-        this.alertService.acknowledge(alert.id).subscribe({
-            next: () => {
-                this.toast.show('Alert acknowledged', `Handled by ${this.auth.session()?.fullName}`);
-                this.loadAlerts();
-                this.loadTrucks();
-            },
-            error: (e) => this.toast.show('Not done', apiErrors(e)[0], 'err'),
-        });
+        if (this.saving) return;
+        this.saving = true;
+        this.alertService
+            .acknowledge(alert.id)
+            .pipe(finalize(() => (this.saving = false)))
+            .subscribe({
+                next: () => {
+                    this.toast.show('Alert acknowledged', `Handled by ${this.auth.session()?.fullName}`);
+                    this.loadAlerts();
+                    this.loadTrucks();
+                },
+                error: (e) => this.toast.show('Not done', apiErrors(e)[0], 'err'),
+            });
     }
 
     resolved(): void {

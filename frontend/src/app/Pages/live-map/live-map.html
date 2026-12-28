@@ -18,7 +18,7 @@
                 </span>
                 <span>
                     <span class="rs-sw"
-                          style="background: #735701; opacity: 0.6; border-radius: 50%"></span>Warehouse
+                          style="background: #7357d1; opacity: 0.6; border-radius: 50%"></span>Warehouse
                 </span>
                 <span>
                     <span class="rs-sw"
@@ -51,7 +51,7 @@
                         </div>
                         <div class="rs-small mt-1">{{ a.message }}</div>
                         <div class="rs-small rs-muted mt-2">
-                            {{ trips()[a.tripReference]?.truckPlate }} {{ a.tripReference }}
+                            {{ trips()[a.tripReference]?.truckPlate }} · {{ a.tripReference }} ·
                             {{ since(a.createdAt) }}
                         </div>
                         @if (a.status === 'Open') {
@@ -78,13 +78,13 @@
                     <span class="rs-dot status-{{ t.hasOpenAlert ? 'open' : 'intransit' }}"></span>
                     <div class="flex-grow-1" style="min-width: 0">
                         <b>{{ t.truckPlate }}</b>
-                        <span class="rs-muted rs-small"> {{ t.driverName }}</span>
+                        <span class="rs-muted rs-small"> · {{ t.driverName }}</span>
                         <div class="rs-small rs-faint">
                             {{ t.reference }} · updated {{ since(t.lastUpdate) }}
                         </div>
                     </div>
-                    <span class="rs-spd">
-                        <span class="rs-small rs-muted" [class.rs-hot]="(t.speedKmh ?? 0) > 90">{{ t.speedKmh ?? '-' }} km/h</span>
+                    <span class="rs-spd" [class.rs-hot]="(t.speedKmh ?? 0) > 90">
+                        {{ t.speedKmh ?? '-' }}<span class="rs-small rs-muted"> km/h</span>
                     </span>
                 </div>
                 }
