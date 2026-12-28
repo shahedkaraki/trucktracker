@@ -836,5 +836,5 @@ trucktracker-02
 - **Delivery zones belong to a customer.** A trip can only use the Delivery zones of its own customer, never a Restricted zone, and needs at least one Delivery stop. Only Delivery stops need a proof of delivery.
 - **First login (FR-01):** an account created by an Admin has `mustChangePassword = true`. The user can log in, but every endpoint except `POST /api/auth/change-password` and `GET /api/auth/me` answers `403` ("You must change your temporary password…") until the password is changed. The login response carries the flag so the client can redirect to the change-password page. The seeded demo users do not have the flag.
 - Uploaded images are saved under `TruckTracker.API/wwwroot/images/{profiles,trucks,pod}`; the folder is created on start.
-- Dates are stored in UTC. The exported trip report (Excel and PDF) shows them in **Jordan time**.
+- Dates are stored in UTC. The exported trip report (Excel and PDF) and the customer e-mails show them in **Jordan time**.
 - Swagger is enabled in the Development environment.
