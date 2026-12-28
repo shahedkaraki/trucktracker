@@ -121,7 +121,7 @@ export class Track implements OnInit, OnDestroy {
         this.layer.clearLayers();
         d.stops.forEach((s) =>
             this.layer.addLayer(
-                L.marker([s.latitude, s.longitude], { icon: stopIcon(s.sequence, !s.arrivedAt) }).bindTooltip(
+                L.marker([s.latitude, s.longitude], { icon: stopIcon(s.sequence, !!s.arrivedAt) }).bindTooltip(
                     esc(s.zoneName),
                 ),
             ),
