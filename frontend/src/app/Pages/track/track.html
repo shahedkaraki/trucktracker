@@ -1,1 +1,101 @@
-<p>track works!</p>
+<header class="rs-track-top">
+    <span class="rs-brand-mark" style="width:32px;height:32px">
+        <img src="assets/img/brand/roadsight pin-reversed.svg" alt="" style="width:19px">
+    </span>
+    <span class="rs-wordmark rs-ink" style="font-size:20px">road<b>sight</b></span>
+    <span class="rs-muted rs-small">· Shipment tracking</span>
+    <span class="flex-grow-1"></span>
+    <button class="rs-icon-btn" (click)="toggleTheme()" aria-label="Toggle dark mode">
+        <rs-icon [name]="dark() ? 'sun' : 'moon'"></rs-icon>
+    </button>
+</header>
+
+@if (expired()) {
+<main class="rs-page">
+    <div class="rs-empty" style="padding:90px 20px;max-width:440px;margin:0 auto">
+        <div class="rs-ic"><rs-icon name="link-2-off"></rs-icon></div>
+        <h2>This tracking link is no longer active</h2>
+        <p>Links stop working 24 hours after the trip is completed. Please contact the sender if you need help.</p>
+    </div>
+</main>
+} @else if (data(); as d) {
+<main class="rs-track-main rs-page">
+    <div class="vstack gap-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="rs-small rs-muted">Shipment <b class="rs-mono text-body">{{ d.reference }}</b></span>
+                    <rs-status [value]="d.status === 'Completed' ? 'Delivered' : d.status"></rs-status>
+                </div>
+                <h1 class="mt-3">{{ headline[d.status] ?? 'Delivered' }}</h1>
+                <p class="rs-muted mt-1 mb-3"></p>
+                <div class="rs-stepper">
+                    @for (step of steps; track step.label; let i = $index) {
+                    @if (i) {
+                    <span class="rs-step-line" [class.rs-done]="i <= current()"></span>
+                    }
+                    <span class="rs-step"
+                          [class.rs-done]="i < current() || current() === 3"
+                          [class.rs-cur]="i === current() && current() !== 3">
+                        <span class="rs-b">
+                            <rs-icon [name]="i < current() || (current() === 2 && i === current()) ? 'check' : step.icon"></rs-icon>
+                        </span>
+                        {{ step.label }}
+                    </span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div class="rs-small rs-muted">Expected arrival</div>
+                <div class="rs-eta rs-num">{{ fmtT(d.expectedArrival) }}</div>
+                <div class="rs-muted">{{ day(d.expectedArrival) }}</div>
+                @if (d.status === 'InTransit' && d.lastPosition) {
+                <div class="d-flex align-items-center gap-2 mt-3 rs-small rs-muted">
+                    <span class="rs-live" role="status" [class.rs-re]="!online()">
+                        <i></i>{{ online() ? 'LIVE' : 'RECONNECTING…' }}
+                    </span>
+                    <span>Last position <span>{{ since(d.lastPosition.recordedAt) }}</span></span>
+                </div>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="rs-card-h">
+                <h3>Stops</h3>
+                <span class="rs-small rs-muted">{{ reached() }} of {{ d.stops.length }} reached</span>
+            </div>
+            <div class="card-body">
+                <div class="rs-tl">
+                    @for (s of d.stops; track s.sequence; let i = $index) {
+                    <div class="rs-tl-item" [class.rs-done]="s.arrivedAt" [class.rs-next]="i === next()">
+                        <span class="rs-tl-n">
+                            @if (s.arrivedAt) {
+                            <rs-icon name="check"></rs-icon>
+                            } @else {
+                            {{ s.sequence }}
+                            }
+                        </span>
+                        <div class="rs-tl-body">
+                            <div class="rs-t">{{ s.zoneName }}</div>
+                            <div class="rs-small rs-muted">
+                                {{ s.arrivedAt ? 'Arrived ' + fmtDT(s.arrivedAt) : i === next() ? 'Next stop · on the way' : 'Pending' }}
+                            </div>
+                        </div>
+                    </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="rs-map" #map aria-label="Map with the truck's last position and the stops"></div>
+</main>
+
+<p class="rs-small rs-faint text-center px-3" style="padding-bottom:90px">
+    This link stops working 24 hours after delivery is completed.
+</p>
+}
