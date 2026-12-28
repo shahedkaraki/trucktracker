@@ -8,6 +8,8 @@ namespace TruckTracker.Infrastructure.Services;
 
 public class ReportService : IReportService
 {
+    private static readonly TimeZoneInfo Jordan = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
+
     private static readonly string[] Headers =
     [
         "Reference", "Customer", "Truck", "Driver", "Planned start", "Expected arrival",
@@ -46,7 +48,7 @@ public class ReportService : IReportService
                 page.Margin(25);
                 page.DefaultTextStyle(text => text.FontSize(8));
 
-                page.Header().Text($"Trip report {from:yyyy-MM-dd} to {to:yyyy-MM-dd}")
+                page.Header().Text($"Trip report {ToJordan(from):yyyy-MM-dd} to {ToJordan(to):yyyy-MM-dd} (Jordan time)")
                     .FontSize(16).Bold();
 
                 page.Content().PaddingTop(10).Table(table =>
@@ -84,5 +86,8 @@ public class ReportService : IReportService
         r.DistanceKm.ToString("0.0"), r.AlertCount.ToString(), r.Status
     ];
 
-    private static string Format(DateTime? date) => date?.ToString("yyyy-MM-dd HH:mm") ?? "-";
+    private static string Format(DateTime? date) =>
+        date is null ? "-" : ToJordan(date.Value).ToString("yyyy-MM-dd HH:mm");
+
+    private static DateTime ToJordan(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, Jordan);
 }

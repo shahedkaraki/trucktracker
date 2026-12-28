@@ -10,6 +10,9 @@ import { fmtD, fmtDT } from '../../Shared/rs-view';
 // yyyy-MM-dd in local time, which is what a date input uses
 const day = (d: Date) => d.toLocaleDateString('en-CA');
 const ago = (days: number) => day(new Date(Date.now() - days * 86_400_000));
+// the chosen days run from local midnight to local midnight, sent to the API in UTC
+const startOf = (date: string) => new Date(`${date}T00:00:00`).toISOString();
+const endOf = (date: string) => new Date(`${date}T23:59:59`).toISOString();
 
 @Component({
     selector: 'app-reports',
@@ -49,7 +52,7 @@ export class Reports {
         this.ranges
             .pipe(
                 switchMap((r) =>
-                    this.service.preview(`${r.from}T00:00:00Z`, `${r.to}T23:59:59Z`).pipe(catchError(() => EMPTY)),
+                    this.service.preview(startOf(r.from), endOf(r.to)).pipe(catchError(() => EMPTY)),
                 ),
                 takeUntilDestroyed(),
             )
@@ -79,7 +82,7 @@ export class Reports {
         if (!this.validRange()) return;
         const name = `Roadsight_Trips_${this.from()}_${this.to()}.${format === 'excel' ? 'xlsx' : 'pdf'}`;
         this.busy.set(format);
-        this.service.download(`${this.from()}T00:00:00Z`, `${this.to()}T23:59:59Z`, format).subscribe({
+        this.service.download(startOf(this.from()), endOf(this.to()), format).subscribe({
             next: (blob) => {
                 const link = document.createElement('a');
                 link.href = URL.createObjectURL(blob);
