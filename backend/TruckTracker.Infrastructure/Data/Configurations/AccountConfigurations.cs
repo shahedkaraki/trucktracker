@@ -22,6 +22,8 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasIndex(u => u.Email).IsUnique();
         builder.Property(u => u.PhoneNumber).IsRequired().HasMaxLength(20);
         builder.Property(u => u.PasswordHash).IsRequired();
+        builder.Property(u => u.PasswordResetTokenHash).HasMaxLength(256);
+        builder.Property(u => u.PasswordResetTokenExpiresAt);
         builder.Property(u => u.PhotoUrl).HasMaxLength(300);
         builder.Property(u => u.LicenceNumber).HasMaxLength(50);
 

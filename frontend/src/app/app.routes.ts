@@ -7,6 +7,15 @@ const admin = roleGuard('Admin');
 export const routes: Routes = [
   { path: '', pathMatch: 'full', loadComponent: () => import('./Pages/home/home').then((m) => m.Home) },
   { path: 'login', loadComponent: () => import('./Pages/auth/login/login').then((m) => m.Login) },
+  { path: 'register', loadComponent: () => import('./Pages/auth/register/register').then((m) => m.Register) },
+  {
+    path: 'forgot-password',
+    loadComponent: () => import('./Pages/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword),
+  },
+  {
+    path: 'reset-password',
+    loadComponent: () => import('./Pages/auth/reset-password/reset-password').then((m) => m.ResetPassword),
+  },
   {
     path: 'change-password',
     canActivate: [signedInGuard],
