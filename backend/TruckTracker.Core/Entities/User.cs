@@ -15,6 +15,8 @@ namespace TruckTracker.Core.Entities
         public string Email { get; set; } = string.Empty;
         public string PhoneNumber { get; set; } = string.Empty;
         public string PasswordHash { get; set; } = string.Empty;
+        public string? PasswordResetTokenHash { get; set; }
+        public DateTime? PasswordResetTokenExpiresAt { get; set; }
         public string? PhotoUrl { get; set; }
 
         public string? LicenceNumber { get; set; }

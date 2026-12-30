@@ -20,6 +20,10 @@ public class UserRepository(AppDbContext context) : IUserRepository
             .Include(u => u.Role)
             .FirstOrDefaultAsync(u => u.Id == id);
 
+    public Task<User?> GetByPasswordResetTokenHashAsync(string tokenHash) =>
+    context.Users
+        .FirstOrDefaultAsync(u => u.PasswordResetTokenHash == tokenHash);
+
     public Task<bool> EmailExistsAsync(string email) =>
         context.Users.AnyAsync(u => u.Email == email);
 

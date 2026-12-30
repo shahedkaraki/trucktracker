@@ -23,6 +23,42 @@ public class AuthController(
     public async Task<ActionResult<LoginResponseDto>> Login(LoginRequestDto dto) =>
         Ok(await auth.LoginAsync(dto));
 
+    [HttpPost("register")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Register(RegisterRequestDto dto)
+    {
+        await auth.RegisterAsync(dto);
+
+        return Ok(new
+        {
+            message = "Registration successful. You can now log in."
+        });
+    }
+
+    [HttpPost("forgot-password")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordRequestDto dto)
+    {
+        await auth.ForgotPasswordAsync(dto);
+
+        return Ok(new
+        {
+            message = "If an account with that email exists, a password reset link has been sent."
+        });
+    }
+
+    [HttpPost("reset-password")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ResetPassword(ResetPasswordRequestDto dto)
+    {
+        await auth.ResetPasswordAsync(dto);
+
+        return Ok(new
+        {
+            message = "Your password has been reset successfully. You can now log in."
+        });
+    }
+
     [HttpGet("me")]
     [Authorize]
     public IActionResult Me() => Ok(new

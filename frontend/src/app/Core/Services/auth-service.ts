@@ -2,7 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { Service, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
-import { LoginRequest, LoginResponse } from '../../Models/auth-dto';
+import {
+  LoginRequest,
+  LoginResponse,
+  RegisterRequest,
+  ForgotPasswordRequest,
+  ResetPasswordRequest
+} from '../../Models/auth-dto';
 import { api } from '../api';
 
 const KEY = 'roadsight-session';
@@ -16,6 +22,18 @@ export class AuthService {
 
   login(request: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(api('auth/login'), request).pipe(tap((s) => this.save(s)));
+  }
+
+  register(request: RegisterRequest): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(api('auth/register'), request);
+  }
+
+  forgotPassword(request: ForgotPasswordRequest): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(api('auth/forgot-password'), request);
+  }
+
+  resetPassword(request: ResetPasswordRequest): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(api('auth/reset-password'), request);
   }
 
   token(): string | null {
