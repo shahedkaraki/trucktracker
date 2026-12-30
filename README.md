@@ -843,6 +843,8 @@ trucktracker-02
 - Dates are stored in UTC. The exported trip report (Excel and PDF) and the customer e-mails show them in **Jordan time**.
 - Swagger is enabled in the Development environment.
 
-## Commit History
+## 📝 Commit History
 
-This repository uses descriptive Git commit messages to document development progress. Changes are organized into logical commits covering features, fixes, and documentation.
+The project's development progress and implementation history can be reviewed through the Git commit history.
+
+[View all commits on the main branch](https://github.com/shahedkaraki/trucktracker/commits/main/)
