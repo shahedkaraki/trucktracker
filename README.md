@@ -77,9 +77,9 @@ What the finished system does:
 
 | Area | What is built | Requirement |
 | --- | --- | --- |
-| Accounts | Admin creates users with a temporary password; unique e-mail; public registration with full name, e-mail and password validation | FR-01, Assignment |
-| Authentication | Login with e-mail and password, JWT bearer token, `401` without a valid token | FR-02 |
-| Password Recovery | Forgot Password and Reset Password using one-use e-mail tokens that expire after 15 minutes | Assignment |
+| Accounts | Admin-created accounts and public user registration with full name, e-mail and password validation | FR-01, Assignment |
+| Authentication | Login with e-mail and password, BCrypt password hashing, JWT bearer authentication | FR-02 |
+| Password Recovery | Forgot Password and Reset Password using single-use e-mail tokens that expire after 15 minutes | Assignment |
 | Profile | Edit own profile, upload a photo, drivers have licence number and expiry | FR-05 |
 | User admin | List, search, filter by role, change role, deactivate / activate (deactivated users cannot log in) | FR-06 |
 | Trucks | CRUD with plate (unique), model, capacity, status, photo | FR-07 |
@@ -459,7 +459,7 @@ Hub URL: `/hubs/tracking` (JWT required; browsers send the token as `?access_tok
 
 ## 🔐 Roles and permissions
 
-There are three roles. An Admin creates every account; there is no public registration. Every row is enforced **on the API**, not only in the UI.
+There are three roles: Admin, Dispatcher and Driver. Admins can create accounts for staff and drivers, while new users can also register through the public registration page. Every permission is enforced on the API, not only in the UI.
 
 | Action | Customer (link) | Driver | Dispatcher | Admin |
 | --- | :---: | :---: | :---: | :---: |
