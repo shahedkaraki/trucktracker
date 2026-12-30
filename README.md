@@ -77,8 +77,9 @@ What the finished system does:
 
 | Area | What is built | Requirement |
 | --- | --- | --- |
-| Accounts | Admin creates users with a temporary password; unique e-mail; no public registration | FR-01 |
+| Accounts | Admin creates users with a temporary password; unique e-mail; public registration with full name, e-mail and password validation | FR-01, Assignment |
 | Authentication | Login with e-mail and password, JWT bearer token, `401` without a valid token | FR-02 |
+| Password Recovery | Forgot Password and Reset Password using one-use e-mail tokens that expire after 15 minutes | Assignment |
 | Profile | Edit own profile, upload a photo, drivers have licence number and expiry | FR-05 |
 | User admin | List, search, filter by role, change role, deactivate / activate (deactivated users cannot log in) | FR-06 |
 | Trucks | CRUD with plate (unique), model, capacity, status, photo | FR-07 |
@@ -492,6 +493,9 @@ Swagger UI is at `https://localhost:7074/swagger` (Development). All list endpoi
 | Method | Route | Roles | Description |
 | --- | --- | --- | --- |
 | POST | `/api/auth/login` | anonymous · **5/min per IP** | Returns `token`, `expiresAt`, `userId`, `fullName`, `role`, `mustChangePassword` |
+| POST | `/api/auth/register` | anonymous | Registers a new user with full name, e-mail and password |
+| POST | `/api/auth/forgot-password` | anonymous | Requests a password reset e-mail; returns a generic response |
+| POST | `/api/auth/reset-password` | anonymous | Resets the password using a valid, one-use token that expires after 15 minutes |
 | GET | `/api/auth/me` | any signed-in user | Current user from the token |
 | POST | `/api/auth/change-password` | any signed-in user | Needs the current password; new password at least 8 characters. Clears `mustChangePassword` |
 | GET · PUT | `/api/profile` | any signed-in user | Read and edit own profile (licence fields for drivers) |
@@ -838,3 +842,7 @@ trucktracker-02
 - Uploaded images are saved under `TruckTracker.API/wwwroot/images/{profiles,trucks,pod}`; the folder is created on start.
 - Dates are stored in UTC. The exported trip report (Excel and PDF) and the customer e-mails show them in **Jordan time**.
 - Swagger is enabled in the Development environment.
+
+## Commit History
+
+This repository uses descriptive Git commit messages to document development progress. Changes are organized into logical commits covering features, fixes, and documentation.
